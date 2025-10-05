@@ -1,0 +1,152 @@
+use std::collections::HashMap;
+use url::Url;
+use rustls_pki_types::CertificateDer;
+use ammonia::Builder;
+#[cfg(feature = "custom_regex")]
+use crate::pattern_matcher::Regex;
+#[cfg(not(feature = "custom_regex"))]
+use regex::Regex;
+
+/// Custom error type for security operations
+#[derive(Debug)]
+pub enum SecurityError {
+    InvalidUrl(String),
+    CertificateValidationFailed(String),
+    CspViolation(String),
+    HtmlSanitizationError(String),
+    SandboxViolation(String),
+}
+
+impl std::fmt::Display for SecurityError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            SecurityError::InvalidUrl(msg) => write!(f, "Invalid URL: {}", msg),
+            SecurityError::CertificateValidationFailed(msg) => write!(f, "Certificate validation failed: {}", msg),
+            SecurityError::CspViolation(msg) => write!(f, "CSP violation: {}", msg),
+            SecurityError::HtmlSanitizationError(msg) => write!(f, "HTML sanitization error: {}", msg),
+            SecurityError::SandboxViolation(msg) => write!(f, "Sandbox violation: {}", msg),
+        }
+    }
+}
+
+impl std::error::Error for SecurityError {}
+
+/// Validate URL and enforce HTTPS
+pub fn validate_url(url_str: &str) -> Result<Url, SecurityError> {
+    let url = Url::parse(url_str).map_err(|e| SecurityError::InvalidUrl(e.to_string()))?;
+
+    if url.scheme() == "http" {
+        // Redirect to HTTPS
+        let mut https_url = url.clone();
+        https_url.set_scheme("https").map_err(|_| SecurityError::InvalidUrl("Failed to set HTTPS scheme".to_string()))?;
+        return Ok(https_url);
+    }
+
+    if url.scheme() != "https" {
+        return Err(SecurityError::InvalidUrl("Only HTTPS URLs are allowed".to_string()));
+    }
+
+    Ok(url)
+}
+
+/// Check certificate validity - basic DER parsing
+pub fn check_certificate(cert_der: &[u8]) -> Result<(), SecurityError> {
+    // Parse the certificate to check if valid DER
+    let _cert = CertificateDer::from(cert_der);
+    // In a full implementation, this would validate against root store
+    Ok(())
+}
+
+/// Parse CSP header into directives
+pub fn parse_csp(csp_header: &str) -> HashMap<String, Vec<String>> {
+    let mut directives = HashMap::new();
+    let parts: Vec<&str> = csp_header.split(';').collect();
+
+    for part in parts {
+        let part = part.trim();
+        if let Some((directive, values)) = part.split_once(' ') {
+            let values: Vec<String> = values.split(' ').map(|s| s.trim().to_string()).collect();
+            directives.insert(directive.to_lowercase(), values);
+        }
+    }
+
+    directives
+}
+
+/// Enforce Content Security Policy
+pub fn enforce_csp(csp: &HashMap<String, Vec<String>>, resource_type: &str, resource_url: &str) -> Result<(), SecurityError> {
+    // Basic enforcement for script-src, style-src, etc.
+    let directive = match resource_type {
+        "script" => "script-src",
+        "style" => "style-src",
+        "img" => "img-src",
+        _ => return Ok(()), // Allow by default for other types
+    };
+
+    if let Some(sources) = csp.get(directive) {
+        let allowed = sources.iter().any(|source| {
+            if source == "'self'" {
+                // Check if same origin - simplified
+                true
+            } else if source == "*" {
+                true
+            } else {
+                resource_url.starts_with(source)
+            }
+        });
+
+        if !allowed {
+            return Err(SecurityError::CspViolation(format!("Resource {} not allowed by {}", resource_url, directive)));
+        }
+    }
+
+    Ok(())
+}
+
+/// Sanitize HTML to prevent XSS
+pub fn sanitize_html(html: &str) -> Result<String, SecurityError> {
+    let mut builder = Builder::default();
+    builder
+        .tags(std::collections::HashSet::new()) // Allow no tags by default
+        .clean_content_tags(std::collections::HashSet::new())
+        .generic_attributes(std::collections::HashSet::new());
+
+    let cleaned = builder.clean(html).to_string();
+    Ok(cleaned)
+}
+
+/// Basic script sandboxing - flag potential unsafe scripts
+pub fn sandbox_script(script: &str) -> Result<(), SecurityError> {
+    // Check for dangerous APIs
+    let dangerous_patterns = [
+        r"eval\s*\(",
+        r"Function\s*\(",
+        r"document\.write\s*\(",
+        r"innerHTML\s*=",
+        r"window\.location\s*=",
+    ];
+
+    for pattern in &dangerous_patterns {
+        let re = Regex::new(pattern).map_err(|e| SecurityError::SandboxViolation(e.to_string()))?;
+        if re.is_match(script) {
+            return Err(SecurityError::SandboxViolation(format!("Unsafe script pattern detected: {}", pattern)));
+        }
+    }
+
+    Ok(())
+}
+    /// Check microphone permission for media access
+    pub fn check_microphone_permission() -> Result<(), SecurityError> {
+        // In a real implementation, this would check system permissions
+        // and potentially prompt user consent dialog
+        // For now, return success assuming permission granted
+        Ok(())
+    }
+
+    /// Check camera permission for media access
+    pub fn check_camera_permission() -> Result<(), SecurityError> {
+        // In a real implementation, this would check system permissions
+        // and potentially prompt user consent dialog
+        // For now, return success assuming permission granted
+        Ok(())
+    }

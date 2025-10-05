@@ -1,0 +1,107 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install Rust
+      uses: dtolnay/rust-toolchain@stable
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          target
+        key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-cargo-
+    - name: Run tests
+      run: cargo test
+    - name: Run clippy
+      run: cargo clippy -- -D warnings
+    - name: Run benchmarks
+      run: cargo bench
+
+  build-features:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        features: ["custom_ml", "custom_ml,custom_ocr,custom_regex,custom_speech,custom_storage,custom_tls,custom_ui,custom_js,custom_rscam"]
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install Rust
+      uses: dtolnay/rust-toolchain@stable
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          target
+        key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+    - name: Build with features ${{ matrix.features }}
+      run: cargo build --release --features ${{ matrix.features }}
+    - name: Upload binary
+      uses: actions/upload-artifact@v3
+      with:
+        name: oxide-${{ matrix.features }}
+        path: target/release/oxide
+
+  build-docker:
+    needs: build-features
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        features: ["custom_ml", "all_custom"]
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        push: true
+        tags: oxide:${{ matrix.features }}-${{ github.sha }}
+        build-args:
+          FEATURES=${{ matrix.features == 'all_custom' && 'custom_ml,custom_ocr,custom_regex,custom_speech,custom_storage,custom_tls,custom_ui,custom_js,custom_rscam' || matrix.features }}
+
+  deploy-staging-custom_ml:
+    needs: build-docker
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup Fly.io CLI
+      uses: superfly/flyctl-actions/setup-flyctl@master
+    - name: Deploy custom_ml to staging
+      env:
+        FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      run: flyctl deploy --image oxide:custom_ml-${{ github.sha }} --app oxide-staging
+
+  deploy-staging-all:
+    needs: deploy-staging-custom_ml
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup Fly.io CLI
+      uses: superfly/flyctl-actions/setup-flyctl@master
+    - name: Deploy all_custom to staging
+      env:
+        FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      run: flyctl deploy --image oxide:all_custom-${{ github.sha }} --app oxide-staging

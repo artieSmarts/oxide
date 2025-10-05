@@ -1,0 +1,26 @@
+app = "oxide-staging"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  # Environment variables abstracted, managed via secrets
+
+[processes]
+  web = "./oxide"
+
+[[services]]
+  internal_port = 8080
+  protocol = "tcp"
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+[mounts]
+  source = "oxide_data"
+  destination = "/data"
