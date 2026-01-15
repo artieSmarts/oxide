@@ -65,6 +65,7 @@ pub mod graphics;
 pub mod html_parser;
 pub mod js_compiler;
 pub mod js_engine;
+pub mod js_parser;
 pub mod js_runtime;
 pub mod layout;
 pub mod libc;
