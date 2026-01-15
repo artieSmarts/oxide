@@ -4,7 +4,8 @@
 use crate::custom_bytemuck::*;
 
 // GPU pixel deviation types
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct DeviationParams {
     pub width: u32,
     pub height: u32,
@@ -12,7 +13,8 @@ pub struct DeviationParams {
     pub threshold: f32, // Minimum deviation threshold
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct RegionEntry {
     pub x: u32,
     pub y: u32,
