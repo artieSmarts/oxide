@@ -177,8 +177,6 @@ pub mod omni_modal_inference;
 pub mod omni_modal_inference_optimized;
 
 // P2P and distributed
-pub mod decentralized_omni_modal;
-pub mod distributed_consensus;
 pub mod p2p_cloud;
 pub mod p2p_cloud_system;
 
