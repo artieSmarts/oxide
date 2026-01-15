@@ -1386,7 +1386,7 @@ impl AdvancedThreatDetectionSystem {
                 detector_id: "statistical_anomaly".to_string(),
                 detection_type: AnomalyDetectionType::Statistical,
                 algorithm: "z_score".to_string(),
-                parameters: crate::custom_serde_json::json!({{"threshold": 3.0}}),
+                parameters: crate::json!({"threshold": 3.0}),
                 sensitivity: 0.8,
                 sensitivity: 0.8,
             },
