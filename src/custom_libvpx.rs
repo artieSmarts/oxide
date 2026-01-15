@@ -67,7 +67,7 @@ pub struct vpx_image_t {
 }
 
 /// Video codec iterator
-#[derive(repr(C)]
+#[derive(repr(C))]
 #[derive(Clone, Debug)]
 pub struct vpx_codec_iter_t(*mut std::ffi::c_void);
 
