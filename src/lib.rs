@@ -130,10 +130,16 @@ pub mod conversational_navigation;
 pub mod allocator;
 pub mod audio;
 pub mod big_int_simd;
-pub mod biometric_security_system;
+pub mod cache;
 pub mod climate_change_system;
 pub mod compression;
 pub mod constraint_solver;
+pub mod data_import_engine;
+pub mod data_pattern_analysis;
+pub mod decentralized_omni_modal;
+pub mod desktop_capture;
+pub mod distributed_consensus;
+pub mod distributed_storage;
 
 // ML and inference
 pub mod advanced_zkp;
