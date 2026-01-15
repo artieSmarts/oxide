@@ -1,12 +1,11 @@
+use crate::adaptive_storytelling::AdaptiveStorytellingEngine;
+use crate::context_memory::ContextMemory;
 /// Comprehensive Testing and Validation System for Conversational AI
 /// Validates all components work together seamlessly
-
 use crate::conversational_ai::{ConversationalAI, ConversationalStatus, NarrativeStyle};
 use crate::conversational_navigation::ConversationalNavigationSystem;
-use crate::sensors::ContextData;
 use crate::nlp_engine::NLPEngine;
-use crate::context_memory::ContextMemory;
-use crate::adaptive_storytelling::AdaptiveStorytellingEngine;
+use crate::sensors::ContextData;
 use crate::web_content_integration::WebContentIntegration;
 
 #[derive(Debug, Clone)]
@@ -18,11 +17,13 @@ pub enum OutputType {
 
 #[derive(Debug, Clone)]
 pub enum OutputType {
-    Text,
-    Structured,
-    Action,
+    NarrativeResponse(String),
+    NavigationAction(String),
+    StyleAdaptation(NarrativeStyle),
+    ConnectionSuggestion(String),
+    EngagementIncrease(f64),
+    PersonalizationChange(String),
 }
-use std::collections::HashMap;
 
 /// Main testing framework for conversational AI system
 pub struct ConversationalAITestFramework {
@@ -1343,24 +1344,20 @@ impl ConversationalAITestFramework {
                 scenario_name: "Basic Conversational Storytelling".to_string(),
                 description: "Test basic conversational AI storytelling capabilities".to_string(),
                 test_type: TestType::EndToEnd,
-                input_sequence: vec![
-                    TestInput {
-                        input_type: InputType::UserQuery("Tell me about quantum computing".to_string()),
-                        content: "Tell me about quantum computing".to_string(),
-                        timestamp: 1234567890,
-                        context_changes: Vec::new(),
-                        expected_processing_time: 1000,
-                    },
-                ],
-                expected_outputs: vec![
-                    ExpectedOutput {
-                        output_type: OutputType::NarrativeResponse("quantum_computing".to_string()),
-                        content_pattern: ".*quantum.*computing.*".to_string(),
-                        minimum_quality: 0.7,
-                        required_elements: vec!["explanation".to_string(), "storytelling".to_string()],
-                        forbidden_elements: vec!["error".to_string()],
-                    },
-                ],
+                input_sequence: vec![TestInput {
+                    input_type: InputType::UserQuery("Tell me about quantum computing".to_string()),
+                    content: "Tell me about quantum computing".to_string(),
+                    timestamp: 1234567890,
+                    context_changes: Vec::new(),
+                    expected_processing_time: 1000,
+                }],
+                expected_outputs: vec![ExpectedOutput {
+                    output_type: OutputType::NarrativeResponse("quantum_computing".to_string()),
+                    content_pattern: ".*quantum.*computing.*".to_string(),
+                    minimum_quality: 0.7,
+                    required_elements: vec!["explanation".to_string(), "storytelling".to_string()],
+                    forbidden_elements: vec!["error".to_string()],
+                }],
                 context_setup: ContextSetup {
                     initial_context: ContextData::default(),
                     user_profile: UserProfileSetup {
@@ -1388,15 +1385,13 @@ impl ConversationalAITestFramework {
                         network_latency: 50,
                     },
                 },
-                success_criteria: vec![
-                    SuccessCriterion {
-                        criterion_type: CriterionType::ResponseQuality(0.8),
-                        target_value: 0.8,
-                        tolerance: 0.1,
-                        measurement_method: "content_analysis".to_string(),
-                        importance_weight: 1.0,
-                    },
-                ],
+                success_criteria: vec![SuccessCriterion {
+                    criterion_type: CriterionType::ResponseQuality(0.8),
+                    target_value: 0.8,
+                    tolerance: 0.1,
+                    measurement_method: "content_analysis".to_string(),
+                    importance_weight: 1.0,
+                }],
                 priority: TestPriority::Critical,
                 estimated_duration: 30,
             },
@@ -1405,41 +1400,35 @@ impl ConversationalAITestFramework {
                 scenario_name: "Dynamic Style Adaptation".to_string(),
                 description: "Test adaptive storytelling based on user reactions".to_string(),
                 test_type: TestType::Integration,
-                input_sequence: vec![
-                    TestInput {
-                        input_type: InputType::UserQuery("This is confusing".to_string()),
-                        content: "This is confusing".to_string(),
-                        timestamp: 1234567890,
-                        context_changes: vec![
-                            ContextChange {
-                                change_type: ContextChangeType::BehavioralIndicator("confusion".to_string()),
-                                new_value: "high".to_string(),
-                                change_timing: 5,
-                                expected_impact: "style_simplification".to_string(),
-                            },
-                        ],
-                        expected_processing_time: 500,
-                    },
-                ],
-                expected_outputs: vec![
-                    ExpectedOutput {
-                        output_type: OutputType::StyleAdaptation(NarrativeStyle::Casual),
-                        content_pattern: ".*simpler.*explanation.*".to_string(),
-                        minimum_quality: 0.6,
-                        required_elements: vec!["clarification".to_string()],
-                        forbidden_elements: vec!["complex".to_string()],
-                    },
-                ],
+                input_sequence: vec![TestInput {
+                    input_type: InputType::UserQuery("This is confusing".to_string()),
+                    content: "This is confusing".to_string(),
+                    timestamp: 1234567890,
+                    context_changes: vec![ContextChange {
+                        change_type: ContextChangeType::BehavioralIndicator(
+                            "confusion".to_string(),
+                        ),
+                        new_value: "high".to_string(),
+                        change_timing: 5,
+                        expected_impact: "style_simplification".to_string(),
+                    }],
+                    expected_processing_time: 500,
+                }],
+                expected_outputs: vec![ExpectedOutput {
+                    output_type: OutputType::StyleAdaptation(NarrativeStyle::Casual),
+                    content_pattern: ".*simpler.*explanation.*".to_string(),
+                    minimum_quality: 0.6,
+                    required_elements: vec!["clarification".to_string()],
+                    forbidden_elements: vec!["complex".to_string()],
+                }],
                 context_setup: ContextSetup::default(),
-                success_criteria: vec![
-                    SuccessCriterion {
-                        criterion_type: CriterionType::Personalization(0.7),
-                        target_value: 0.7,
-                        tolerance: 0.15,
-                        measurement_method: "adaptation_analysis".to_string(),
-                        importance_weight: 0.9,
-                    },
-                ],
+                success_criteria: vec![SuccessCriterion {
+                    criterion_type: CriterionType::Personalization(0.7),
+                    target_value: 0.7,
+                    tolerance: 0.15,
+                    measurement_method: "adaptation_analysis".to_string(),
+                    importance_weight: 0.9,
+                }],
                 priority: TestPriority::High,
                 estimated_duration: 45,
             },
@@ -1454,7 +1443,9 @@ impl ConversationalAITestFramework {
         for scenario in &self.test_scenarios {
             let result = self.run_test_scenario(scenario).await;
             results.push(result);
-            self.test_results.scenario_results.insert(scenario.scenario_id.clone(), result);
+            self.test_results
+                .scenario_results
+                .insert(scenario.scenario_id.clone(), result);
         }
 
         // Run performance benchmarks
@@ -1499,14 +1490,17 @@ impl ConversationalAITestFramework {
     async fn run_performance_benchmarks(&self) -> HashMap<String, PerformanceResult> {
         let mut results = HashMap::new();
 
-        results.insert("response_time".to_string(), PerformanceResult {
-            benchmark_name: "response_time".to_string(),
-            execution_duration: 300,
-            metrics_achieved: HashMap::new(),
-            bottlenecks_identified: Vec::new(),
-            optimization_opportunities: Vec::new(),
-            scalability_assessment: 0.8,
-        });
+        results.insert(
+            "response_time".to_string(),
+            PerformanceResult {
+                benchmark_name: "response_time".to_string(),
+                execution_duration: 300,
+                metrics_achieved: HashMap::new(),
+                bottlenecks_identified: Vec::new(),
+                optimization_opportunities: Vec::new(),
+                scalability_assessment: 0.8,
+            },
+        );
 
         results
     }
@@ -1515,15 +1509,18 @@ impl ConversationalAITestFramework {
     async fn run_integration_tests(&self) -> HashMap<String, IntegrationResult> {
         let mut results = HashMap::new();
 
-        results.insert("component_integration".to_string(), IntegrationResult {
-            test_name: "component_integration".to_string(),
-            components_tested: vec!["conversational_ai".to_string(), "nlp_engine".to_string()],
-            integration_success: true,
-            data_flow_verified: true,
-            interface_compatibility: 0.9,
-            communication_reliability: 0.95,
-            error_handling_effectiveness: 0.85,
-        });
+        results.insert(
+            "component_integration".to_string(),
+            IntegrationResult {
+                test_name: "component_integration".to_string(),
+                components_tested: vec!["conversational_ai".to_string(), "nlp_engine".to_string()],
+                integration_success: true,
+                data_flow_verified: true,
+                interface_compatibility: 0.9,
+                communication_reliability: 0.95,
+                error_handling_effectiveness: 0.85,
+            },
+        );
 
         results
     }
@@ -1546,7 +1543,8 @@ impl ConversationalAITestFramework {
 
     /// Identify critical issues
     fn identify_critical_issues(&self, results: &[ScenarioResult]) -> Vec<String> {
-        results.iter()
+        results
+            .iter()
             .filter(|r| !r.success)
             .map(|r| format!("Failed scenario: {}", r.scenario_id))
             .collect()
@@ -1569,7 +1567,10 @@ impl ConversationalAITestFramework {
     }
 
     /// Validate conversational AI system
-    pub async fn validate_system(&self, system: &ConversationalNavigationSystem) -> ValidationResult {
+    pub async fn validate_system(
+        &self,
+        system: &ConversationalNavigationSystem,
+    ) -> ValidationResult {
         let mut validation_score = 0.0;
         let mut validation_issues = Vec::new();
         let mut validation_successes = Vec::new();
@@ -1588,7 +1589,8 @@ impl ConversationalAITestFramework {
         if validation_score > 0.8 {
             validation_successes.push("System meets production requirements".to_string());
         } else {
-            validation_issues.push("System needs improvement before production deployment".to_string());
+            validation_issues
+                .push("System needs improvement before production deployment".to_string());
         }
 
         ValidationResult {
