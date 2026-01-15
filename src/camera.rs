@@ -36,6 +36,10 @@ const VIDIOC_QUERYCAP: u32 = 0x80685600;
 const VIDIOC_S_FMT: u32 = 0xc0d05605;
 const VIDIOC_REQBUFS: u32 = 0xc0145608;
 const VIDIOC_QUERYBUF: u32 = 0xc0445609;
+
+#[repr(C)]
+struct v4l2_buffer {
+    index: u32,
     type_: u32,
     bytesused: u32,
     flags: u32,
@@ -45,6 +49,7 @@ const VIDIOC_QUERYBUF: u32 = 0xc0445609;
     sequence: u32,
     memory: u32,
     m: v4l2_buffer_union,
+}
 
 #[repr(C)]
 union v4l2_buffer_union {
@@ -53,7 +58,6 @@ union v4l2_buffer_union {
     planes: *mut v4l2_plane,
     fd: i32,
 }
-
 
 #[repr(C)]
 union v4l2_plane_union {
