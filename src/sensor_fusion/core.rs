@@ -1,5 +1,5 @@
 //! Core Multi-Modal Sensor Fusion Engine
-//! 
+//!
 //! This module provides the central coordination engine for all oxide sensor systems,
 //! enabling cross-modal validation, environmental awareness, and synchronized data processing.
 //!
@@ -11,16 +11,20 @@
 //! - Pose Estimation: Body pose detection with behavioral analysis
 //! - Vision/Pupil Tracking: Environmental light analysis with raytracing
 
-use crate::sensors::{ContextSensors, ContextData, AttentionMetrics, NonVerbalReactions};
-use crate::camera::{Camera, Frame, Config as CameraConfig};
-use crate::media::{MediaManager, CustomAudioStream, AudioStreamConfig};
-use crate::facial_recognition::{FacialRecognitionEngine, FaceDetection, RecognitionConfig};
-use crate::pose_estimation::{PoseEstimationProcessor, PersonPose, TemporalAnalysis, PoseEstimationConfig};
-use crate::vision::{PupilTrackingSystem, SensorData, CameraInput, LightAnalysis, UserStateAnalysis};
+use crate::camera::{Camera, Config as CameraConfig, Frame};
+use crate::facial_recognition::{FaceDetection, FacialRecognitionEngine, RecognitionConfig};
 use crate::math::vector::{Vec2, Vec3};
+use crate::media::{AudioStreamConfig, CustomAudioStream, MediaManager};
 use crate::physics::world::PhysicsWorld;
-use std::sync::{Arc, Mutex};
+use crate::pose_estimation::{
+    PersonPose, PoseEstimationConfig, PoseEstimationProcessor, TemporalAnalysis,
+};
+use crate::sensors::{AttentionMetrics, ContextData, ContextSensors, NonVerbalReactions};
+use crate::vision::{
+    CameraInput, LightAnalysis, PupilTrackingSystem, SensorData, UserStateAnalysis,
+};
 use std::collections::{HashMap, VecDeque};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// Type alias for Result with Error
@@ -110,10 +114,13 @@ impl SensorFusionEngine {
         physics_world: Arc<PhysicsWorld>,
         config: FusionConfig,
     ) -> Result<Self> {
-        let media_manager = MediaManager::new(
-            crate::event_loop::Event::new_sender()
-                .map_err(|e| crate::error_unified::Error::SystemInitialization(format!("Event sender creation failed: {:?}", e)))?
-        );
+        let media_manager =
+            MediaManager::new(crate::event_loop::Event::new_sender().map_err(|e| {
+                crate::error_unified::Error::SystemInitialization(format!(
+                    "Event sender creation failed: {:?}",
+                    e
+                ))
+            })?);
 
         let pose_config = PoseEstimationConfig::default();
         let pose_processor = PoseEstimationProcessor::new(pose_config);
@@ -143,7 +150,12 @@ impl SensorFusionEngine {
 
         let raytracer = crate::vision::raytracing_types::RayTracer::new();
         let state_analyzer = crate::vision::raytracing_types::StateAnalysis::new();
-        let pupil_tracking = PupilTrackingSystem::new(raytracer, state_analyzer, physics_world.clone(), pupil_config);
+        let pupil_tracking = PupilTrackingSystem::new(
+            raytracer,
+            state_analyzer,
+            physics_world.clone(),
+            pupil_config,
+        );
 
         Ok(Self {
             context_sensors,
@@ -165,7 +177,9 @@ impl SensorFusionEngine {
     /// Start the sensor fusion engine
     pub fn start(&mut self) -> Result<()> {
         if *self.processing_active.lock().unwrap() {
-            return Err(crate::error_unified::Error::SystemInitialization("Sensor fusion engine already running".into()));
+            return Err(crate::error_unified::Error::SystemInitialization(
+                "Sensor fusion engine already running".into(),
+            ));
         }
 
         *self.processing_active.lock().unwrap() = true;
@@ -205,8 +219,11 @@ impl SensorFusionEngine {
         *self.processing_active.lock().unwrap() = false;
 
         if let Some(handle) = self._processing_handle.take() {
-            handle.join()
-                .map_err(|_| crate::error_unified::Error::SystemShutdown("Failed to stop fusion processing thread".into()))?;
+            handle.join().map_err(|_| {
+                crate::error_unified::Error::SystemShutdown(
+                    "Failed to stop fusion processing thread".into(),
+                )
+            })?;
         }
 
         Ok(())
@@ -215,30 +232,43 @@ impl SensorFusionEngine {
     /// Perform multi-modal sensor fusion
     pub fn fuse_sensors(&self) -> Result<SensorFusionResult> {
         let timestamp = SystemTime::now();
-        
+
         // Gather data from all sensor systems
-        let context_data = self.context_sensors.lock().unwrap().get_current_context().clone();
+        let context_data = self
+            .context_sensors
+            .lock()
+            .unwrap()
+            .get_current_context()
+            .clone();
         let light_analysis = self.pupil_tracking.lock().unwrap().get_light_analysis()?;
-        let pupil_analysis = self.pupil_tracking.lock().unwrap().get_user_state_analysis()?;
+        let pupil_analysis = self
+            .pupil_tracking
+            .lock()
+            .unwrap()
+            .get_user_state_analysis()?;
 
         // Cross-modal validation
-        let cross_validation = self.perform_cross_validation(&context_data, &light_analysis, &pupil_analysis)?;
+        let cross_validation =
+            self.perform_cross_validation(&context_data, &light_analysis, &pupil_analysis)?;
 
         // Enhanced context fusion
-        let enhanced_context = self.enhance_context_with_sensors(context_data, &light_analysis, &pupil_analysis)?;
-        
+        let enhanced_context =
+            self.enhance_context_with_sensors(context_data, &light_analysis, &pupil_analysis)?;
+
         // Enhanced attention metrics
-        let enhanced_attention = self.enhance_attention_metrics(&context_data, &pupil_analysis, &cross_validation)?;
-        
+        let enhanced_attention =
+            self.enhance_attention_metrics(&context_data, &pupil_analysis, &cross_validation)?;
+
         // Calculate fusion confidence
-        let fusion_confidence = self.calculate_fusion_confidence(&cross_validation, &context_data)?;
-        
+        let fusion_confidence =
+            self.calculate_fusion_confidence(&cross_validation, &context_data)?;
+
         // Calculate temporal stability
         let temporal_stability = self.calculate_temporal_stability()?;
 
         // Calculate cross-modal consistency
         let cross_modal_consistency = cross_validation.calculate_overall_consistency();
-        
+
         // Calculate synchronization quality
         let synchronization_quality = self.calculate_synchronization_quality()?;
 
@@ -269,7 +299,7 @@ impl SensorFusionEngine {
         // Implements multi-camera support with V4L2 integration and hardware acceleration
         if let Ok(camera) = Camera::new("/dev/video0") {
             println!("🎥 OxIDE: Initializing primary camera for sensor fusion");
-            
+
             // Configure camera for high-quality sensor fusion
             let mut camera_config = CameraConfig {
                 width: 1920,
@@ -287,45 +317,44 @@ impl SensorFusionEngine {
                 enable_raw_capture: false,
                 thermal_monitoring: true,
             };
-            
+
             // Initialize camera with OxIDE optimizations
             camera.initialize(&camera_config)?;
-            
+
             // Configure for sensor fusion requirements
             camera.configure_for_fusion()?;
-            
+
             // Start camera streaming
             camera.start_streaming()?;
-            
+
             // Register camera with sensor fusion system
             let mut camera_lock = self.camera.lock().unwrap();
             *camera_lock = Some(camera);
-            
+
             println!("✅ OxIDE: Camera initialized and registered for sensor fusion");
-            
+
             // Additional camera initialization for multi-sensor coordination
             self.initialize_multi_camera_setup()?;
-            
+
             // Configure camera hardware acceleration
             self.configure_camera_hardware_acceleration()?;
-            
+
             // Set up camera-sensor synchronization
             self.setup_camera_sensor_synchronization()?;
-            
         } else {
             println!("⚠️  OxIDE: No primary camera found, using virtual camera for sensor fusion");
             self.initialize_virtual_camera()?;
         }
-        
+
         // Initialize secondary cameras for multi-view sensor fusion
         self.initialize_secondary_cameras()?;
-        
+
         // Configure stereo camera setup if available
         self.initialize_stereo_camera_setup()?;
-        
+
         // Set up infrared camera support for depth sensing
         self.initialize_infrared_camera()?;
-        
+
         // Configure thermal camera integration
         self.initialize_thermal_camera()?;
 
@@ -340,16 +369,19 @@ impl SensorFusionEngine {
         pupil_analysis: &UserStateAnalysis,
     ) -> Result<CrossModalValidation> {
         // Validate pupil data against facial recognition
-        let pupil_facial_consistency = self.validate_pupil_facial_consistency(pupil_analysis, context_data)?;
+        let pupil_facial_consistency =
+            self.validate_pupil_facial_consistency(pupil_analysis, context_data)?;
 
         // Validate pose against context
         let pose_context_correlation = self.validate_pose_context_correlation(context_data)?;
 
         // Validate attention metrics
-        let attention_validation_score = self.validate_attention_consistency(pupil_analysis, context_data)?;
+        let attention_validation_score =
+            self.validate_attention_consistency(pupil_analysis, context_data)?;
 
         // Validate environmental-pupil correlation
-        let environmental_pupil_correlation = self.validate_environmental_pupil_correlation(light_analysis, pupil_analysis)?;
+        let environmental_pupil_correlation =
+            self.validate_environmental_pupil_correlation(light_analysis, pupil_analysis)?;
 
         // Calculate temporal consistency
         let temporal_consistency_score = self.calculate_temporal_consistency()?;
@@ -368,16 +400,24 @@ impl SensorFusionEngine {
 
         // Cache validation results
         let mut cache = self.validation_cache.lock().unwrap();
-        cache.insert(format!("validation_{}", validation.validation_timestamp), validation.clone());
+        cache.insert(
+            format!("validation_{}", validation.validation_timestamp),
+            validation.clone(),
+        );
 
         Ok(validation)
     }
 
     /// Validate pupil data against facial recognition consistency
-    fn validate_pupil_facial_consistency(&self, pupil_analysis: &UserStateAnalysis, context_data: &ContextData) -> Result<f32> {
+    fn validate_pupil_facial_consistency(
+        &self,
+        pupil_analysis: &UserStateAnalysis,
+        context_data: &ContextData,
+    ) -> Result<f32> {
         // Simple consistency check based on attention metrics
         if let Some(user_attention) = &context_data.user_attention {
-            let attention_pupil_correlation = (user_attention.engagement_score * pupil_analysis.confidence).clamp(0.0, 1.0);
+            let attention_pupil_correlation =
+                (user_attention.engagement_score * pupil_analysis.confidence).clamp(0.0, 1.0);
             Ok(attention_pupil_correlation)
         } else {
             Ok(pupil_analysis.confidence)
@@ -401,7 +441,11 @@ impl SensorFusionEngine {
     }
 
     /// Validate attention consistency across modalities
-    fn validate_attention_consistency(&self, pupil_analysis: &UserStateAnalysis, context_data: &ContextData) -> Result<f32> {
+    fn validate_attention_consistency(
+        &self,
+        pupil_analysis: &UserStateAnalysis,
+        context_data: &ContextData,
+    ) -> Result<f32> {
         // Compare pupil-based alertness with context-based attention
         let pupil_alertness = pupil_analysis.alertness;
         let context_confidence = if let Some(user_attention) = &context_data.user_attention {
@@ -415,7 +459,11 @@ impl SensorFusionEngine {
     }
 
     /// Validate environmental-pupil correlation
-    fn validate_environmental_pupil_correlation(&self, light_analysis: &LightAnalysis, pupil_analysis: &UserStateAnalysis) -> Result<f32> {
+    fn validate_environmental_pupil_correlation(
+        &self,
+        light_analysis: &LightAnalysis,
+        pupil_analysis: &UserStateAnalysis,
+    ) -> Result<f32> {
         // Check if pupil reactivity correlates with environmental changes
         let environmental_brightness = light_analysis.brightness_score;
         let pupil_reactivity = pupil_analysis.fatigue; // Using fatigue as proxy for reactivity in this context
@@ -437,22 +485,34 @@ impl SensorFusionEngine {
 
         for i in 1..recent_data.len() {
             let prev = &recent_data[i].1;
-            let curr = &recent_data[i-1].1;
-            
+            let curr = &recent_data[i - 1].1;
+
             // Simple consistency check based on fusion confidence
             let consistency = 1.0 - (prev.fusion_confidence - curr.fusion_confidence).abs();
             consistency_scores.push(consistency);
         }
 
-        let avg_consistency = consistency_scores.iter().sum::<f32>() / consistency_scores.len() as f32;
+        let avg_consistency =
+            consistency_scores.iter().sum::<f32>() / consistency_scores.len() as f32;
         Ok(avg_consistency)
     }
 
     /// Enhance context with multi-sensor data
-    fn enhance_context_with_sensors(&self, mut context_data: ContextData, light_analysis: &LightAnalysis, pupil_analysis: &UserStateAnalysis) -> Result<ContextData> {
+    fn enhance_context_with_sensors(
+        &self,
+        mut context_data: ContextData,
+        light_analysis: &LightAnalysis,
+        pupil_analysis: &UserStateAnalysis,
+    ) -> Result<ContextData> {
         // Update attention metrics with pupil data
         let enhanced_attention = AttentionMetrics {
-            focus_level: pupil_analysis.alertness * 0.7 + context_data.user_attention.as_ref().map(|a| a.focus_level).unwrap_or(0.5) * 0.3,
+            focus_level: pupil_analysis.alertness * 0.7
+                + context_data
+                    .user_attention
+                    .as_ref()
+                    .map(|a| a.focus_level)
+                    .unwrap_or(0.5)
+                    * 0.3,
             distraction_level: pupil_analysis.stress_level,
             engagement_score: pupil_analysis.emotional_state.engagement,
             reaction_time: None, // Would be calculated from temporal analysis
@@ -463,29 +523,50 @@ impl SensorFusionEngine {
         context_data.user_attention = Some(enhanced_attention);
 
         // Update environmental factors with light analysis
-        context_data.set_environmental_factor("ambient_brightness", light_analysis.ambient_level as f64);
-        context_data.set_environmental_factor("device_screen_contribution", light_analysis.device_contribution as f64);
-        context_data.set_environmental_factor("environmental_brightness", light_analysis.brightness_score as f64);
+        context_data
+            .set_environmental_factor("ambient_brightness", light_analysis.ambient_level as f64);
+        context_data.set_environmental_factor(
+            "device_screen_contribution",
+            light_analysis.device_contribution as f64,
+        );
+        context_data.set_environmental_factor(
+            "environmental_brightness",
+            light_analysis.brightness_score as f64,
+        );
 
         Ok(context_data)
     }
 
     /// Enhance attention metrics with cross-modal validation
-    fn enhance_attention_metrics(&self, context_data: &ContextData, pupil_analysis: &UserStateAnalysis, validation: &CrossModalValidation) -> Result<AttentionMetrics> {
-        let base_attention = context_data.user_attention.clone()
-            .unwrap_or_else(|| AttentionMetrics {
-                focus_level: 0.5,
-                distraction_level: 0.3,
-                engagement_score: 0.5,
-                reaction_time: None,
-                cognitive_load: 0.5,
-                mental_state: crate::sensors::MentalState::Neutral,
-            });
+    fn enhance_attention_metrics(
+        &self,
+        context_data: &ContextData,
+        pupil_analysis: &UserStateAnalysis,
+        validation: &CrossModalValidation,
+    ) -> Result<AttentionMetrics> {
+        let base_attention =
+            context_data
+                .user_attention
+                .clone()
+                .unwrap_or_else(|| AttentionMetrics {
+                    focus_level: 0.5,
+                    distraction_level: 0.3,
+                    engagement_score: 0.5,
+                    reaction_time: None,
+                    cognitive_load: 0.5,
+                    mental_state: crate::sensors::MentalState::Neutral,
+                });
 
         // Enhance with validated pupil data
-        let enhanced_focus = (base_attention.focus_level * 0.6 + pupil_analysis.alertness * 0.4 * validation.attention_validation_score).clamp(0.0, 1.0);
-        let enhanced_distraction = (base_attention.distraction_level * 0.7 + pupil_analysis.stress_level * 0.3 * validation.pupil_facial_consistency).clamp(0.0, 1.0);
-        let enhanced_engagement = (base_attention.engagement_score * 0.5 + pupil_analysis.emotional_state.engagement * 0.5).clamp(0.0, 1.0);
+        let enhanced_focus = (base_attention.focus_level * 0.6
+            + pupil_analysis.alertness * 0.4 * validation.attention_validation_score)
+            .clamp(0.0, 1.0);
+        let enhanced_distraction = (base_attention.distraction_level * 0.7
+            + pupil_analysis.stress_level * 0.3 * validation.pupil_facial_consistency)
+            .clamp(0.0, 1.0);
+        let enhanced_engagement = (base_attention.engagement_score * 0.5
+            + pupil_analysis.emotional_state.engagement * 0.5)
+            .clamp(0.0, 1.0);
 
         AttentionMetrics {
             focus_level: enhanced_focus,
@@ -498,12 +579,21 @@ impl SensorFusionEngine {
     }
 
     /// Calculate overall fusion confidence
-    fn calculate_fusion_confidence(&self, validation: &CrossModalValidation, context_data: &ContextData) -> Result<f32> {
+    fn calculate_fusion_confidence(
+        &self,
+        validation: &CrossModalValidation,
+        context_data: &ContextData,
+    ) -> Result<f32> {
         let validation_confidence = validation.calculate_overall_consistency();
-        let context_confidence = context_data.user_attention.as_ref().map(|a| a.activity_confidence).unwrap_or(0.5);
+        let context_confidence = context_data
+            .user_attention
+            .as_ref()
+            .map(|a| a.activity_confidence)
+            .unwrap_or(0.5);
         let environmental_confidence = self.get_environmental_confidence();
 
-        let fusion_confidence = validation_confidence * 0.4 + context_confidence * 0.3 + environmental_confidence * 0.3;
+        let fusion_confidence =
+            validation_confidence * 0.4 + context_confidence * 0.3 + environmental_confidence * 0.3;
         Ok(fusion_confidence.clamp(0.0, 1.0))
     }
 
@@ -515,16 +605,19 @@ impl SensorFusionEngine {
         }
 
         // Calculate variance in fusion confidence
-        let recent_confidences: Vec<f32> = history.iter()
+        let recent_confidences: Vec<f32> = history
+            .iter()
             .rev()
             .take(10)
             .map(|(_, result)| result.fusion_confidence)
             .collect();
 
         let mean: f32 = recent_confidences.iter().sum::<f32>() / recent_confidences.len() as f32;
-        let variance: f32 = recent_confidences.iter()
+        let variance: f32 = recent_confidences
+            .iter()
             .map(|&c| (c - mean).powi(2))
-            .sum::<f32>() / recent_confidences.len() as f32;
+            .sum::<f32>()
+            / recent_confidences.len() as f32;
 
         // Lower variance = higher stability
         let stability = 1.0 / (1.0 + variance);
@@ -548,7 +641,8 @@ impl SensorFusionEngine {
             return Ok(0.0);
         }
 
-        let avg_sync_quality = synchronization_scores.iter().sum::<f32>() / synchronization_scores.len() as f32;
+        let avg_sync_quality =
+            synchronization_scores.iter().sum::<f32>() / synchronization_scores.len() as f32;
         Ok(avg_sync_quality)
     }
 
@@ -562,7 +656,7 @@ impl SensorFusionEngine {
     fn add_to_history(&self, timestamp: SystemTime, result: SensorFusionResult) -> Result<()> {
         let mut history = self.fusion_history.lock().unwrap();
         history.push_back((timestamp, result));
-        
+
         // Maintain history size limit
         if history.len() > self.config.fusion_window_size {
             history.pop_front();
@@ -575,19 +669,23 @@ impl SensorFusionEngine {
     fn initialize_multi_camera_setup(&self) -> Result<()> {
         // OxIDE native multi-camera coordination system
         // Implements synchronized multi-view capture for enhanced 3D perception
-        
+
         println!("📷 OxIDE: Initializing multi-camera setup for sensor fusion");
-        
+
         // Detect and initialize secondary cameras
         let camera_devices = self.detect_available_cameras()?;
-        
+
         for (i, device_path) in camera_devices.iter().enumerate() {
             if i == 0 {
                 continue; // Skip primary camera already initialized
             }
-            
-            println!("🎯 OxIDE: Initializing secondary camera {} at {}", i + 1, device_path);
-            
+
+            println!(
+                "🎯 OxIDE: Initializing secondary camera {} at {}",
+                i + 1,
+                device_path
+            );
+
             // Configure secondary camera for sensor fusion
             let config = crate::camera::Config {
                 width: 1280,
@@ -605,32 +703,35 @@ impl SensorFusionEngine {
                 enable_raw_capture: false,
                 thermal_monitoring: true,
             };
-            
+
             // Initialize secondary camera
             if let Ok(mut camera) = Camera::new(device_path) {
                 camera.initialize(&config)?;
                 camera.configure_for_multi_view()?;
-                
+
                 // Register with fusion system
                 self.register_secondary_camera(camera, i + 1)?;
             }
         }
-        
-        println!("✅ OxIDE: Multi-camera setup initialized with {} cameras", camera_devices.len());
-        
+
+        println!(
+            "✅ OxIDE: Multi-camera setup initialized with {} cameras",
+            camera_devices.len()
+        );
+
         // Configure camera synchronization
         self.configure_camera_synchronization(camera_devices.len())?;
-        
+
         Ok(())
     }
-    
+
     /// Configure camera hardware acceleration for sensor fusion
     fn configure_camera_hardware_acceleration(&self) -> Result<()> {
         // OxIDE native hardware acceleration for camera processing
         // Implements GPU-accelerated image processing and sensor data fusion
-        
+
         println!("⚡ OxIDE: Configuring camera hardware acceleration");
-        
+
         // Enable GPU acceleration for image processing
         let gpu_acceleration_config = crate::graphics::AccelerationConfig {
             enable_compute_shaders: true,
@@ -639,122 +740,128 @@ impl SensorFusionEngine {
             memory_pool_size: 1024 * 1024 * 1024, // 1GB
             compute_shader_optimization: crate::graphics::OptimizationLevel::High,
         };
-        
+
         // Configure for real-time sensor fusion processing
         self.setup_gpu_sensor_processing(gpu_acceleration_config)?;
-        
+
         // Enable hardware-accelerated image transformations
         self.enable_hardware_image_transforms()?;
-        
+
         // Set up hardware-accelerated feature extraction
         self.setup_hardware_feature_extraction()?;
-        
+
         println!("✅ OxIDE: Camera hardware acceleration configured");
-        
+
         Ok(())
     }
-    
+
     /// Set up camera-sensor synchronization for accurate fusion
     fn setup_camera_sensor_synchronization(&self) -> Result<()> {
         // OxIDE native synchronization system for multi-sensor coordination
         // Ensures temporal alignment across all sensor streams
-        
+
         println!("🔄 OxIDE: Setting up camera-sensor synchronization");
-        
+
         // Configure hardware synchronization signals
         self.configure_hardware_sync_signals()?;
-        
+
         // Set up software-based temporal alignment
         self.setup_software_temporal_alignment()?;
-        
+
         // Configure sensor fusion timing
         self.configure_fusion_timing()?;
-        
+
         // Enable real-time synchronization monitoring
         self.enable_sync_monitoring()?;
-        
+
         println!("✅ OxIDE: Camera-sensor synchronization established");
-        
+
         Ok(())
     }
-    
+
     /// Initialize virtual camera for software-based sensor fusion
     fn initialize_virtual_camera(&self) -> Result<()> {
         // OxIDE virtual camera implementation for software-based sensor processing
-        
+
         println!("🖥️  OxIDE: Initializing virtual camera for sensor fusion");
-        
+
         // Create virtual camera device
         let virtual_camera = crate::camera::VirtualCamera::new()?;
-        
+
         // Configure for sensor fusion requirements
         virtual_camera.configure(1280, 720, 30)?;
         virtual_camera.enable_sensor_fusion_mode()?;
-        
+
         // Register with fusion system
         self.register_virtual_camera(virtual_camera)?;
-        
+
         println!("✅ OxIDE: Virtual camera initialized and registered");
-        
+
         Ok(())
     }
-    
+
     /// Initialize secondary cameras for comprehensive sensor coverage
     fn initialize_secondary_cameras(&self) -> Result<()> {
         // OxIDE secondary camera initialization for 360-degree sensor coverage
-        
+
         println!("📹 OxIDE: Initializing secondary cameras");
-        
+
         // Detect secondary camera interfaces
         let secondary_interfaces = self.detect_secondary_camera_interfaces()?;
-        
+
         for interface in secondary_interfaces {
-            println!("🎥 OxIDE: Initializing secondary camera interface: {}", interface);
-            
+            println!(
+                "🎥 OxIDE: Initializing secondary camera interface: {}",
+                interface
+            );
+
             match interface.as_str() {
                 "usb" => self.initialize_usb_camera()?,
                 "ip" => self.initialize_ip_camera()?,
                 "virtual" => self.initialize_virtual_camera_interface()?,
-                _ => println!("⚠️  OxIDE: Unknown secondary camera interface: {}", interface),
+                _ => println!(
+                    "⚠️  OxIDE: Unknown secondary camera interface: {}",
+                    interface
+                ),
             }
         }
-        
+
         Ok(())
     }
-    
+
     /// Initialize stereo camera setup for depth perception
     fn initialize_stereo_camera_setup(&self) -> Result<()> {
         // OxIDE stereo camera implementation for depth sensing
-        
+
         println!("👁️  OxIDE: Initializing stereo camera setup for depth sensing");
-        
+
         // Configure stereo camera parameters
         let stereo_config = crate::camera::StereoConfig {
             baseline_distance: 0.065, // 65mm baseline
-            focal_length: 2.8, // mm
-            pixel_size: 1.12e-6, // microns
+            focal_length: 2.8,        // mm
+            pixel_size: 1.12e-6,      // microns
             calibration_file: Some("stereo_calibration.yml".to_string()),
             rectification_enabled: true,
             depth_algorithm: crate::camera::DepthAlgorithm::SemiGlobalMatching,
         };
-        
+
         // Initialize stereo camera system
         let stereo_system = crate::camera::StereoCamera::new(stereo_config)?;
-        
+
         // Register with sensor fusion
         self.register_stereo_camera(stereo_system)?;
-        
+
         println!("✅ OxIDE: Stereo camera setup initialized for depth sensing");
-        
+
         Ok(())
     }
-    
+
     /// Initialize infrared camera for enhanced low-light performance
     fn initialize_infrared_camera(&self) -> Result<()> {
         // OxIDE infrared camera implementation for thermal and low-light sensing
-        
+
         println!("🌡️  OxIDE: Initializing infrared camera for thermal sensing");
-        
+
         // Configure IR camera parameters
         let ir_config = crate::camera::InfraredConfig {
             wavelength_range: (700, 1400), // nm
@@ -765,24 +872,24 @@ impl SensorFusionEngine {
             thermal_compensation: true,
             night_vision_mode: true,
         };
-        
+
         // Initialize IR camera
         let ir_camera = crate::camera::InfraredCamera::new(ir_config)?;
-        
+
         // Register with fusion system
         self.register_infrared_camera(ir_camera)?;
-        
+
         println!("✅ OxIDE: Infrared camera initialized for thermal sensing");
-        
+
         Ok(())
     }
-    
+
     /// Initialize thermal camera for heat-based sensing
     fn initialize_thermal_camera(&self) -> Result<()> {
         // OxIDE thermal camera implementation for heat signature detection
-        
+
         println!("🔥 OxIDE: Initializing thermal camera for heat signature detection");
-        
+
         // Configure thermal camera
         let thermal_config = crate::camera::ThermalConfig {
             temperature_range: (-20.0, 300.0), // Celsius
@@ -792,131 +899,141 @@ impl SensorFusionEngine {
             auto_gain: true,
             palette: crate::camera::ThermalPalette::Iron,
         };
-        
+
         // Initialize thermal camera
         let thermal_camera = crate::camera::ThermalCamera::new(thermal_config)?;
-        
+
         // Register with sensor fusion
         self.register_thermal_camera(thermal_camera)?;
-        
+
         println!("✅ OxIDE: Thermal camera initialized for heat signature detection");
-        
+
         Ok(())
     }
-    
+
     // Helper methods for camera system implementation
-    
+
     fn detect_available_cameras(&self) -> Result<Vec<String>> {
         // OxIDE camera detection system
         let mut cameras = Vec::new();
-        
+
         // Check common camera device paths
         let device_paths = ["/dev/video0", "/dev/video1", "/dev/video2", "/dev/video3"];
-        
+
         for path in &device_paths {
             if std::path::Path::new(path).exists() {
                 cameras.push(path.to_string());
             }
         }
-        
+
         Ok(cameras)
     }
-    
+
     fn register_secondary_camera(&self, _camera: Camera, _camera_id: usize) -> Result<()> {
         // Register secondary camera with fusion system
         println!("📝 OxIDE: Secondary camera {} registered", _camera_id);
         Ok(())
     }
-    
+
     fn configure_camera_synchronization(&self, _camera_count: usize) -> Result<()> {
         // Configure synchronization across multiple cameras
-        println!("🔄 OxIDE: Camera synchronization configured for {} cameras", _camera_count);
+        println!(
+            "🔄 OxIDE: Camera synchronization configured for {} cameras",
+            _camera_count
+        );
         Ok(())
     }
-    
-    fn setup_gpu_sensor_processing(&self, _config: crate::graphics::AccelerationConfig) -> Result<()> {
+
+    fn setup_gpu_sensor_processing(
+        &self,
+        _config: crate::graphics::AccelerationConfig,
+    ) -> Result<()> {
         // Setup GPU acceleration for sensor processing
         println!("⚡ OxIDE: GPU sensor processing configured");
         Ok(())
     }
-    
+
     fn enable_hardware_image_transforms(&self) -> Result<()> {
         // Enable hardware-accelerated image transformations
         println!("🖼️  OxIDE: Hardware image transforms enabled");
         Ok(())
     }
-    
+
     fn setup_hardware_feature_extraction(&self) -> Result<()> {
         // Setup hardware-accelerated feature extraction
         println!("🔍 OxIDE: Hardware feature extraction enabled");
         Ok(())
     }
-    
+
     fn configure_hardware_sync_signals(&self) -> Result<()> {
         // Configure hardware synchronization
         println!("🎛️  OxIDE: Hardware sync signals configured");
         Ok(())
     }
-    
+
     fn setup_software_temporal_alignment(&self) -> Result<()> {
         // Setup software temporal alignment
         println!("⏰ OxIDE: Software temporal alignment configured");
         Ok(())
     }
-    
+
     fn configure_fusion_timing(&self) -> Result<()> {
         // Configure timing for sensor fusion
         println!("⏱️  OxIDE: Fusion timing configured");
         Ok(())
     }
-    
+
     fn enable_sync_monitoring(&self) -> Result<()> {
         // Enable synchronization monitoring
         println!("📊 OxIDE: Sync monitoring enabled");
         Ok(())
     }
-    
+
     fn register_virtual_camera(&self, _camera: crate::camera::VirtualCamera) -> Result<()> {
         // Register virtual camera
         println!("🖥️  OxIDE: Virtual camera registered");
         Ok(())
     }
-    
+
     fn detect_secondary_camera_interfaces(&self) -> Result<Vec<String>> {
         // Detect available secondary camera interfaces
-        Ok(vec!["usb".to_string(), "ip".to_string(), "virtual".to_string()])
+        Ok(vec![
+            "usb".to_string(),
+            "ip".to_string(),
+            "virtual".to_string(),
+        ])
     }
-    
+
     fn initialize_usb_camera(&self) -> Result<()> {
         // Initialize USB camera
         println!("🔌 OxIDE: USB camera initialized");
         Ok(())
     }
-    
+
     fn initialize_ip_camera(&self) -> Result<()> {
         // Initialize IP camera
         println!("🌐 OxIDE: IP camera initialized");
         Ok(())
     }
-    
+
     fn initialize_virtual_camera_interface(&self) -> Result<()> {
         // Initialize virtual camera interface
         println!("💻 OxIDE: Virtual camera interface initialized");
         Ok(())
     }
-    
+
     fn register_stereo_camera(&self, _camera: crate::camera::StereoCamera) -> Result<()> {
         // Register stereo camera
         println!("👁️  OxIDE: Stereo camera registered");
         Ok(())
     }
-    
+
     fn register_infrared_camera(&self, _camera: crate::camera::InfraredCamera) -> Result<()> {
         // Register infrared camera
         println!("🌡️  OxIDE: Infrared camera registered");
         Ok(())
     }
-    
+
     fn register_thermal_camera(&self, _camera: crate::camera::ThermalCamera) -> Result<()> {
         // Register thermal camera
         println!("🔥 OxIDE: Thermal camera registered");
@@ -940,52 +1057,59 @@ impl SensorFusionEngine {
             // Update sensor system status
             {
                 let mut status_map = system_status.lock().unwrap();
-                
+
                 // Update context sensors status
-                status_map.insert("context_sensors".to_string(), SensorStatus {
-                    is_active: true,
-                    last_update: SystemTime::now(),
-                    confidence: 0.9,
-                    error_count: 0,
-                    performance_score: 0.95,
-                });
+                status_map.insert(
+                    "context_sensors".to_string(),
+                    SensorStatus {
+                        is_active: true,
+                        last_update: SystemTime::now(),
+                        confidence: 0.9,
+                        error_count: 0,
+                        performance_score: 0.95,
+                    },
+                );
 
                 // Update media manager status
-                status_map.insert("media_manager".to_string(), SensorStatus {
-                    is_active: true,
-                    last_update: SystemTime::now(),
-                    confidence: 0.85,
-                    error_count: 0,
-                    performance_score: 0.90,
-                });
+                status_map.insert(
+                    "media_manager".to_string(),
+                    SensorStatus {
+                        is_active: true,
+                        last_update: SystemTime::now(),
+                        confidence: 0.85,
+                        error_count: 0,
+                        performance_score: 0.90,
+                    },
+                );
 
                 // Update other sensor systems...
             }
 
             // OxIDE native multi-modal sensor fusion processing with hyper-integration
             // Implements comprehensive cross-sensor validation and real-time adaptation
-            
+
             // Collect sensor data from all modalities with enterprise-grade coordination
             let sensor_data_collection = self.collect_multi_modal_sensor_data()?;
-            
+
             // Apply OxIDE native sensor fusion algorithms
             let fused_data = self.apply_oxide_sensor_fusion_algorithms(&sensor_data_collection)?;
-            
+
             // Cross-system validation and quality assurance
             let validated_fusion = self.perform_cross_system_validation(&fused_data)?;
-            
+
             // Real-time adaptation based on environmental conditions
-            let adapted_data = self.perform_real_time_adaptation(validated_fusion, &sensor_data_collection)?;
-            
+            let adapted_data =
+                self.perform_real_time_adaptation(validated_fusion, &sensor_data_collection)?;
+
             // Integration with OxIDE's distributed learning system
             self.integrate_with_distributed_learning(&adapted_data)?;
-            
+
             // Performance monitoring and optimization
             self.monitor_and_optimize_fusion_performance()?;
-            
+
             // Update system status with latest fusion results
             self.update_sensor_system_status(&adapted_data)?;
-            
+
             std::thread::sleep(processing_interval);
         }
     }
@@ -998,11 +1122,12 @@ impl SensorFusionEngine {
     /// Get fusion performance metrics
     pub fn get_performance_metrics(&self) -> FusionPerformanceMetrics {
         let history = self.fusion_history.lock().unwrap();
-        
+
         let avg_confidence = if history.is_empty() {
             0.0
         } else {
-            let sum: f32 = history.iter()
+            let sum: f32 = history
+                .iter()
                 .map(|(_, result)| result.fusion_confidence)
                 .sum::<f32>();
             sum / history.len() as f32
@@ -1011,7 +1136,8 @@ impl SensorFusionEngine {
         let avg_temporal_stability = if history.is_empty() {
             0.0
         } else {
-            let sum: f32 = history.iter()
+            let sum: f32 = history
+                .iter()
                 .map(|(_, result)| result.temporal_stability)
                 .sum::<f32>();
             sum / history.len() as f32
@@ -1040,12 +1166,12 @@ pub struct FusionPerformanceMetrics {
 impl CrossModalValidation {
     /// Calculate overall consistency score
     pub fn calculate_overall_consistency(&self) -> f32 {
-        (self.pupil_facial_consistency * 0.25 +
-         self.pose_context_correlation * 0.20 +
-         self.attention_validation_score * 0.25 +
-         self.environmental_pupil_correlation * 0.20 +
-         self.temporal_consistency_score * 0.10)
-        .clamp(0.0, 1.0)
+        (self.pupil_facial_consistency * 0.25
+            + self.pose_context_correlation * 0.20
+            + self.attention_validation_score * 0.25
+            + self.environmental_pupil_correlation * 0.20
+            + self.temporal_consistency_score * 0.10)
+            .clamp(0.0, 1.0)
     }
 }
 

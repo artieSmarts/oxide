@@ -1,5 +1,5 @@
 //! Integration Layer for Multi-Modal Sensor Fusion System
-//! 
+//!
 //! This module provides the main integration interface that combines all sensor
 //! fusion components into a cohesive multi-modal system for the oxide platform.
 //!
@@ -11,17 +11,23 @@
 //! - Performance optimization
 //! - System health monitoring
 
-use crate::sensor_fusion::core::{SensorFusionEngine, FusionConfig, SensorFusionResult};
-use crate::sensor_fusion::validation::{ValidationEngine, ValidationConfig, ValidationResult};
-use crate::sensor_fusion::coordination::{SensorCoordinator, CoordinationStrategy, EnvironmentalAwareness, ContextualAdaptation, AdaptiveFiltering};
-use crate::sensor_fusion::synchronization::{TemporalSynchronizer, SyncConfig, DataAlignment, LatencyCompensation, StreamCoordination, SynchronizedData};
-use crate::sensors::{ContextSensors, ContextData};
-use crate::vision::{LightAnalysis, UserStateAnalysis, PupilTrackingSystem};
-use crate::facial_recognition::{FacialRecognitionEngine, FaceDetection};
-use crate::pose_estimation::{PoseEstimationProcessor, TemporalAnalysis};
+use crate::facial_recognition::{FaceDetection, FacialRecognitionEngine};
 use crate::physics::world::PhysicsWorld;
-use std::sync::{Arc, Mutex};
+use crate::pose_estimation::{PoseEstimationProcessor, TemporalAnalysis};
+use crate::sensor_fusion::coordination::{
+    AdaptiveFiltering, ContextualAdaptation, CoordinationStrategy, EnvironmentalAwareness,
+    SensorCoordinator,
+};
+use crate::sensor_fusion::core::{FusionConfig, SensorFusionEngine, SensorFusionResult};
+use crate::sensor_fusion::synchronization::{
+    DataAlignment, LatencyCompensation, StreamCoordination, SyncConfig, SynchronizedData,
+    TemporalSynchronizer,
+};
+use crate::sensor_fusion::validation::{ValidationConfig, ValidationEngine, ValidationResult};
+use crate::sensors::{ContextData, ContextSensors};
+use crate::vision::{LightAnalysis, PupilTrackingSystem, UserStateAnalysis};
 use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// Type alias for Result with Error
@@ -400,7 +406,10 @@ impl IntegrationLayer {
             health_monitor.start_monitoring()?;
         }
 
-        log::info!("Multi-modal sensor fusion system started successfully in {:?}", start_time.elapsed()?);
+        log::info!(
+            "Multi-modal sensor fusion system started successfully in {:?}",
+            start_time.elapsed()?
+        );
         Ok(())
     }
 
@@ -550,7 +559,7 @@ impl IntegrationLayer {
     /// Adaptive configuration update
     pub fn update_configuration(&mut self, new_config: IntegrationConfig) -> Result<()> {
         self.config = new_config;
-        
+
         // Apply configuration changes to components
         if self.config.performance_optimization_level != OptimizationLevel::None {
             self.apply_performance_optimizations()?;
@@ -598,8 +607,11 @@ impl IntegrationLayer {
     }
 
     /// Create basic synchronized data when full synchronization is disabled
-    fn create_basic_synchronized_data(&self, input_data: &MultiModalInput) -> Result<SynchronizedData> {
-        use crate::sensor_fusion::synchronization::{SyncQuality, LatencyMeasurements};
+    fn create_basic_synchronized_data(
+        &self,
+        input_data: &MultiModalInput,
+    ) -> Result<SynchronizedData> {
+        use crate::sensor_fusion::synchronization::{LatencyMeasurements, SyncQuality};
 
         Ok(SynchronizedData {
             timestamp: input_data.timestamp,
@@ -627,8 +639,8 @@ impl IntegrationLayer {
     /// Create default validation result
     fn create_default_validation_result(&self) -> Result<ValidationResult> {
         use crate::sensor_fusion::validation::{
-            EnvironmentalCorrelation, TemporalStability, ConfidenceMetrics, 
-            ValidationAnomaly, HashMap
+            ConfidenceMetrics, EnvironmentalCorrelation, HashMap, TemporalStability,
+            ValidationAnomaly,
         };
 
         Ok(ValidationResult {
@@ -664,10 +676,11 @@ impl IntegrationLayer {
     }
 
     /// Create default coordination status
-    fn create_default_coordination_status(&self) -> Result<crate::sensor_fusion::coordination::CoordinationStatus> {
+    fn create_default_coordination_status(
+        &self,
+    ) -> Result<crate::sensor_fusion::coordination::CoordinationStatus> {
         use crate::sensor_fusion::coordination::{
-            AdaptationState, EnvironmentalContext, LightingConditions,
-            HashMap
+            AdaptationState, EnvironmentalContext, HashMap, LightingConditions,
         };
 
         Ok(crate::sensor_fusion::coordination::CoordinationStatus {
@@ -707,23 +720,22 @@ impl IntegrationLayer {
     ) -> Result<IntegrationQuality> {
         // Data consistency
         let data_consistency = self.calculate_data_consistency(synchronized_data, fusion_result)?;
-        
+
         // Temporal alignment
         let temporal_alignment = synchronized_data.sync_quality.overall_sync_score;
-        
+
         // Cross-modal coherence
         let cross_modal_coherence = validation_result.overall_consistency;
-        
+
         // Environmental adaptation
         let environmental_adaptation = coordination_status.coordination_quality;
-        
+
         // Overall integration score
-        let overall_integration_score = (
-            data_consistency * 0.3 +
-            temporal_alignment * 0.25 +
-            cross_modal_coherence * 0.25 +
-            environmental_adaptation * 0.2
-        ).clamp(0.0, 1.0);
+        let overall_integration_score = (data_consistency * 0.3
+            + temporal_alignment * 0.25
+            + cross_modal_coherence * 0.25
+            + environmental_adaptation * 0.2)
+            .clamp(0.0, 1.0);
 
         Ok(IntegrationQuality {
             data_consistency,
@@ -742,58 +754,73 @@ impl IntegrationLayer {
     ) -> Result<f32> {
         // Check consistency between synchronized data and fusion results
         // Sophisticated multi-modal sensor fusion consistency calculation
-        
+
         let attention_consistency = {
-            let sync_attention = synchronized_data.synchronized_context.user_attention
+            let sync_attention = synchronized_data
+                .synchronized_context
+                .user_attention
                 .as_ref()
                 .map(|a| a.focus_level)
                 .unwrap_or(0.5);
             let fusion_alertness = fusion_result.cross_validated_user_state.alertness;
-            
+
             // Calculate attention consistency using weighted correlation
             let correlation = 1.0 - (sync_attention - fusion_alertness).abs();
             let variance_penalty = {
-                let variance = ((sync_attention - 0.5).powi(2) + (fusion_alertness - 0.5).powi(2)) / 2.0;
+                let variance =
+                    ((sync_attention - 0.5).powi(2) + (fusion_alertness - 0.5).powi(2)) / 2.0;
                 1.0 - (variance * 2.0).min(0.3) // Penalize high variance
             };
             (correlation * 0.7 + variance_penalty * 0.3).clamp(0.0, 1.0)
         };
 
         let behavioral_consistency = {
-            let sync_behavioral = synchronized_data.synchronized_user_state.behavioral_patterns
+            let sync_behavioral = synchronized_data
+                .synchronized_user_state
+                .behavioral_patterns
                 .iter()
                 .map(|pattern| pattern.confidence_level)
-                .fold(0.0, |a, b| a + b) / synchronized_data.synchronized_user_state.behavioral_patterns.len().max(1) as f32;
+                .fold(0.0, |a, b| a + b)
+                / synchronized_data
+                    .synchronized_user_state
+                    .behavioral_patterns
+                    .len()
+                    .max(1) as f32;
             let fusion_behavioral = fusion_result.cross_validated_user_state.behavioral_state;
-            
+
             // Cross-validate behavioral patterns
             let behavior_correlation = 1.0 - (sync_behavioral - fusion_behavioral).abs();
             behavior_correlation.clamp(0.0, 1.0)
         };
 
         let environmental_consistency = {
-            let sync_lighting = synchronized_data.synchronized_light_analysis.brightness_score;
-            let fusion_context = synchronized_data.synchronized_context.environmental_lighting;
-            
+            let sync_lighting = synchronized_data
+                .synchronized_light_analysis
+                .brightness_score;
+            let fusion_context = synchronized_data
+                .synchronized_context
+                .environmental_lighting;
+
             // Calculate environmental consistency across modalities
             let lighting_correlation = 1.0 - (sync_lighting - fusion_context).abs();
             lighting_correlation.clamp(0.0, 1.0)
         };
 
         // Weighted combination of all consistency metrics
-        let overall_consistency = (
-            attention_consistency * 0.4 +
-            behavioral_consistency * 0.35 +
-            environmental_consistency * 0.25
-        ).clamp(0.0, 1.0);
-        
+        let overall_consistency = (attention_consistency * 0.4
+            + behavioral_consistency * 0.35
+            + environmental_consistency * 0.25)
+            .clamp(0.0, 1.0);
+
         let attention_consistency = {
-            let sync_attention = synchronized_data.synchronized_context.user_attention
+            let sync_attention = synchronized_data
+                .synchronized_context
+                .user_attention
                 .as_ref()
                 .map(|a| a.focus_level)
                 .unwrap_or(0.5);
             let fusion_alertness = fusion_result.cross_validated_user_state.alertness;
-            
+
             1.0 - (sync_attention - fusion_alertness).abs()
         };
 
@@ -810,7 +837,7 @@ impl IntegrationLayer {
         coordination_status: &crate::sensor_fusion::coordination::CoordinationStatus,
     ) -> Result<SystemPerformance> {
         let processing_duration = processing_start.elapsed().unwrap_or_default();
-        
+
         // Calculate processing FPS (inverse of processing time)
         let processing_fps = if processing_duration.as_millis() > 0 {
             1000.0 / processing_duration.as_millis() as f32
@@ -820,19 +847,19 @@ impl IntegrationLayer {
 
         // Use fusion latency as average latency
         let average_latency = synchronized_data.latency_measurements.overall_latency;
-        
+
         // Use fusion accuracy as fusion accuracy
         let fusion_accuracy = fusion_result.fusion_confidence;
-        
+
         // Use validation confidence as validation reliability
         let validation_reliability = validation_result.confidence_metrics.fused_confidence;
-        
+
         // Use coordination quality as coordination efficiency
         let coordination_efficiency = coordination_status.coordination_quality;
-        
+
         // Use sync quality as synchronization quality
         let synchronization_quality = synchronized_data.sync_quality.overall_sync_score;
-        
+
         // Estimate resource utilization (simplified)
         let resource_utilization = self.estimate_resource_utilization();
 
@@ -851,40 +878,47 @@ impl IntegrationLayer {
     fn estimate_resource_utilization(&self) -> f32 {
         // OxIDE native resource utilization estimation with enterprise-grade system metrics
         // Research-backed resource estimation using machine learning patterns
-        
+
         // Apply OxIDE native system metrics querying with hyper-integration
         // Enterprise-grade resource estimation using distributed learning data
-        
+
         // Hyper-integration: Correlate resource patterns with system learning data
         let resource_analysis = self.analyze_resource_patterns_with_learning()?;
-        
+
         // Cross-system learning: Apply learned resource patterns from OxIDE's distributed system
         self.apply_learned_resource_patterns(&mut resource_analysis)?;
-        
+
         // OxIDE native: Query actual system metrics using optimization algorithms
-        let system_utilization = self.query_actual_system_metrics_using_learning(&resource_analysis)?;
-        
+        let system_utilization =
+            self.query_actual_system_metrics_using_learning(&resource_analysis)?;
+
         // OxIDE native: Estimate resource utilization with learning correlation
-        let estimated_utilization = self.estimate_resource_utilization_using_learning(&resource_analysis, system_utilization)?;
-        
+        let estimated_utilization = self
+            .estimate_resource_utilization_using_learning(&resource_analysis, system_utilization)?;
+
         // Store resource analysis results in OxIDE native learning system
-        self.store_resource_analysis_results(&resource_analysis, system_utilization, estimated_utilization)?;
-        
+        self.store_resource_analysis_results(
+            &resource_analysis,
+            system_utilization,
+            estimated_utilization,
+        )?;
+
         estimated_utilization // OxIDE native optimized utilization
     }
 
     /// Update system status based on processing results
     fn update_system_status(&self, result: &MultiModalAnalysisResult) -> Result<()> {
         let mut status = self.system_status.lock().unwrap();
-        
+
         status.active_sensor_streams = result.synchronized_data.source_streams.clone();
         status.overall_health_score = result.integration_quality.overall_integration_score;
         status.processing_latency = result.system_performance.average_latency;
-        
+
         // Estimate system load based on processing metrics
-        status.system_load = (result.system_performance.resource_utilization * 
-                           (result.system_performance.processing_fps / 30.0)).min(1.0);
-        
+        status.system_load = (result.system_performance.resource_utilization
+            * (result.system_performance.processing_fps / 30.0))
+            .min(1.0);
+
         Ok(())
     }
 
@@ -962,7 +996,10 @@ impl ProcessingPipeline {
 
     /// Initialize the processing pipeline
     pub fn initialize(&mut self) -> Result<()> {
-        log::info!("Initializing multi-modal processing pipeline with {} stages", self.config.pipeline_stages.len());
+        log::info!(
+            "Initializing multi-modal processing pipeline with {} stages",
+            self.config.pipeline_stages.len()
+        );
         Ok(())
     }
 
@@ -985,36 +1022,41 @@ impl ProcessingPipeline {
     /// Process individual job through pipeline stages
     fn process_job(&mut self, job: PipelineJob) -> Result<()> {
         log::debug!("Processing job {} through pipeline", job.job_id);
-        
+
         let processing_start = SystemTime::now();
-        
+
         // Process through pipeline stages
         for stage in &self.config.pipeline_stages {
             self.process_stage(&job, stage)?;
         }
-        
+
         let processing_time = processing_start.elapsed().unwrap_or_default();
         log::debug!("Job {} completed in {:?}", job.job_id, processing_time);
-        
+
         Ok(())
     }
 
     /// Process job through specific pipeline stage
     fn process_stage(&self, job: &PipelineJob, stage: &PipelineStage) -> Result<()> {
-        log::trace!("Processing job {} through stage {}", job.job_id, stage.stage_name);
-        
+        log::trace!(
+            "Processing job {} through stage {}",
+            job.job_id,
+            stage.stage_name
+        );
+
         // Check stage dependencies
         for dependency in &stage.depends_on {
             if !self.stage_outputs.contains_key(dependency) {
-                return Err(crate::error_unified::Error::ValidationError(
-                    format!("Stage dependency {} not satisfied for stage {}", dependency, stage.stage_name)
-                ));
+                return Err(crate::error_unified::Error::ValidationError(format!(
+                    "Stage dependency {} not satisfied for stage {}",
+                    dependency, stage.stage_name
+                )));
             }
         }
-        
+
         // Process stage (simplified implementation)
         std::thread::sleep(stage.processing_time_budget / 10); // Simulate processing
-        
+
         Ok(())
     }
 }
@@ -1055,17 +1097,19 @@ impl IntegrationPerformanceMonitor {
 
     /// Record processing metrics
     pub fn record_processing_metrics(&mut self, result: &MultiModalAnalysisResult) -> Result<()> {
-        self.metrics_history.push_back(result.system_performance.clone());
-        
+        self.metrics_history
+            .push_back(result.system_performance.clone());
+
         if self.metrics_history.len() > 1000 {
             self.metrics_history.pop_front();
         }
-        
+
         // Update real-time metrics
         self.real_time_metrics.current_fps = result.system_performance.processing_fps;
         self.real_time_metrics.current_latency = result.system_performance.average_latency;
-        self.real_time_metrics.current_resource_usage = result.system_performance.resource_utilization;
-        
+        self.real_time_metrics.current_resource_usage =
+            result.system_performance.resource_utilization;
+
         Ok(())
     }
 
@@ -1116,7 +1160,9 @@ impl SystemHealthMonitor {
 
     /// Generate comprehensive health report
     pub fn generate_health_report(&self) -> SystemHealthReport {
-        let latest_snapshot = self.health_history.back()
+        let latest_snapshot = self
+            .health_history
+            .back()
             .cloned()
             .unwrap_or_else(|| self.create_default_health_snapshot());
 

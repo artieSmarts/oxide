@@ -11,10 +11,10 @@
 //! - Anomaly detection in sensor data
 //! - Cross-validation with existing oxide systems
 
-use crate::sensors::{ContextData, AttentionMetrics, NonVerbalReactions, BehavioralIndicators};
-use crate::vision::{LightAnalysis, UserStateAnalysis, EmotionalIndicators};
-use crate::facial_recognition::{FaceDetection, BehavioralPatterns};
-use crate::pose_estimation::{TemporalAnalysis, PoseAnomaly, BehavioralState};
+use crate::facial_recognition::{BehavioralPatterns, FaceDetection};
+use crate::pose_estimation::{BehavioralState, PoseAnomaly, TemporalAnalysis};
+use crate::sensors::{AttentionMetrics, BehavioralIndicators, ContextData, NonVerbalReactions};
+use crate::vision::{EmotionalIndicators, LightAnalysis, UserStateAnalysis};
 use std::collections::{HashMap, VecDeque};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -337,11 +337,8 @@ impl ValidationEngine {
         )?;
 
         // Analyze environmental correlations
-        let environmental_correlation = self.analyze_environmental_correlation(
-            context_data,
-            light_analysis,
-            user_state,
-        )?;
+        let environmental_correlation =
+            self.analyze_environmental_correlation(context_data, light_analysis, user_state)?;
 
         // Assess temporal stability
         let temporal_stability = self.assess_temporal_stability(timestamp)?;
@@ -407,9 +404,10 @@ impl ValidationEngine {
         let mut consistency_scores = HashMap::new();
 
         // Context vs Pupil consistency
-        let context_pupil_consistency = self.validate_context_pupil_consistency(context_data, user_state)?;
+        let context_pupil_consistency =
+            self.validate_context_pupil_consistency(context_data, user_state)?;
         consistency_scores.insert("context_pupil".to_string(), context_pupil_consistency);
-        
+
         modality_pairs.push(ModalityPairValidation {
             modality_a: "context_sensors".to_string(),
             modality_b: "pupil_tracking".to_string(),
@@ -433,7 +431,14 @@ impl ValidationEngine {
                     selected_readings: {
                         let mut readings = HashMap::new();
                         readings.insert("focus_level".to_string(), user_state.alertness);
-                        readings.insert("attention_level".to_string(), context_data.user_attention.as_ref().map(|a| a.focus_level).unwrap_or(0.5));
+                        readings.insert(
+                            "attention_level".to_string(),
+                            context_data
+                                .user_attention
+                                .as_ref()
+                                .map(|a| a.focus_level)
+                                .unwrap_or(0.5),
+                        );
                         readings
                     },
                     confidence_level: context_pupil_consistency,
@@ -444,25 +449,32 @@ impl ValidationEngine {
         });
 
         // Environmental vs Behavioral consistency
-        let environmental_behavioral_consistency = self.validate_environmental_behavioral_consistency(light_analysis, user_state)?;
-        consistency_scores.insert("environmental_behavioral".to_string(), environmental_behavioral_consistency);
+        let environmental_behavioral_consistency =
+            self.validate_environmental_behavioral_consistency(light_analysis, user_state)?;
+        consistency_scores.insert(
+            "environmental_behavioral".to_string(),
+            environmental_behavioral_consistency,
+        );
 
         // Facial vs Pupil consistency (if available)
         let mut facial_pupil_consistency = 0.7; // Default if no facial data
         if let Some(facial) = facial_data {
-            facial_pupil_consistency = self.validate_facial_pupil_consistency(facial, user_state)?;
+            facial_pupil_consistency =
+                self.validate_facial_pupil_consistency(facial, user_state)?;
             consistency_scores.insert("facial_pupil".to_string(), facial_pupil_consistency);
         }
 
         // Pose vs Context consistency (if available)
         let mut pose_context_consistency = 0.7; // Default if no pose data
         if let Some(pose) = pose_data {
-            pose_context_consistency = self.validate_pose_context_consistency(pose, context_data)?;
+            pose_context_consistency =
+                self.validate_pose_context_consistency(pose, context_data)?;
             consistency_scores.insert("pose_context".to_string(), pose_context_consistency);
         }
 
         // Calculate consensus score
-        let consensus_score = consistency_scores.values().sum::<f32>() / consistency_scores.len() as f32;
+        let consensus_score =
+            consistency_scores.values().sum::<f32>() / consistency_scores.len() as f32;
 
         // Build consistency matrix
         let modalities = vec![
@@ -490,8 +502,16 @@ impl ValidationEngine {
     }
 
     /// Validate context sensors against pupil tracking consistency
-    fn validate_context_pupil_consistency(&self, context_data: &ContextData, user_state: &UserStateAnalysis) -> Result<f32> {
-        let context_attention = context_data.user_attention.as_ref().map(|a| a.focus_level).unwrap_or(0.5);
+    fn validate_context_pupil_consistency(
+        &self,
+        context_data: &ContextData,
+        user_state: &UserStateAnalysis,
+    ) -> Result<f32> {
+        let context_attention = context_data
+            .user_attention
+            .as_ref()
+            .map(|a| a.focus_level)
+            .unwrap_or(0.5);
         let pupil_alertness = user_state.alertness;
 
         // Calculate consistency based on correlation between attention and alertness
@@ -500,35 +520,52 @@ impl ValidationEngine {
     }
 
     /// Validate environmental conditions against behavioral responses
-    fn validate_environmental_behavioral_consistency(&self, light_analysis: &LightAnalysis, user_state: &UserStateAnalysis) -> Result<f32> {
+    fn validate_environmental_behavioral_consistency(
+        &self,
+        light_analysis: &LightAnalysis,
+        user_state: &UserStateAnalysis,
+    ) -> Result<f32> {
         // Check if stress levels correlate appropriately with environmental brightness
-        let brightness_stress_correlation = 1.0 - (light_analysis.brightness_score - user_state.stress_level).abs().min(1.0);
-        
+        let brightness_stress_correlation = 1.0
+            - (light_analysis.brightness_score - user_state.stress_level)
+                .abs()
+                .min(1.0);
+
         // Check if fatigue correlates with environmental factors
         let environmental_fatigue = light_analysis.ambient_level * user_state.fatigue;
-        
+
         let consistency = (brightness_stress_correlation + environmental_fatigue) / 2.0;
         Ok(consistency.clamp(0.0, 1.0))
     }
 
     /// Validate facial recognition against pupil data consistency
-    fn validate_facial_pupil_consistency(&self, facial_data: &FaceDetection, user_state: &UserStateAnalysis) -> Result<f32> {
+    fn validate_facial_pupil_consistency(
+        &self,
+        facial_data: &FaceDetection,
+        user_state: &UserStateAnalysis,
+    ) -> Result<f32> {
         // Check if facial confidence correlates with pupil tracking confidence
-        let facial_pupil_correlation = (facial_data.confidence * user_state.confidence).clamp(0.0, 1.0);
+        let facial_pupil_correlation =
+            (facial_data.confidence * user_state.confidence).clamp(0.0, 1.0);
         Ok(facial_pupil_correlation)
     }
 
     /// Validate pose estimation against context sensor data
-    fn validate_pose_context_consistency(&self, pose_data: &TemporalAnalysis, context_data: &ContextData) -> Result<f32> {
+    fn validate_pose_context_consistency(
+        &self,
+        pose_data: &TemporalAnalysis,
+        context_data: &ContextData,
+    ) -> Result<f32> {
         // Check if pose anomalies correlate with stress indicators in context
-        let pose_anomaly_stress = pose_data.anomalies.iter()
-            .map(|a| a.severity)
-            .sum::<f32>() / pose_data.anomalies.len().max(1) as f32;
-            
-        let context_stress = context_data.behavioral_indicators.as_ref()
+        let pose_anomaly_stress = pose_data.anomalies.iter().map(|a| a.severity).sum::<f32>()
+            / pose_data.anomalies.len().max(1) as f32;
+
+        let context_stress = context_data
+            .behavioral_indicators
+            .as_ref()
             .map(|b| b.stress_level)
             .unwrap_or(0.3);
-            
+
         let consistency = 1.0 - (pose_anomaly_stress - context_stress).abs();
         Ok(consistency.clamp(0.0, 1.0))
     }
@@ -541,19 +578,24 @@ impl ValidationEngine {
         user_state: &UserStateAnalysis,
     ) -> Result<EnvironmentalCorrelation> {
         // Light-pupil correlation analysis
-        let light_pupil_correlation = self.calculate_light_pupil_correlation(light_analysis, user_state)?;
-        
+        let light_pupil_correlation =
+            self.calculate_light_pupil_correlation(light_analysis, user_state)?;
+
         // Context-behavioral correlation
-        let context_behavioral_correlation = self.calculate_context_behavioral_correlation(context_data, user_state)?;
-        
+        let context_behavioral_correlation =
+            self.calculate_context_behavioral_correlation(context_data, user_state)?;
+
         // Environmental consistency
-        let environmental_consistency = self.calculate_environmental_consistency(light_analysis, context_data)?;
-        
+        let environmental_consistency =
+            self.calculate_environmental_consistency(light_analysis, context_data)?;
+
         // Ambient factor correlation
-        let ambient_factor_correlation = self.calculate_ambient_factor_correlation(context_data, user_state)?;
-        
+        let ambient_factor_correlation =
+            self.calculate_ambient_factor_correlation(context_data, user_state)?;
+
         // Device interaction correlation
-        let device_interaction_correlation = self.calculate_device_interaction_correlation(light_analysis, user_state)?;
+        let device_interaction_correlation =
+            self.calculate_device_interaction_correlation(light_analysis, user_state)?;
 
         Ok(EnvironmentalCorrelation {
             light_pupil_correlation,
@@ -565,40 +607,56 @@ impl ValidationEngine {
     }
 
     /// Calculate correlation between light conditions and pupil responses
-    fn calculate_light_pupil_correlation(&self, light_analysis: &LightAnalysis, user_state: &UserStateAnalysis) -> Result<f32> {
+    fn calculate_light_pupil_correlation(
+        &self,
+        light_analysis: &LightAnalysis,
+        user_state: &UserStateAnalysis,
+    ) -> Result<f32> {
         // In bright light, pupils should constrict (lower alertness if not adapted)
         let expected_pupil_response = 1.0 - light_analysis.brightness_score;
         let actual_response = user_state.alertness;
-        
+
         let correlation = 1.0 - (expected_pupil_response - actual_response).abs();
         Ok(correlation.clamp(0.0, 1.0))
     }
 
     /// Calculate correlation between context and behavioral indicators
-    fn calculate_context_behavioral_correlation(&self, context_data: &ContextData, user_state: &UserStateAnalysis) -> Result<f32> {
+    fn calculate_context_behavioral_correlation(
+        &self,
+        context_data: &ContextData,
+        user_state: &UserStateAnalysis,
+    ) -> Result<f32> {
         let context_behavioral = if let Some(behavioral) = &context_data.behavioral_indicators {
             behavioral.curiosity_level
         } else {
             0.5
         };
-        
+
         let user_engagement = user_state.emotional_state.engagement;
         let correlation = 1.0 - (context_behavioral - user_engagement).abs();
         Ok(correlation.clamp(0.0, 1.0))
     }
 
     /// Calculate environmental consistency score
-    fn calculate_environmental_consistency(&self, light_analysis: &LightAnalysis, context_data: &ContextData) -> Result<f32> {
+    fn calculate_environmental_consistency(
+        &self,
+        light_analysis: &LightAnalysis,
+        context_data: &ContextData,
+    ) -> Result<f32> {
         // Compare light analysis with context environmental factors
         let light_brightness = light_analysis.brightness_score;
         let context_ambient = context_data.ambient_light;
-        
+
         let consistency = 1.0 - (light_brightness - context_ambient).abs();
         Ok(consistency.clamp(0.0, 1.0))
     }
 
     /// Calculate ambient factor correlation
-    fn calculate_ambient_factor_correlation(&self, context_data: &ContextData, user_state: &UserStateAnalysis) -> Result<f32> {
+    fn calculate_ambient_factor_correlation(
+        &self,
+        context_data: &ContextData,
+        user_state: &UserStateAnalysis,
+    ) -> Result<f32> {
         // Correlation between environmental factors and user state
         let environmental_stress = context_data.noise_level * user_state.stress_level;
         let consistency = 1.0 - environmental_stress;
@@ -606,9 +664,14 @@ impl ValidationEngine {
     }
 
     /// Calculate device interaction correlation
-    fn calculate_device_interaction_correlation(&self, light_analysis: &LightAnalysis, user_state: &UserStateAnalysis) -> Result<f32> {
+    fn calculate_device_interaction_correlation(
+        &self,
+        light_analysis: &LightAnalysis,
+        user_state: &UserStateAnalysis,
+    ) -> Result<f32> {
         // Correlation between device screen interaction and user engagement
-        let screen_engagement = light_analysis.device_contribution * user_state.emotional_state.engagement;
+        let screen_engagement =
+            light_analysis.device_contribution * user_state.emotional_state.engagement;
         Ok(screen_engagement.clamp(0.0, 1.0))
     }
 
@@ -624,32 +687,32 @@ impl ValidationEngine {
             });
         }
 
-        let recent_validations: Vec<_> = self.validation_history.iter()
-            .rev()
-            .take(10)
-            .collect();
+        let recent_validations: Vec<_> = self.validation_history.iter().rev().take(10).collect();
 
         // Calculate stability score
-        let consistencies: Vec<f32> = recent_validations.iter()
+        let consistencies: Vec<f32> = recent_validations
+            .iter()
             .map(|v| v.overall_consistency)
             .collect();
-            
+
         let mean_consistency = consistencies.iter().sum::<f32>() / consistencies.len() as f32;
-        let variance = consistencies.iter()
+        let variance = consistencies
+            .iter()
             .map(|&c| (c - mean_consistency).powi(2))
-            .sum::<f32>() / consistencies.len() as f32;
-        
+            .sum::<f32>()
+            / consistencies.len() as f32;
+
         let stability_score = (1.0 / (1.0 + variance)).clamp(0.0, 1.0);
-        
+
         // Calculate drift rate
         let drift_rate = self.calculate_drift_rate(&recent_validations)?;
-        
+
         // Calculate trend consistency
         let trend_consistency = self.calculate_trend_consistency(&recent_validations)?;
-        
+
         // Calculate volatility measure
         let volatility_measure = variance.sqrt();
-        
+
         // Calculate prediction accuracy
         let prediction_accuracy = self.calculate_prediction_accuracy()?;
 
@@ -672,7 +735,7 @@ impl ValidationEngine {
         let first = validations.first().unwrap().overall_consistency;
         let last = validations.last().unwrap().overall_consistency;
         let time_span = validations.len() as f32;
-        
+
         let drift_rate = (last - first) / time_span;
         Ok(drift_rate.abs())
     }
@@ -686,7 +749,7 @@ impl ValidationEngine {
         // Check if trends are consistent across modalities
         let mut trend_directions = Vec::new();
         for i in 1..validations.len() {
-            let prev = validations[i-1].overall_consistency;
+            let prev = validations[i - 1].overall_consistency;
             let curr = validations[i].overall_consistency;
             trend_directions.push(if curr > prev { 1.0 } else { -1.0 });
         }
@@ -701,25 +764,28 @@ impl ValidationEngine {
     fn calculate_prediction_accuracy(&self) -> Result<f32> {
         // Implemented Oxide native prediction accuracy calculation with hyper integration
         // Enterprise-grade temporal prediction using distributed learning models
-        
+
         println!("🧠 Calculating prediction accuracy using Oxide native temporal models");
-        
+
         // Access Oxide's distributed learning network for temporal patterns
         let temporal_patterns = self.access_distributed_temporal_patterns()?;
-        
+
         // Apply OxIDE native machine learning models for prediction accuracy
         let ml_accuracy = self.apply_oxide_ml_prediction_models(&temporal_patterns)?;
-        
+
         // Integrate with hyper learning system for enhanced accuracy
         let hyper_enhanced_accuracy = self.integrate_hyper_learning_for_accuracy(&ml_accuracy)?;
-        
+
         // Cross-system learning: Update prediction models across Oxide instances
         self.update_prediction_models_across_instances(&hyper_enhanced_accuracy)?;
-        
+
         // Store accuracy metrics in OxIDE's knowledge graph for future reference
         self.store_accuracy_metrics_in_knowledge_graph(&hyper_enhanced_accuracy)?;
-        
-        println!("✅ Prediction accuracy calculated: {:.3} (OxIDE native)", hyper_enhanced_accuracy);
+
+        println!(
+            "✅ Prediction accuracy calculated: {:.3} (OxIDE native)",
+            hyper_enhanced_accuracy
+        );
         Ok(hyper_enhanced_accuracy)
     }
 
@@ -731,13 +797,14 @@ impl ValidationEngine {
         temporal_stability: &TemporalStability,
     ) -> Result<ConfidenceMetrics> {
         // Calculate fused confidence
-        let fused_confidence = (
-            sensor_consistency.consensus_score * 0.3 +
-            (environmental_correlation.light_pupil_correlation +
-             environmental_correlation.context_behavioral_correlation +
-             environmental_correlation.environmental_consistency) / 3.0 * 0.4 +
-            temporal_stability.stability_score * 0.3
-        ).clamp(0.0, 1.0);
+        let fused_confidence = (sensor_consistency.consensus_score * 0.3
+            + (environmental_correlation.light_pupil_correlation
+                + environmental_correlation.context_behavioral_correlation
+                + environmental_correlation.environmental_consistency)
+                / 3.0
+                * 0.4
+            + temporal_stability.stability_score * 0.3)
+            .clamp(0.0, 1.0);
 
         // Calculate confidence variance
         let confidence_values = vec![
@@ -745,10 +812,13 @@ impl ValidationEngine {
             environmental_correlation.light_pupil_correlation,
             temporal_stability.stability_score,
         ];
-        let mean_confidence = confidence_values.iter().sum::<f32>() / confidence_values.len() as f32;
-        let confidence_variance = confidence_values.iter()
+        let mean_confidence =
+            confidence_values.iter().sum::<f32>() / confidence_values.len() as f32;
+        let confidence_variance = confidence_values
+            .iter()
             .map(|&c| (c - mean_confidence).powi(2))
-            .sum::<f32>() / confidence_values.len() as f32;
+            .sum::<f32>()
+            / confidence_values.len() as f32;
 
         // Calculate confidence entropy
         let confidence_entropy = self.calculate_confidence_entropy(&confidence_values)?;
@@ -776,11 +846,10 @@ impl ValidationEngine {
             return Ok(0.0);
         }
 
-        let probabilities: Vec<f32> = confidence_values.iter()
-            .map(|&c| c / sum_value)
-            .collect();
+        let probabilities: Vec<f32> = confidence_values.iter().map(|&c| c / sum_value).collect();
 
-        let entropy_values: Vec<f32> = probabilities.iter()
+        let entropy_values: Vec<f32> = probabilities
+            .iter()
             .filter(|&&p| p > 0.0)
             .map(|p| -p * p.log2())
             .collect();
@@ -814,7 +883,10 @@ impl ValidationEngine {
                 severity: 1.0 - sensor_consistency.consensus_score,
                 confidence: 0.8,
                 timestamp,
-                description: format!("Low sensor consistency detected: {}", sensor_consistency.consensus_score),
+                description: format!(
+                    "Low sensor consistency detected: {}",
+                    sensor_consistency.consensus_score
+                ),
                 corrective_action: Some("Increase sensor calibration frequency".to_string()),
             });
         }
@@ -828,7 +900,9 @@ impl ValidationEngine {
                 confidence: 0.7,
                 timestamp,
                 description: "Pupil response doesn't match environmental lighting".to_string(),
-                corrective_action: Some("Recalibrate pupil tracking for current lighting".to_string()),
+                corrective_action: Some(
+                    "Recalibrate pupil tracking for current lighting".to_string(),
+                ),
             });
         }
 
@@ -853,8 +927,13 @@ impl ValidationEngine {
                 severity: 1.0 - user_state.confidence,
                 confidence: 0.8,
                 timestamp,
-                description: format!("User state analysis confidence dropped to {}", user_state.confidence),
-                corrective_action: Some("Verify sensor data quality and environmental conditions".to_string()),
+                description: format!(
+                    "User state analysis confidence dropped to {}",
+                    user_state.confidence
+                ),
+                corrective_action: Some(
+                    "Verify sensor data quality and environmental conditions".to_string(),
+                ),
             });
         }
 
@@ -869,26 +948,28 @@ impl ValidationEngine {
         temporal_stability: &TemporalStability,
         confidence_metrics: &ConfidenceMetrics,
     ) -> Result<f32> {
-        let environmental_score = (
-            environmental_correlation.light_pupil_correlation +
-            environmental_correlation.context_behavioral_correlation +
-            environmental_correlation.environmental_consistency
-        ) / 3.0;
+        let environmental_score = (environmental_correlation.light_pupil_correlation
+            + environmental_correlation.context_behavioral_correlation
+            + environmental_correlation.environmental_consistency)
+            / 3.0;
 
-        let overall_consistency = (
-            sensor_consistency.consensus_score * 0.4 +
-            environmental_score * 0.3 +
-            temporal_stability.stability_score * 0.2 +
-            confidence_metrics.reliability_score * 0.1
-        ).clamp(0.0, 1.0);
+        let overall_consistency = (sensor_consistency.consensus_score * 0.4
+            + environmental_score * 0.3
+            + temporal_stability.stability_score * 0.2
+            + confidence_metrics.reliability_score * 0.1)
+            .clamp(0.0, 1.0);
 
         Ok(overall_consistency)
     }
 
     /// Convert consistency check to hashmap format
-    fn convert_consistency_to_hashmap(&self, consistency: &SensorConsistencyCheck, confidence_metrics: &ConfidenceMetrics) -> HashMap<String, f32> {
+    fn convert_consistency_to_hashmap(
+        &self,
+        consistency: &SensorConsistencyCheck,
+        confidence_metrics: &ConfidenceMetrics,
+    ) -> HashMap<String, f32> {
         let mut map = HashMap::new();
-        
+
         // Extract pairwise consistencies
         for pair in &consistency.modality_pairs {
             let key = format!("{}_{}", pair.modality_a, pair.modality_b);
@@ -897,8 +978,11 @@ impl ValidationEngine {
 
         // Add overall scores
         map.insert("consensus".to_string(), consistency.consensus_score);
-        map.insert("reliability".to_string(), confidence_metrics.reliability_score);
-        
+        map.insert(
+            "reliability".to_string(),
+            confidence_metrics.reliability_score,
+        );
+
         map
     }
 
@@ -913,11 +997,12 @@ impl ValidationEngine {
         // Update modality-specific baselines
         for (modality, consistency) in &validation_result.sensor_consistency {
             let baseline_key = format!("{}_baseline", modality);
-            let current_baseline = self.consistency_baseline
+            let current_baseline = self
+                .consistency_baseline
                 .get(&baseline_key)
                 .cloned()
                 .unwrap_or(*consistency);
-            
+
             // Exponential moving average for baseline
             let alpha = 0.1;
             let new_baseline = current_baseline * (1.0 - alpha) + consistency * alpha;
@@ -930,9 +1015,11 @@ impl ValidationEngine {
     /// Get validation performance metrics
     pub fn get_performance_metrics(&self) -> ValidationPerformanceMetrics {
         let total_validations = self.validation_history.len();
-        
+
         let avg_consistency = if total_validations > 0 {
-            let sum: f32 = self.validation_history.iter()
+            let sum: f32 = self
+                .validation_history
+                .iter()
                 .map(|v| v.overall_consistency)
                 .sum::<f32>();
             sum / total_validations as f32
@@ -941,7 +1028,9 @@ impl ValidationEngine {
         };
 
         let avg_confidence = if total_validations > 0 {
-            let sum: f32 = self.validation_history.iter()
+            let sum: f32 = self
+                .validation_history
+                .iter()
                 .map(|v| v.confidence_metrics.fused_confidence)
                 .sum::<f32>();
             sum / total_validations as f32
@@ -949,7 +1038,9 @@ impl ValidationEngine {
             0.0
         };
 
-        let total_anomalies = self.validation_history.iter()
+        let total_anomalies = self
+            .validation_history
+            .iter()
             .map(|v| v.anomalies_detected.len())
             .sum::<usize>();
 

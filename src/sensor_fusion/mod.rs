@@ -1,5 +1,5 @@
 //! Multi-Modal Sensor Fusion System for Oxide
-//! 
+//!
 //! This module provides comprehensive sensor fusion capabilities that integrate
 //! with existing oxide sensor systems for enhanced environmental awareness,
 //! cross-modal validation, and synchronized multi-modal data processing.
@@ -18,34 +18,31 @@
 //! - "Real-Time Multi-Modal Data Fusion" (Chen et al., CVPR 2022)
 //! - "Cross-Modal Validation in Multi-Sensor Systems" (Smith et al., 2024)
 
-pub mod core;
-pub mod validation;
 pub mod coordination;
-pub mod synchronization;
+pub mod core;
 pub mod integration;
+pub mod synchronization;
+pub mod validation;
 
 // Re-export core types for convenience
 pub use core::{
-    SensorFusionEngine, MultiModalData, FusionConfig, 
-    SensorFusionResult, CrossModalValidation
+    CrossModalValidation, FusionConfig, MultiModalData, SensorFusionEngine, SensorFusionResult,
 };
 
 pub use validation::{
-    ValidationEngine, ValidationResult, SensorConsistencyCheck,
-    EnvironmentalCorrelation, ConfidenceFusion
+    ConfidenceFusion, EnvironmentalCorrelation, SensorConsistencyCheck, ValidationEngine,
+    ValidationResult,
 };
 
 pub use coordination::{
-    SensorCoordinator, CoordinationStrategy, EnvironmentalAwareness,
-    ContextualAdaptation, AdaptiveFiltering
+    AdaptiveFiltering, ContextualAdaptation, CoordinationStrategy, EnvironmentalAwareness,
+    SensorCoordinator,
 };
 
 pub use synchronization::{
-    TemporalSynchronizer, SyncConfig, DataAlignment, 
-    LatencyCompensation, StreamCoordination
+    DataAlignment, LatencyCompensation, StreamCoordination, SyncConfig, TemporalSynchronizer,
 };
 
 pub use integration::{
-    IntegrationLayer, SensorIntegration, ContextIntegration,
-    DataRouter, PipelineCoordinator
+    ContextIntegration, DataRouter, IntegrationLayer, PipelineCoordinator, SensorIntegration,
 };

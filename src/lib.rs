@@ -177,10 +177,10 @@ pub mod omni_modal_inference;
 pub mod omni_modal_inference_optimized;
 
 // P2P and distributed
-pub mod p2p_cloud;
-pub mod p2p_cloud_system;
 pub mod decentralized_omni_modal;
 pub mod distributed_consensus;
+pub mod p2p_cloud;
+pub mod p2p_cloud_system;
 
 // Privacy
 pub mod privacy_enforcement;
@@ -189,8 +189,8 @@ pub mod privacy_enhanced;
 pub mod privacy_safe_import;
 
 // Sensors
-pub mod sensors;
 pub mod sensor_fusion;
+pub mod sensors;
 
 // Social and interaction
 pub mod interaction_analyzer;
