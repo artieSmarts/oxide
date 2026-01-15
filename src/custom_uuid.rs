@@ -124,12 +124,6 @@ impl fmt::Display for Uuid {
     }
 }
 
-impl ToString for Uuid {
-    fn to_string(&self) -> String {
-        self.to_hyphenated_string()
-    }
-}
-
 impl PartialEq<Uuid> for Uuid {
     fn eq(&self, other: &Uuid) -> bool {
         self.0 == other.0

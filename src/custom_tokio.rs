@@ -759,6 +759,14 @@ pub mod task {
     {
         super::spawn(future)
     }
+
+    pub fn spawn_blocking<F, R>(f: F) -> std::thread::JoinHandle<R>
+    where
+        F: FnOnce() -> R + Send + 'static,
+        R: Send + 'static,
+    {
+        super::spawn_blocking(f)
+    }
 }
 
 /// Stub JoinHandle for compatibility

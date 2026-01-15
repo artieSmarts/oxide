@@ -4,7 +4,7 @@
 //! instead of having everything in one monolithic file. This improves code organization,
 //! maintainability, and reduces bloat.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 #[macro_use]
