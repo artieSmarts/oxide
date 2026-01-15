@@ -95,6 +95,25 @@ pub mod sync_protocol;
 pub mod system_resource_scoring;
 pub mod utils;
 
+// Adaptation and AI modules
+pub mod adaptation_engine;
+pub mod adaptive_segment_placement_engine;
+pub mod adaptive_storytelling;
+pub mod adaptive_video;
+pub mod adaptive_video_processing;
+pub mod advanced_ai_ml_framework;
+pub mod advanced_ml_pipeline;
+pub mod ai_assistant_integrated;
+pub mod ai_ml;
+pub mod ai_navigation_system;
+pub mod ai_security;
+pub mod ai_ui_bridge;
+pub mod artie_avatar;
+pub mod autonomous_optimization_engine;
+pub mod autonomous_ui_optimizer;
+pub mod autonomy_engine;
+pub mod autonomy_engine_enhanced;
+
 // Environmental
 pub mod ecological_ecosystem_advocacy;
 pub mod environmental_impact_layer;
