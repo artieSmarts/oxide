@@ -15,41 +15,27 @@ exclude = [
 
 [dependencies]
 
-# Absolutely 0 External dependencies!!! Only oxide native implementations!!!
-
-# Only standard library - 0 external dependencies for platform APIs
-
-[features]
-default = ["std", "custom_js"]
-custom_rscam = []
-custom_ml = []
-custom_ocr = []
-custom_regex = []
-custom_speech = []
-custom_storage = []
-custom_tls = []
-custom_ui = []
-custom_js = []
-gpu_acceleration = []
-nightly = []
-security = []
-performance = []
-ux = []
-gpu = []
-ml = []
-networking = []
-storage = []
-sandboxing = []
-zkp = []
-mpc = []
-simd = []
-async_compute = []
-parallel = []
-ai_assistant = []
-adaptation = []
-behavior_analyzer = []
-context_sensors = []
-std = []
+# External dependencies required by the codebase
+tokio = { version = "1.35", features = ["full"] }
+rayon = "1.10"
+wgpu = { version = "0.19", features = ["spirv"] }
+tracing = "0.1"
+serde_json = "1.0"
+once_cell = "1.19"
+url = "2.5"
+hmac = "0.12"
+sha2 = "0.10"
+rand = "0.8"
+getrandom = { version = "0.2", features = ["js"] }
+num-traits = "0.2"
+num-integer = "0.1"
+phf = "0.11"
+indexmap = "2.2"
+dashmap = "6.0"
+parking_lot = "0.12"
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["console"] }
 
 [dev-dependencies]
 
