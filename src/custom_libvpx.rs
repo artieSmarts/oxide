@@ -39,7 +39,7 @@ pub struct vpx_codec_ctx_t {
 }
 
 /// Video codec decoder configuration
-#[derive(repr(C)]
+#[derive(repr(C))]
 #[derive(Clone, Debug)]
 pub struct vpx_codec_dec_cfg_t {
     pub threads: u32,
