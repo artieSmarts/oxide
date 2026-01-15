@@ -810,7 +810,10 @@ impl ZeroTrustEngine {
         };
 
         // Initialize default policies and models
-        engine.initialize_default_policies().await?;
+        let rt = crate::custom_tokio::Runtime::new()?;
+        rt.block_on(async {
+            engine.initialize_default_policies().await
+        })?;
 
         info!("Zero-Trust Security Engine initialized successfully");
         Ok(engine)

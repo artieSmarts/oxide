@@ -1270,7 +1270,7 @@ impl HealthChecker {
         Ok(())
     }
 
-    fn check_instance_health(
+    async fn check_instance_health(
         &self,
         instance: &SecurityServiceInstance,
     ) -> OxideResult<ServiceInstanceStatus> {
