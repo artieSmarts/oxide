@@ -1400,12 +1400,12 @@ impl SecurityAnalyticsEngine {
         let mut forest = Vec::with_capacity(n_estimators);
         let data_len = data.len();
 
+        let sample_size = std::cmp::min(max_samples, data_len);
         for tree_idx in 0..n_estimators {
             // Sample data for this tree (bootstrap sampling)
-            let sample_size = std::cmp::min(max_samples, data_len);
+
             let sample_indices = self.bootstrap_sample_indices(data_len, sample_size)?;
             let sampled_data: Vec<f64> = sample_indices.iter().map(|&idx| data[idx]).collect();
-
             // Build isolation tree for this sample
             let tree = self.build_isolation_tree(&sampled_data, 0, max_features)?;
             forest.push(tree);
