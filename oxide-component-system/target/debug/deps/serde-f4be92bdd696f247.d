@@ -1,0 +1,14 @@
+/Users/nftawes/AI/oxide/oxide-component-system/target/debug/deps/serde-f4be92bdd696f247.d: /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /Users/nftawes/AI/oxide/oxide-component-system/target/debug/build/serde-954f2aba67da5e2d/out/private.rs
+
+/Users/nftawes/AI/oxide/oxide-component-system/target/debug/deps/libserde-f4be92bdd696f247.rlib: /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /Users/nftawes/AI/oxide/oxide-component-system/target/debug/build/serde-954f2aba67da5e2d/out/private.rs
+
+/Users/nftawes/AI/oxide/oxide-component-system/target/debug/deps/libserde-f4be92bdd696f247.rmeta: /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /Users/nftawes/AI/oxide/oxide-component-system/target/debug/build/serde-954f2aba67da5e2d/out/private.rs
+
+/Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs:
+/Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs:
+/Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs:
+/Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs:
+/Users/nftawes/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs:
+/Users/nftawes/AI/oxide/oxide-component-system/target/debug/build/serde-954f2aba67da5e2d/out/private.rs:
+
+# env-dep:OUT_DIR=/Users/nftawes/AI/oxide/oxide-component-system/target/debug/build/serde-954f2aba67da5e2d/out

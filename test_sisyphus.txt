@@ -1,0 +1,20 @@
+# Test File for Sisyphus
+
+This is a test file created to demonstrate the file creation capability.
+
+## Purpose
+
+To verify that Sisyphus can create files and process them appropriately.
+
+## Content
+
+- Line 1: Testing file creation
+- Line 2: Testing content addition
+- Line 3: Final test line
+
+## Verification
+
+Check if Sisyphus can:
+1. See this file
+2. Read its contents
+3. Process it appropriately
