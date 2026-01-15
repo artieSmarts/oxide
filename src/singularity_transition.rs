@@ -1205,8 +1205,7 @@ impl<'a> SingularityTransition<'a> {
 
 /// Uniform data structure for black hole shader
 /// Must match the layout in black_hole.wgsl
-#[derive(repr(C))]
-#[derive(Copy, Clone, Debug))]
+#[derive(repr(C), Copy, Clone, Debug)]
 struct BlackHoleUniforms {
     center: [f32; 2],
     radius: f32,
