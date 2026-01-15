@@ -1,4 +1,3 @@
-use crate::custom_rayon::prelude::*;
 use std::collections::HashMap;
 
 /// Represents a CSS selector.
