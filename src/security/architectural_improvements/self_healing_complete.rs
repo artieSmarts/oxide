@@ -382,16 +382,10 @@ impl SelfHealingInfrastructureManager {
 
         metrics.insert(
             "response_time_ms".to_string(),
-            45.0 + (rand::random::<f64>() * 100.0),
-        );
-        metrics.insert(
-            "throughput_rps".to_string(),
-            1000.0 + (rand::random::<f64>() * 500.0),
-        );
-        metrics.insert("error_rate".to_string(), rand::random::<f64>() * 0.1);
-        metrics.insert(
-            "availability_percent".to_string(),
-            95.0 + (rand::random::<f64>() * 5.0),
+            45.0 + (random::<f64>() * 100.0),
+            1000.0 + (random::<f64>() * 500.0),
+            metrics.insert("error_rate".to_string(), random::<f64>() * 0.1),
+            95.0 + (random::<f64>() * 5.0),
         );
 
         Ok(metrics)
