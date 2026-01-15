@@ -117,11 +117,13 @@ pub mod autonomy_engine_enhanced;
 
 // Behavior and context
 pub mod behavior_analyzer;
+pub mod biometric_security_system;
 pub mod browser_detection;
 pub mod connection_discovery;
 pub mod content_clustering;
 pub mod context_memory;
 pub mod conversational_ai;
+pub mod conversational_demo;
 pub mod conversational_navigation;
 
 // Data and computation
