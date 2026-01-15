@@ -2,8 +2,8 @@ use std::collections::HashSet;
 
 use crate::custom_graphics::{
     Adapter, BufferUsages, CompositeAlphaMode, Device, DeviceDescriptor, Features, Instance,
-    Limits, PowerPreference, PresentMode, Queue, RequestAdapterOptions, Surface,
-    SurfaceCapabilities, SurfaceConfiguration, TextureFormat, TextureUsages,
+    InstanceDescriptor, Limits, PowerPreference, PresentMode, Queue, RequestAdapterOptions,
+    Surface, SurfaceCapabilities, SurfaceConfiguration, TextureFormat, TextureUsages,
 };
 
 pub mod additional_types;
