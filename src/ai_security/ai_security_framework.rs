@@ -197,7 +197,7 @@ impl AISecurityFramework {
     }
 
     /// Verify AI model integrity
-    #[derive(instrument(skip(self))]
+    #[derive(instrument(skip(self)))]
     pub async fn verify_model_integrity(
         &self,
         model_id: &str,
@@ -252,7 +252,7 @@ impl AISecurityFramework {
     }
 
     /// Detect adversarial examples
-    #[derive(instrument(skip(self))]
+    ##[derive(instrument(skip(self)))]
     pub async fn detect_adversarial_examples(
         &self,
         model_id: &str,
@@ -302,7 +302,7 @@ impl AISecurityFramework {
     }
 
     /// Secure model versioning operations
-    #[derive(instrument(skip(self))]
+    ##[derive(instrument(skip(self)))]
     pub async fn register_model_version(
         &self,
         model_id: &str,
@@ -326,7 +326,7 @@ impl AISecurityFramework {
     }
 
     /// Verify model version integrity
-    #[derive(instrument(skip(self))]
+    ##[derive(instrument(skip(self)))]
     pub async fn verify_model_version(
         &self,
         model_id: &str,
@@ -372,7 +372,7 @@ impl AISecurityFramework {
     }
 
     /// Monitor AI model behavior
-    #[derive(instrument(skip(self))]
+    ##[derive(instrument(skip(self)))]
     pub async fn monitor_model_behavior(
         &self,
         model_id: &str,
@@ -412,7 +412,7 @@ impl AISecurityFramework {
     }
 
     /// Analyze AI threats using threat intelligence
-    #[derive(instrument(skip(self))]
+    ##[derive(instrument(skip(self)))]
     pub async fn analyze_ai_threats(
         &self,
         context: &crate::custom_serde_json::Value,
@@ -452,7 +452,7 @@ impl AISecurityFramework {
     }
 
     /// Comprehensive AI model security scan
-    #[derive(instrument(skip(self))]
+    ##[derive(instrument(skip(self)))]
     pub async fn comprehensive_security_scan(
         &self,
         model_id: &str,
