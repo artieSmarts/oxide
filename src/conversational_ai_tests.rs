@@ -15,16 +15,6 @@ pub enum OutputType {
     Action,
 }
 
-#[derive(Debug, Clone)]
-pub enum OutputType {
-    NarrativeResponse(String),
-    NavigationAction(String),
-    StyleAdaptation(NarrativeStyle),
-    ConnectionSuggestion(String),
-    EngagementIncrease(f64),
-    PersonalizationChange(String),
-}
-
 /// Main testing framework for conversational AI system
 pub struct ConversationalAITestFramework {
     pub test_scenarios: Vec<TestScenario>,
