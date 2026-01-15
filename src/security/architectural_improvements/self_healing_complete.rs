@@ -97,7 +97,326 @@ pub struct SecurityLogEntry {
     pub details: String,
 }
 
-/// Self-Healing Infrastructure Manager
+#[derive(Debug, Clone)]
+pub struct SecurityAuditLogger {
+    pub logger_id: String,
+    pub logs: Vec<SecurityLogEntry>,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingExecutionEngine {
+    pub engine_id: String,
+    pub execution_queue: Vec<HealingExecution>,
+    pub active_executions: HashMap<String, HealingExecution>,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingExecution {
+    pub execution_id: String,
+    pub component_id: String,
+    pub healing_actions: Vec<HealingAction>,
+    pub status: HealingExecutionStatus,
+    pub start_time: SystemTime,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HealingExecutionStatus {
+    Pending,
+    InProgress,
+    Completed,
+    Failed,
+    Cancelled,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingAdaptationEngine {
+    pub engine_id: String,
+    pub adaptation_strategies: HashMap<String, AdaptationStrategy>,
+    pub learning_data: Vec<HealingLearningData>,
+}
+
+#[derive(Debug, Clone)]
+pub struct AdaptationStrategy {
+    pub strategy_id: String,
+    pub strategy_name: String,
+    pub adaptation_type: String,
+    pub parameters: HashMap<String, String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryExecutionQueue {
+    pub queue_id: String,
+    pub pending_executions: Vec<RecoveryExecution>,
+    pub priority_queue: HashMap<Priority, Vec<RecoveryExecution>>,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryExecution {
+    pub execution_id: String,
+    pub recovery_plan_id: String,
+    pub priority: Priority,
+    pub status: RecoveryExecutionStatus,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RecoveryExecutionStatus {
+    Queued,
+    InProgress,
+    Completed,
+    Failed,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryResourceCoordinator {
+    pub coordinator_id: String,
+    pub resource_allocations: HashMap<String, ResourceAllocation>,
+    pub available_resources: HashMap<String, u64>,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryResourceAllocationManager {
+    pub manager_id: String,
+    pub allocation_strategies: Vec<AllocationStrategy>,
+    pub current_allocations: HashMap<String, ResourceAllocation>,
+}
+
+#[derive(Debug, Clone)]
+pub struct AllocationStrategy {
+    pub strategy_id: String,
+    pub strategy_type: String,
+    pub target_resources: Vec<String>,
+    pub priority_rules: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryPriorityHandler {
+    pub handler_id: String,
+    pub priority_rules: HashMap<String, Priority>,
+    pub exception_handlers: Vec<ExceptionHandler>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ExceptionHandler {
+    pub handler_id: String,
+    pub exception_type: String,
+    pub handler_action: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryScheduler {
+    pub scheduler_id: String,
+    pub scheduled_recoveries: Vec<ScheduledRecovery>,
+    pub scheduler_state: SchedulerState,
+}
+
+#[derive(Debug, Clone)]
+pub struct ScheduledRecovery {
+    pub recovery_id: String,
+    pub scheduled_time: SystemTime,
+    pub recovery_plan_id: String,
+    pub priority: Priority,
+}
+
+#[derive(Debug, Clone)]
+pub enum SchedulerState {
+    Running,
+    Paused,
+    Stopped,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryConflictResolver {
+    pub resolver_id: String,
+    pub conflict_rules: Vec<ConflictRule>,
+    pub resolution_strategies: HashMap<String, ResolutionStrategy>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ConflictRule {
+    pub rule_id: String,
+    pub conflict_condition: String,
+    pub resolution_priority: u32,
+}
+
+#[derive(Debug, Clone)]
+pub struct ResolutionStrategy {
+    pub strategy_id: String,
+    pub strategy_name: String,
+    pub resolution_type: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct ResourceOptimizationEngine {
+    pub engine_id: String,
+    pub optimization_strategies: Vec<OptimizationStrategy>,
+    pub current_optimizations: HashMap<String, OptimizationResult>,
+}
+
+#[derive(Debug, Clone)]
+pub struct OptimizationStrategy {
+    pub strategy_id: String,
+    pub strategy_name: String,
+    pub resource_type: String,
+    pub optimization_type: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct OptimizationResult {
+    pub result_id: String,
+    pub optimization_type: String,
+    pub improvement_percent: f64,
+    pub timestamp: SystemTime,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReconciliationEngine {
+    pub engine_id: String,
+    pub reconciliation_policies: Vec<ReconciliationPolicy>,
+    pub reconciliation_history: Vec<ReconciliationRecord>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReconciliationPolicy {
+    pub policy_id: String,
+    pub policy_name: String,
+    pub target_systems: Vec<String>,
+    pub reconciliation_interval: Duration,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReconciliationRecord {
+    pub record_id: String,
+    pub reconciliation_time: SystemTime,
+    pub systems_reconciled: Vec<String>,
+    pub differences_found: u32,
+}
+
+#[derive(Debug, Clone)]
+pub struct FailoverManager {
+    pub manager_id: String,
+    pub failover_strategies: HashMap<String, FailoverStrategy>,
+    pub failover_state: FailoverState,
+    pub failover_history: Vec<FailoverRecord>,
+}
+
+#[derive(Debug, Clone)]
+pub struct FailoverStrategy {
+    pub strategy_id: String,
+    pub strategy_name: String,
+    pub failover_type: FailoverType,
+    pub target_systems: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub enum FailoverType {
+    Automatic,
+    Manual,
+    SemiAutomatic,
+}
+
+#[derive(Debug, Clone)]
+pub enum FailoverState {
+    Normal,
+    FailoverInProgress,
+    FailoverComplete,
+    RollbackInProgress,
+    Error,
+}
+
+#[derive(Debug, Clone)]
+pub struct FailoverRecord {
+    pub record_id: String,
+    pub failover_time: SystemTime,
+    pub source_system: String,
+    pub target_system: String,
+    pub failover_type: FailoverType,
+    pub status: FailoverStatus,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FailoverStatus {
+    Initiated,
+    InProgress,
+    Completed,
+    Failed,
+    RolledBack,
+}
+
+#[derive(Debug, Clone)]
+pub struct EnforcementLevel {
+    pub level: u32,
+    pub level_name: String,
+    pub enforcement_actions: Vec<EnforcementAction>,
+    pub threshold: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct ConflictResolver {
+    pub resolver_id: String,
+    pub conflict_policies: Vec<ConflictPolicy>,
+    pub resolution_strategies: HashMap<String, ResolutionStrategy>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ConflictPolicy {
+    pub policy_id: String,
+    pub policy_name: String,
+    pub conflict_type: String,
+    pub resolution_strategy: String,
+    pub priority: Priority,
+}
+
+#[derive(Debug, Clone)]
+pub struct ViolationAction {
+    pub action_id: String,
+    pub action_type: String,
+    pub severity: Severity,
+    pub description: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct ValidationCriteria {
+    pub criteria_id: String,
+    pub criteria_name: String,
+    pub validation_type: String,
+    pub expected_value: String,
+    pub tolerance: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct SizeThreshold {
+    pub threshold_id: String,
+    pub threshold_name: String,
+    pub threshold_type: String,
+    pub max_size: u64,
+    pub unit: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct SyncManager {
+    pub manager_id: String,
+    pub sync_strategies: HashMap<String, SyncStrategy>,
+    pub sync_state: SyncState,
+    pub last_sync_time: Option<SystemTime>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SyncStrategy {
+    pub strategy_id: String,
+    pub strategy_name: String,
+    pub sync_type: String,
+    pub target_systems: Vec<String>,
+    pub sync_interval: Duration,
+}
+
+#[derive(Debug, Clone)]
+pub enum SyncState {
+    Idle,
+    Syncing,
+    Completed,
+    Error,
+}
+
 pub struct SelfHealingInfrastructureManager {
     pub healing_policies: HashMap<String, HealingPolicy>,
     pub algorithms: Vec<Box<dyn SelfHealingAlgorithm>>,
