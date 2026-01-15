@@ -1,6 +1,7 @@
-use rayon::prelude::*;
+use crate::custom_rayon::prelude::*;
 use std::collections::HashSet;
-use wgpu::{Device, Queue, Surface, SurfaceConfiguration};
+// wgpu types - using placeholder for cross-platform graphics
+// use wgpu::{Device, Queue, Surface, SurfaceConfiguration};
 
 /// Represents a render command.
 #[derive(Debug, Clone)]

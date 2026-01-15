@@ -7,7 +7,7 @@ use std::marker::PhantomData;
 
 use std::sync::Arc;
 
-use wgpu::{Device, Queue, Surface, SurfaceConfiguration};
+use crate::custom_graphics::wgpu as wgpu_{Device, Queue, Surface, SurfaceConfiguration};
 
 pub trait Data: Clone + PartialEq {}
 

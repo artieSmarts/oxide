@@ -11,7 +11,7 @@ use crate::custom_tokio::sync::{RwLock, mpsc, oneshot};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
-use tracing::{debug, error, info, warn};
+use crate::custom_log::trace as tracing_{debug, error, info, warn};
 
 use super::resilience_engine::*;
 use crate::error_unified::{OxideError, OxideResult};

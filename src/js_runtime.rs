@@ -7,7 +7,7 @@ use std::collections::HashMap;
 #[cfg(feature = "custom_js")]
 use std::sync::Arc;
 #[cfg(feature = "custom_js")]
-use tokio::task;
+use crate::custom_tokio::task;
 
 /// Custom JavaScript Value type, compatible with boa_engine::JsValue
 #[cfg(feature = "custom_js")]

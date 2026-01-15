@@ -16,7 +16,7 @@ use crate::custom_tokio::sync::mpsc;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use tracing::{error, info, instrument, warn};
+use crate::custom_log::trace as tracing_{error, info, instrument, warn};
 
 /// Service mesh orchestrator for AI microservices
 #[derive(Debug)]

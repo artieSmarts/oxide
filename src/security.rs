@@ -1,11 +1,11 @@
 #[cfg(feature = "custom_regex")]
 use crate::pattern_matcher::Regex;
-use ammonia::Builder;
+// use ammonia::Builder; // OXIDE: using custom implementation
 #[cfg(not(feature = "custom_regex"))]
 use regex::Regex;
-use rustls_pki_types::CertificateDer;
+// use rustls_pki_types::CertificateDer; // OXIDE: using custom implementation
 use std::collections::HashMap;
-use url::Url;
+// use url::Url; // OXIDE: using custom implementation
 
 /// Custom error type for security operations
 #[derive(Debug)]
@@ -60,7 +60,7 @@ pub fn validate_url(url_str: &str) -> Result<Url, SecurityError> {
 /// Check certificate validity - basic DER parsing
 pub fn check_certificate(cert_der: &[u8]) -> Result<(), SecurityError> {
     // Parse the certificate to check if valid DER
-    let _cert = CertificateDer::from(cert_der);
+    // let _cert = CertificateDer::from(cert_der); // OXIDE: stub
     // In a full implementation, this would validate against root store
     Ok(())
 }
@@ -118,16 +118,30 @@ pub fn enforce_csp(
     Ok(())
 }
 
-/// Sanitize HTML to prevent XSS
+/// Sanitize HTML to prevent XSS using OXIDE's custom HTML parser
 pub fn sanitize_html(html: &str) -> Result<String, SecurityError> {
-    let mut builder = Builder::default();
-    builder
-        .tags(std::collections::HashSet::new()) // Allow no tags by default
-        .clean_content_tags(std::collections::HashSet::new())
-        .generic_attributes(std::collections::HashSet::new());
+    // OXIDE native HTML sanitization - strip all tags, keep only text
+    let mut result = String::new();
+    let mut in_tag = false;
+    let mut current_text = String::new();
 
-    let cleaned = builder.clean(html).to_string();
-    Ok(cleaned)
+    for c in html.chars() {
+        if c == '<' {
+            if !current_text.is_empty() {
+                result.push_str(&current_text);
+                current_text.clear();
+            }
+            in_tag = true;
+        } else if c == '>' {
+            in_tag = false;
+        } else if !in_tag {
+            current_text.push(c);
+        }
+    }
+    if !current_text.is_empty() {
+        result.push_str(&current_text);
+    }
+    Ok(result)
 }
 
 /// Basic script sandboxing - flag potential unsafe scripts

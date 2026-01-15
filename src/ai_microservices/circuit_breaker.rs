@@ -5,7 +5,7 @@
 use crate::custom_serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use tracing::{error, info, warn};
+use crate::custom_log::trace as tracing_{error, info, warn};
 
 /// Circuit breaker states
 #[derive(Debug, Clone, PartialEq)]

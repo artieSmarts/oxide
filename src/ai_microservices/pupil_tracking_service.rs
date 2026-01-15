@@ -12,7 +12,7 @@ use crate::custom_serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use tracing::{error, info, instrument, warn};
+use crate::custom_log::trace as tracing_{error, info, instrument, warn};
 
 /// Pupil tracking microservice implementation
 #[derive(Debug)]

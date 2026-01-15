@@ -7,7 +7,7 @@ use crate::custom_serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
-use tracing::{debug, error, info, warn};
+use crate::custom_log::trace as tracing_{debug, error, info, warn};
 
 use crate::privacy_enhanced::privacy_enforcement::{ComplianceStatus, PrivacyEnforcementSystem};
 use crate::security_automation::security_automation_framework::{
