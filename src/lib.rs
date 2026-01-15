@@ -159,6 +159,7 @@ pub use custom_serde_json::json;
 pub use custom_tokio::Runtime;
 pub use custom_tokio::spawn;
 pub use custom_tokio::sync::{Mutex, RwLock};
+pub use custom_tokio::select;
 
 // Environmental
 pub mod ecological_ecosystem_advocacy;
