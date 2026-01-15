@@ -6,6 +6,43 @@ pub struct Selector {
     pub value: String,
 }
 
+/// OXIDE layout-specific CSS value types
+/// Represents computed layout values used by the layout engine
+
+/// Represents a length value (px, em, rem, etc.)
+#[derive(Debug, Clone, PartialEq)]
+pub struct LengthValue {
+    pub value: f32,
+    pub unit: LengthUnit,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum LengthUnit {
+    Pixels,
+    Em,
+    Rem,
+    Percent,
+    ViewportWidth,
+    ViewportHeight,
+    Auto,
+}
+
+/// Represents a percentage value
+#[derive(Debug, Clone, PartialEq)]
+pub struct PercentageValue {
+    pub value: f32, // 0.0 to 100.0
+}
+
+/// Represents a CSS value that can be used in layout calculations
+#[derive(Debug, Clone, PartialEq)]
+pub enum LayoutCssValue {
+    Length(LengthValue),
+    Percentage(PercentageValue),
+    Keyword(String),
+    Color(String),
+    None,
+}
+
 /// Specificity calculation: (id, class, tag)
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Specificity(pub usize, pub usize, pub usize);
