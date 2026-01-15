@@ -9,7 +9,6 @@ use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
-use super::chaos_engineering::RollbackPlan;
 use super::resilience_types::*;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
@@ -403,36 +402,6 @@ pub struct HealingOutcome {
     pub success: bool,
     pub effectiveness_score: f64,
     pub recovery_time_ms: u64,
-}
-
-/// Adaptation rules for healing
-#[derive(Debug, Clone)]
-pub struct AdaptationRule {
-    pub rule_id: String,
-    pub trigger_condition: String,
-    pub adaptation_action: HealingAction,
-}
-
-/// Adaptation conditions
-#[derive(Debug, Clone)]
-pub struct AdaptationCondition {
-    pub condition_type: String,
-    pub threshold: f64,
-}
-
-/// Adaptation policy
-#[derive(Debug, Clone)]
-pub struct AdaptationPolicy {
-    pub policy_id: String,
-    pub policy_name: String,
-    pub adaptation_rules: Vec<AdaptationRule>,
-    pub conditions: Vec<AdaptationCondition>,
-}
-
-/// Healing Adaptation Algorithm
-pub trait HealingAdaptationAlgorithm: Send + Sync {
-    fn adapt(&self, healing_data: &HealingLearningData) -> OxideResult<HealingAction>;
-    fn get_adaptation_type(&self) -> String;
 }
 
 /// Healing Adaptation Engine

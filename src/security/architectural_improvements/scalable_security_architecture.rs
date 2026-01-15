@@ -17,8 +17,8 @@ use super::advanced_security_monitoring::*;
 use super::automated_failover_disaster_recovery::*;
 use super::security_orchestration_platform::*;
 use super::self_healing_complete::{
-    ConflictDetector, ConflictResolver, FailoverManager, ReconciliationEngine, RegionHealthChecker,
-    ResourceOptimizationEngine, SecurityAuditLogger, SyncManager,
+    ConflictDetector, ConflictResolver, FailoverManager, ReconciliationEngine,
+    RegionHealthChecker, ResourceOptimizationEngine, SecurityAuditLogger, SyncManager,
 };
 use crate::error_unified::{OxideError, OxideResult};
 

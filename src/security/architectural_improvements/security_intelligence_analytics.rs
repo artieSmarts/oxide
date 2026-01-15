@@ -12,11 +12,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 use super::advanced_security_monitoring::*;
-use super::resilience_types::{
-    ComparisonOperator, EnforcementLevel, SizeThreshold, ViolationAction,
-};
 use super::scalable_security_architecture::*;
 use super::security_orchestration_platform::*;
+use super::resilience_types::{SizeThreshold, EnforcementLevel, ViolationAction, ComparisonOperator};
 use crate::custom_rand::random;
 use crate::error_unified::{OxideError, OxideResult};
 
@@ -1401,13 +1399,13 @@ impl SecurityAnalyticsEngine {
 
         let mut forest = Vec::with_capacity(n_estimators);
         let data_len = data.len();
-
         let sample_size = std::cmp::min(max_samples, data_len);
+
         for tree_idx in 0..n_estimators {
             // Sample data for this tree (bootstrap sampling)
-
             let sample_indices = self.bootstrap_sample_indices(data_len, sample_size)?;
             let sampled_data: Vec<f64> = sample_indices.iter().map(|&idx| data[idx]).collect();
+
             // Build isolation tree for this sample
             let tree = self.build_isolation_tree(&sampled_data, 0, max_features)?;
             forest.push(tree);
