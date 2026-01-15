@@ -3,7 +3,7 @@
 //! This module offers custom HTML parsing functionality that can be extended
 //! beyond the standard html_parser module.
 
-use crate::OxideResult;
+use crate::error_unified::OxideResult;
 
 /// Token types for HTML parsing
 #[derive(Debug, Clone, PartialEq)]
