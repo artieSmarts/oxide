@@ -656,7 +656,7 @@ pub unsafe extern "C" fn vpx_codec_dec_init_ver(ctx: *mut vpx_codec_ctx_t, iface
     0 // VPX_CODEC_OK
 }
 
-#[derive(unsafe(no_mangle)]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn vpx_codec_vp9_dx() -> *const u8 {
     // Return a dummy interface pointer
     static VP9_DX_IFACE: u8 = 1;
