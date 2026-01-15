@@ -393,6 +393,49 @@ fn parse_rules(css: &str) -> Result<Vec<Rule>, ParseError> {
     rules
 }
 
+/// CssParser - Main entry point for CSS parsing operations
+#[derive(Debug, Clone)]
+pub struct CssParser {
+    /// The stylesheet being parsed
+    stylesheet: Stylesheet,
+    /// Current parsing state
+    state: ParserState,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum ParserState {
+    Initial,
+    InStyleBlock,
+    InRules,
+}
+
+impl CssParser {
+    /// Creates a new CssParser instance
+    pub fn new() -> Self {
+        CssParser {
+            stylesheet: Stylesheet::new(),
+            state: ParserState::Initial,
+        }
+    }
+
+    /// Parses a CSS string and returns a Stylesheet
+    pub fn parse(&mut self, css: &str) -> Result<Stylesheet, ParseError> {
+        self.stylesheet = parse_stylesheet(css)?;
+        Ok(self.stylesheet.clone())
+    }
+
+    /// Parses a CSS file from a string slice
+    pub fn parse_str(css: &str) -> Result<Stylesheet, ParseError> {
+        parse_stylesheet(css)
+    }
+}
+
+impl Default for CssParser {
+    fn default() -> Self {
+        CssParser::new()
+    }
+}
+
 /// Parses a media rule.
 fn parse_media_rule(media_block: &str) -> Result<MediaRule, ParseError> {
     // Simple: extract condition and rules
