@@ -149,6 +149,8 @@ pub mod privacy_enhanced;
 
 // Security
 pub mod security_automation;
+pub mod security_monitoring;
+pub mod threat_detection;
 
 // Privacy
 pub mod privacy_enforcement;
