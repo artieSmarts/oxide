@@ -1,6 +1,106 @@
 use std::collections::HashSet;
-// wgpu types - using placeholder for cross-platform graphics
-// use wgpu::{Device, Queue, Surface, SurfaceConfiguration};
+
+/// OXIDE layout and rendering types
+/// Zero-dependency rendering infrastructure
+
+/// Represents box spacing (margin, padding, border)
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoxSpacing {
+    pub top: f32,
+    pub right: f32,
+    pub bottom: f32,
+    pub left: f32,
+}
+
+impl Default for BoxSpacing {
+    fn default() -> Self {
+        BoxSpacing {
+            top: 0.0,
+            right: 0.0,
+            bottom: 0.0,
+            left: 0.0,
+        }
+    }
+}
+
+/// Represents dimensions (width and height)
+#[derive(Debug, Clone, PartialEq)]
+pub struct Dimensions {
+    pub width: f32,
+    pub height: f32,
+}
+
+impl Default for Dimensions {
+    fn default() -> Self {
+        Dimensions {
+            width: 0.0,
+            height: 0.0,
+        }
+    }
+}
+
+/// Represents a 2D position (x, y coordinates)
+#[derive(Debug, Clone, PartialEq)]
+pub struct Position {
+    pub x: f32,
+    pub y: f32,
+}
+
+impl Default for Position {
+    fn default() -> Self {
+        Position { x: 0.0, y: 0.0 }
+    }
+}
+
+/// Represents layout information for a box
+#[derive(Debug, Clone, PartialEq)]
+pub struct LayoutInfo {
+    pub position: Position,
+    pub dimensions: Dimensions,
+    pub margin: BoxSpacing,
+    pub padding: BoxSpacing,
+    pub border: BoxSpacing,
+}
+
+/// Represents a render box in the layout tree
+#[derive(Debug, Clone, PartialEq)]
+pub struct RenderBox {
+    pub layout: LayoutInfo,
+    pub children: Vec<RenderBox>,
+    pub element_id: Option<String>,
+}
+
+impl Default for RenderBox {
+    fn default() -> Self {
+        RenderBox {
+            layout: LayoutInfo {
+                position: Position::default(),
+                dimensions: Dimensions::default(),
+                margin: BoxSpacing::default(),
+                padding: BoxSpacing::default(),
+                border: BoxSpacing::default(),
+            },
+            children: Vec::new(),
+            element_id: None,
+        }
+    }
+}
+
+/// Represents the layout tree structure
+#[derive(Debug, Clone, PartialEq)]
+pub struct LayoutTree {
+    pub root: RenderBox,
+    pub viewport: Dimensions,
+}
+
+impl Default for LayoutTree {
+    fn default() -> Self {
+        LayoutTree {
+            root: RenderBox::default(),
+            viewport: Dimensions::default(),
+        }
+    }
+}
 
 /// Represents a render command.
 #[derive(Debug, Clone)]
@@ -29,47 +129,41 @@ pub struct DirtyRegion {
     pub height: u32,
 }
 
+/// The rendering pipeline orchestrator
+pub struct RenderingPipeline;
+
+impl RenderingPipeline {
+    pub fn new() -> Self {
+        RenderingPipeline
+    }
+
+    pub fn layout(&mut self, _tree: &mut LayoutTree) {
+        // Layout computation placeholder
+    }
+
+    pub fn render(&self, _tree: &LayoutTree, _commands: &mut Vec<RenderCommand>) {
+        // Render commands generation placeholder
+    }
+}
+
+impl Default for RenderingPipeline {
+    fn default() -> Self {
+        RenderingPipeline::new()
+    }
+}
+
 /// The rendering engine with GPU acceleration stubs.
 pub struct Renderer<'a> {
-    device: Device,
-    queue: Queue,
-    surface: Surface<'a>,
-    config: SurfaceConfiguration,
     dirty_regions: HashSet<DirtyRegion>,
+    // Placeholder for wgpu types when available
+    _phantom: std::marker::PhantomData<&'a ()>,
 }
 
 impl<'a> Renderer<'a> {
-    pub async fn new(surface: Surface<'a>) -> Self {
-        let adapter = wgpu::Instance::new(wgpu::InstanceDescriptor::default())
-            .request_adapter(&wgpu::RequestAdapterOptions {
-                power_preference: wgpu::PowerPreference::HighPerformance,
-                compatible_surface: Some(&surface),
-                force_fallback_adapter: false,
-            })
-            .await
-            .unwrap();
-
-        let (device, queue) = adapter
-            .request_device(
-                &wgpu::DeviceDescriptor {
-                    required_features: wgpu::Features::empty(),
-                    required_limits: wgpu::Limits::default(),
-                    label: None,
-                },
-                None,
-            )
-            .await
-            .unwrap();
-
-        let config = surface.get_default_config(&adapter, 800, 600).unwrap();
-        surface.configure(&device, &config);
-
+    pub fn new() -> Self {
         Renderer {
-            device,
-            queue,
-            surface,
-            config,
             dirty_regions: HashSet::new(),
+            _phantom: std::marker::PhantomData,
         }
     }
 
@@ -107,5 +201,11 @@ impl<'a> Renderer<'a> {
     pub fn render_full(&self, _commands: &[RenderCommand]) {
         // Stub for full rendering
         println!("Full render using wgpu");
+    }
+}
+
+impl Default for Renderer<'static> {
+    fn default() -> Self {
+        Renderer::new()
     }
 }

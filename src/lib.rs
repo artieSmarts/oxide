@@ -156,6 +156,7 @@ pub mod web_content_integration;
 
 // Re-export common types
 pub use custom_tokio::Runtime;
+pub use custom_tokio::spawn;
 pub use custom_tokio::sync::{Mutex, RwLock};
 
 // Environmental
