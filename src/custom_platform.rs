@@ -262,7 +262,8 @@ pub struct v4l2_timecode {
 pub type CLong = std::os::raw::c_long;
 
 /// Time-related types (equivalent to libc::timeval)
-#[derive(repr(C), Debug, Clone, Copy, Default)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct Timeval {
     pub tv_sec: CLong,
     pub tv_usec: CLong,
