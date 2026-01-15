@@ -194,20 +194,52 @@ macro_rules! error {
 #[macro_export]
 macro_rules! warn {
     (target: $target:expr, $($arg:tt)*) => {
-        $crate::custom_log::log!(target: $target, $crate::custom_log::Level::Warn, $($arg)*);
+        let lvl = $crate::custom_log::Level::Warn;
+        if lvl <= $crate::custom_log::Level::Info {
+            let record = $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
+                .module_path(module_path!())
+                .file(file!())
+                .line(line!())
+                .build();
+            $crate::custom_log::logger().log(&record);
+        }
     };
     ($($arg:tt)*) => {
-        $crate::custom_log::log!($crate::custom_log::Level::Warn, $($arg)*);
+        let lvl = $crate::custom_log::Level::Warn;
+        if lvl <= $crate::custom_log::Level::Info {
+            let record = $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
+                .module_path(module_path!())
+                .file(file!())
+                .line(line!())
+                .build();
+            $crate::custom_log::logger().log(&record);
+        }
     };
 }
 
 #[macro_export]
 macro_rules! info {
     (target: $target:expr, $($arg:tt)*) => {
-        $crate::custom_log::log!(target: $target, $crate::custom_log::Level::Info, $($arg)*);
+        let lvl = $crate::custom_log::Level::Info;
+        if lvl <= $crate::custom_log::Level::Info {
+            let record = $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
+                .module_path(module_path!())
+                .file(file!())
+                .line(line!())
+                .build();
+            $crate::custom_log::logger().log(&record);
+        }
     };
     ($($arg:tt)*) => {
-        $crate::custom_log::log!($crate::custom_log::Level::Info, $($arg)*);
+        let lvl = $crate::custom_log::Level::Info;
+        if lvl <= $crate::custom_log::Level::Info {
+            let record = $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
+                .module_path(module_path!())
+                .file(file!())
+                .line(line!())
+                .build();
+            $crate::custom_log::logger().log(&record);
+        }
     };
 }
 
