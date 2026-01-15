@@ -331,10 +331,10 @@ impl SelfHealingInfrastructureManager {
 
     async fn assess_resource_usage(&self, component_id: &str) -> OxideResult<ResourceUtilization> {
         Ok(ResourceUtilization {
-            cpu_percent: 45.0 + (rand::random::<f64>() * 40.0),
-            memory_percent: 60.0 + (rand::random::<f64>() * 30.0),
-            disk_io_percent: 25.0 + (rand::random::<f64>() * 50.0),
-            network_io_percent: 30.0 + (rand::random::<f64>() * 40.0),
+            cpu_percent: 45.0 + (random::<f64>() * 40.0),
+            memory_percent: 60.0 + (random::<f64>() * 30.0),
+            disk_io_percent: 25.0 + (random::<f64>() * 50.0),
+            network_io_percent: 30.0 + (random::<f64>() * 40.0),
         })
     }
 
