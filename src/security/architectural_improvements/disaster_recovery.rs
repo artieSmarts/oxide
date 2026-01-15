@@ -3,32 +3,32 @@
 //! Coordinates disaster recovery procedures for various failure scenarios.
 //! This module handles recovery procedures, playbooks, backup systems, and automation.
 
-use std::collections::{HashMap, BTreeMap};
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, RwLock};
-use std::time::{SystemTime, Duration};
+use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
+use super::resilience_types::*;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
-use super::resilience_types::*;
 
 /// Disaster Recovery Coordinator
-/// 
+///
 /// Central manager for disaster recovery procedures and coordination.
 pub struct DisasterRecoveryCoordinator {
     /// Recovery procedures
     recovery_procedures: HashMap<String, RecoveryProcedure>,
-    
+
     /// Recovery playbooks
     playbooks: HashMap<String, RecoveryPlaybook>,
-    
+
     /// Backup systems
     backup_systems: HashMap<String, BackupSystem>,
-    
+
     /// Recovery automation
     recovery_automation: Arc<RecoveryAutomationEngine>,
-    
+
     /// Coordination manager
     coordination_manager: Arc<RecoveryCoordinationManager>,
 }
@@ -176,10 +176,10 @@ pub struct StorageLocation {
 pub struct RecoveryAutomationEngine {
     /// Automation scripts
     scripts: HashMap<String, RecoveryScript>,
-    
+
     /// Execution engine
     execution_engine: Arc<ScriptExecutionEngine>,
-    
+
     /// Validation engine
     validation_engine: Arc<RecoveryValidationEngine>,
 }
@@ -208,7 +208,7 @@ pub struct SafetyCheck {
 pub struct ScriptExecutionEngine {
     /// Execution environments
     environments: HashMap<String, ExecutionEnvironment>,
-    
+
     /// Resource manager
     resource_manager: Arc<ScriptResourceManager>,
 }
@@ -226,7 +226,7 @@ pub struct ExecutionEnvironment {
 pub struct ScriptResourceManager {
     /// Resource limits
     resource_limits: HashMap<String, ResourceLimit>,
-    
+
     /// Allocation tracking
     allocation_tracking: Vec<ResourceAllocationTracking>,
 }
@@ -253,7 +253,7 @@ pub struct ResourceAllocationTracking {
 pub struct RecoveryValidationEngine {
     /// Validation algorithms
     algorithms: Vec<Box<dyn RecoveryValidationAlgorithm>>,
-    
+
     /// Validation rules
     rules: HashMap<String, ValidationRule>,
 }
@@ -336,10 +336,10 @@ pub struct ValidationRule {
 pub struct RecoveryCoordinationManager {
     /// Coordination workflows
     workflows: HashMap<String, CoordinationWorkflow>,
-    
+
     /// Communication manager
     communication_manager: Arc<RecoveryCommunicationManager>,
-    
+
     /// Progress tracker
     progress_tracker: Arc<RecoveryProgressTracker>,
 }
@@ -376,10 +376,10 @@ pub struct WorkflowDependency {
 pub struct RecoveryCommunicationManager {
     /// Communication channels
     channels: HashMap<String, RecoveryCommunicationChannel>,
-    
+
     /// Message templates
     templates: HashMap<String, MessageTemplate>,
-    
+
     /// Communication log
     communication_log: Vec<CommunicationRecord>,
 }
@@ -426,10 +426,10 @@ pub struct CommunicationRecord {
 pub struct RecoveryProgressTracker {
     /// Active recovery sessions
     active_sessions: HashMap<String, RecoverySession>,
-    
+
     /// Progress metrics
     progress_metrics: HashMap<String, ProgressMetric>,
-    
+
     /// Historical data
     historical_data: Vec<RecoverySessionHistory>,
 }
@@ -494,36 +494,44 @@ impl DisasterRecoveryCoordinator {
             coordination_manager: Arc::new(RecoveryCoordinationManager::new()),
         })
     }
-    
+
     pub async fn start(&mut self) -> OxideResult<()> {
         info!("Starting Disaster Recovery Coordinator...");
         Ok(())
     }
-    
+
     pub async fn stop(&mut self) -> OxideResult<()> {
         info!("Stopping Disaster Recovery Coordinator...");
         Ok(())
     }
-    
-    pub async fn initiate_recovery(&mut self, disaster_type: DisasterType) -> OxideResult<RecoveryResult> {
-        info!("Initiating comprehensive disaster recovery for: {:?}", disaster_type);
-        
+
+    pub async fn initiate_recovery(
+        &mut self,
+        disaster_type: DisasterType,
+    ) -> OxideResult<RecoveryResult> {
+        info!(
+            "Initiating comprehensive disaster recovery for: {:?}",
+            disaster_type
+        );
+
         let start_time = SystemTime::now();
-        
+
         // Assess disaster impact
         let impact_assessment = self.assess_disaster_impact(&disaster_type).await?;
-        
+
         // Select appropriate recovery procedures
-        let procedures = self.select_recovery_procedures(&disaster_type, &impact_assessment).await?;
-        
+        let procedures = self
+            .select_recovery_procedures(&disaster_type, &impact_assessment)
+            .await?;
+
         // Execute recovery with coordination
         let execution_results = self.execute_coordinated_recovery(&procedures).await?;
-        
+
         // Validate recovery success
         let validation_results = self.validate_recovery_success(&execution_results).await?;
-        
+
         let end_time = SystemTime::now();
-        
+
         let result = RecoveryResult {
             result_id: format!("recovery_{:?}", disaster_type),
             procedure_id: "comprehensive_recovery".to_string(),
@@ -533,17 +541,22 @@ impl DisasterRecoveryCoordinator {
             steps_completed: execution_results.completed_steps,
             issues_encountered: validation_results.issues,
         };
-        
-        info!("Disaster recovery completed: {} in {:?}", 
-              if result.success { "success" } else { "failed" },
-              end_time.duration_since(start_time)?);
-        
+
+        info!(
+            "Disaster recovery completed: {} in {:?}",
+            if result.success { "success" } else { "failed" },
+            end_time.duration_since(start_time)?
+        );
+
         Ok(result)
     }
-    
-    async fn assess_disaster_impact(&self, disaster_type: &DisasterType) -> OxideResult<DisasterImpactAssessment> {
+
+    async fn assess_disaster_impact(
+        &self,
+        disaster_type: &DisasterType,
+    ) -> OxideResult<DisasterImpactAssessment> {
         info!("Assessing disaster impact for: {:?}", disaster_type);
-        
+
         let impact_level = match disaster_type {
             DisasterType::NaturalDisaster => ImpactLevel::Severe,
             DisasterType::CyberAttack => ImpactLevel::Major,
@@ -552,23 +565,32 @@ impl DisasterRecoveryCoordinator {
             DisasterType::SupplyChain => ImpactLevel::Major,
             DisasterType::Pandemic => ImpactLevel::Severe,
         };
-        
+
         let affected_systems = match disaster_type {
-            DisasterType::NaturalDisaster => vec!["primary_datacenter".to_string(), "network_infrastructure".to_string()],
-            DisasterType::CyberAttack => vec!["security_systems".to_string(), "user_management".to_string()],
-            DisasterType::SystemFailure => vec!["application_servers".to_string(), "database_cluster".to_string()],
+            DisasterType::NaturalDisaster => vec![
+                "primary_datacenter".to_string(),
+                "network_infrastructure".to_string(),
+            ],
+            DisasterType::CyberAttack => vec![
+                "security_systems".to_string(),
+                "user_management".to_string(),
+            ],
+            DisasterType::SystemFailure => vec![
+                "application_servers".to_string(),
+                "database_cluster".to_string(),
+            ],
             _ => vec!["general_systems".to_string()],
         };
-        
+
         let estimated_recovery_time = match disaster_type {
             DisasterType::NaturalDisaster => Duration::from_secs(7200), // 2 hours
-            DisasterType::CyberAttack => Duration::from_secs(14400), // 4 hours
-            DisasterType::SystemFailure => Duration::from_secs(1800), // 30 minutes
-            DisasterType::HumanError => Duration::from_secs(900), // 15 minutes
-            DisasterType::SupplyChain => Duration::from_secs(10800), // 3 hours
-            DisasterType::Pandemic => Duration::from_secs(3600), // 1 hour
+            DisasterType::CyberAttack => Duration::from_secs(14400),    // 4 hours
+            DisasterType::SystemFailure => Duration::from_secs(1800),   // 30 minutes
+            DisasterType::HumanError => Duration::from_secs(900),       // 15 minutes
+            DisasterType::SupplyChain => Duration::from_secs(10800),    // 3 hours
+            DisasterType::Pandemic => Duration::from_secs(3600),        // 1 hour
         };
-        
+
         Ok(DisasterImpactAssessment {
             disaster_type: disaster_type.clone(),
             impact_level,
@@ -577,8 +599,12 @@ impl DisasterRecoveryCoordinator {
             business_impact_score: self.calculate_business_impact(&impact_level, &affected_systems),
         })
     }
-    
-    fn calculate_business_impact(&self, impact_level: &ImpactLevel, affected_systems: &[String]) -> f64 {
+
+    fn calculate_business_impact(
+        &self,
+        impact_level: &ImpactLevel,
+        affected_systems: &[String],
+    ) -> f64 {
         let base_impact = match impact_level {
             ImpactLevel::Minimal => 0.1,
             ImpactLevel::Minor => 0.3,
@@ -586,16 +612,23 @@ impl DisasterRecoveryCoordinator {
             ImpactLevel::Major => 0.8,
             ImpactLevel::Severe => 1.0,
         };
-        
+
         let system_multiplier = (affected_systems.len() as f64 / 10.0).min(1.0);
         base_impact * system_multiplier
     }
-    
-    async fn select_recovery_procedures(&self, disaster_type: &DisasterType, _assessment: &DisasterImpactAssessment) -> OxideResult<Vec<RecoveryProcedure>> {
-        info!("Selecting recovery procedures for disaster: {:?}", disaster_type);
-        
+
+    async fn select_recovery_procedures(
+        &self,
+        disaster_type: &DisasterType,
+        _assessment: &DisasterImpactAssessment,
+    ) -> OxideResult<Vec<RecoveryProcedure>> {
+        info!(
+            "Selecting recovery procedures for disaster: {:?}",
+            disaster_type
+        );
+
         let mut procedures = Vec::new();
-        
+
         // Add disaster-specific procedures
         match disaster_type {
             DisasterType::NaturalDisaster => {
@@ -637,17 +670,15 @@ impl DisasterRecoveryCoordinator {
                             },
                         },
                     ],
-                    validation_criteria: vec![
-                        ValidationCriteria {
-                            criteria_id: "site_connectivity".to_string(),
-                            criteria_type: ValidationCriteriaType::Availability,
-                            threshold: 0.99,
-                            time_limit: Duration::from_secs(300),
-                        }
-                    ],
+                    validation_criteria: vec![ValidationCriteria {
+                        criteria_id: "site_connectivity".to_string(),
+                        criteria_type: ValidationCriteriaType::Availability,
+                        threshold: 0.99,
+                        time_limit: Duration::from_secs(300),
+                    }],
                     rollback_procedures: vec![],
                 });
-            },
+            }
             DisasterType::CyberAttack => {
                 procedures.push(RecoveryProcedure {
                     procedure_id: "security_incident_response".to_string(),
@@ -687,17 +718,15 @@ impl DisasterRecoveryCoordinator {
                             },
                         },
                     ],
-                    validation_criteria: vec![
-                        ValidationCriteria {
-                            criteria_id: "security_validation".to_string(),
-                            criteria_type: ValidationCriteriaType::Integrity,
-                            threshold: 1.0,
-                            time_limit: Duration::from_secs(600),
-                        }
-                    ],
+                    validation_criteria: vec![ValidationCriteria {
+                        criteria_id: "security_validation".to_string(),
+                        criteria_type: ValidationCriteriaType::Integrity,
+                        threshold: 1.0,
+                        time_limit: Duration::from_secs(600),
+                    }],
                     rollback_procedures: vec![],
                 });
-            },
+            }
             DisasterType::SystemFailure => {
                 procedures.push(RecoveryProcedure {
                     procedure_id: "system_restart_procedure".to_string(),
@@ -737,65 +766,67 @@ impl DisasterRecoveryCoordinator {
                             },
                         },
                     ],
-                    validation_criteria: vec![
-                        ValidationCriteria {
-                            criteria_id: "system_health".to_string(),
-                            criteria_type: ValidationCriteriaType::Functionality,
-                            threshold: 0.95,
-                            time_limit: Duration::from_secs(300),
-                        }
-                    ],
+                    validation_criteria: vec![ValidationCriteria {
+                        criteria_id: "system_health".to_string(),
+                        criteria_type: ValidationCriteriaType::Functionality,
+                        threshold: 0.95,
+                        time_limit: Duration::from_secs(300),
+                    }],
                     rollback_procedures: vec![],
                 });
-            },
+            }
             _ => {
                 // Default recovery procedure
                 procedures.push(RecoveryProcedure {
                     procedure_id: "standard_recovery".to_string(),
                     procedure_name: "Standard Recovery Procedure".to_string(),
                     disaster_type: disaster_type.clone(),
-                    recovery_steps: vec![
-                        RecoveryStep {
-                            step_id: "assess_situation".to_string(),
-                            step_name: "Assess Recovery Situation".to_string(),
-                            step_type: RecoveryStepType::Assessment,
-                            prerequisites: vec![],
-                            execution_plan: ExecutionPlan {
-                                actions: vec![],
-                                parallel_execution: false,
-                                timeout: Duration::from_secs(300),
-                                retry_policy: RetryPolicy {
-                                    max_retries: 2,
-                                    retry_delay: Duration::from_secs(30),
-                                    backoff_strategy: BackoffStrategy::Exponential,
-                                },
+                    recovery_steps: vec![RecoveryStep {
+                        step_id: "assess_situation".to_string(),
+                        step_name: "Assess Recovery Situation".to_string(),
+                        step_type: RecoveryStepType::Assessment,
+                        prerequisites: vec![],
+                        execution_plan: ExecutionPlan {
+                            actions: vec![],
+                            parallel_execution: false,
+                            timeout: Duration::from_secs(300),
+                            retry_policy: RetryPolicy {
+                                max_retries: 2,
+                                retry_delay: Duration::from_secs(30),
+                                backoff_strategy: BackoffStrategy::Exponential,
                             },
                         },
-                    ],
+                    }],
                     validation_criteria: vec![],
                     rollback_procedures: vec![],
                 });
             }
         }
-        
+
         Ok(procedures)
     }
-    
-    async fn execute_coordinated_recovery(&self, procedures: &[RecoveryProcedure]) -> OxideResult<RecoveryExecutionResults> {
-        info!("Executing coordinated recovery with {} procedures", procedures.len());
-        
+
+    async fn execute_coordinated_recovery(
+        &self,
+        procedures: &[RecoveryProcedure],
+    ) -> OxideResult<RecoveryExecutionResults> {
+        info!(
+            "Executing coordinated recovery with {} procedures",
+            procedures.len()
+        );
+
         let mut completed_steps = Vec::new();
         let mut execution_errors = Vec::new();
-        
+
         for procedure in procedures {
             info!("Executing recovery procedure: {}", procedure.procedure_name);
-            
+
             for step in &procedure.recovery_steps {
                 info!("Executing recovery step: {}", step.step_name);
-                
+
                 // Simulate step execution
                 let step_success = rand::random::<f64>() > 0.1; // 90% success rate
-                
+
                 if step_success {
                     completed_steps.push(StepCompletion {
                         step_id: step.step_id.clone(),
@@ -812,30 +843,33 @@ impl DisasterRecoveryCoordinator {
                         resolution: Some("Retry with different parameters".to_string()),
                     });
                 }
-                
+
                 // Brief execution delay
                 crate::custom_tokio::time::sleep(Duration::from_millis(100)).await;
             }
         }
-        
+
         Ok(RecoveryExecutionResults {
             completed_steps,
             total_procedures: procedures.len() as u32,
             execution_errors,
         })
     }
-    
-    async fn validate_recovery_success(&self, results: &RecoveryExecutionResults) -> OxideResult<RecoveryValidationResults> {
+
+    async fn validate_recovery_success(
+        &self,
+        results: &RecoveryExecutionResults,
+    ) -> OxideResult<RecoveryValidationResults> {
         info!("Validating recovery success");
-        
+
         let success_rate = if results.total_procedures > 0 {
             results.completed_steps.len() as f64 / results.total_procedures as f64
         } else {
             0.0
         };
-        
+
         let overall_success = success_rate > 0.8 && results.execution_errors.is_empty();
-        
+
         Ok(RecoveryValidationResults {
             overall_success,
             success_rate,

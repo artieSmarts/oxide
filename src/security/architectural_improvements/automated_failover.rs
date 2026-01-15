@@ -3,32 +3,32 @@
 //! Manages automatic failover mechanisms for critical system components.
 //! This module handles failover policies, execution engines, health checking, and monitoring.
 
-use std::collections::{HashMap, BTreeMap};
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, RwLock};
-use std::time::{SystemTime, Duration};
+use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
+use super::resilience_types::*;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
-use super::resilience_types::*;
 
 /// Automated Failover Manager
-/// 
+///
 /// Central manager for automatic failover mechanisms and policies.
 pub struct AutomatedFailoverManager {
     /// Failover policies
     failover_policies: HashMap<String, FailoverPolicy>,
-    
+
     /// Primary-backup relationships
     primary_backup_map: HashMap<String, String>,
-    
+
     /// Failover execution engine
     execution_engine: Arc<FailoverExecutionEngine>,
-    
+
     /// Health checkers
     health_checkers: HashMap<String, Arc<dyn HealthChecker>>,
-    
+
     /// Failover monitors
     monitors: HashMap<String, FailoverMonitor>,
 }
@@ -90,10 +90,10 @@ pub enum FailoverActionType {
 pub struct FailoverExecutionEngine {
     /// Execution queue
     execution_queue: Arc<FailoverExecutionQueue>,
-    
+
     /// Execution policies
     policies: HashMap<String, ExecutionPolicy>,
-    
+
     /// Resource coordinator
     resource_coordinator: Arc<FailoverResourceCoordinator>,
 }
@@ -102,7 +102,7 @@ pub struct FailoverExecutionEngine {
 pub struct FailoverExecutionQueue {
     /// Pending executions
     pending_executions: Vec<PendingFailoverExecution>,
-    
+
     /// Priority handler
     priority_handler: Arc<FailoverPriorityHandler>,
 }
@@ -139,7 +139,7 @@ pub struct ExecutionPolicy {
 pub struct FailoverResourceCoordinator {
     /// Resource pools
     resource_pools: HashMap<String, FailoverResourcePool>,
-    
+
     /// Allocation manager
     allocation_manager: Arc<ResourceAllocationManager>,
 }
@@ -166,14 +166,17 @@ pub struct ReservationPolicy {
 pub struct ResourceAllocationManager {
     /// Allocation algorithms
     algorithms: Vec<Box<dyn ResourceAllocationAlgorithm>>,
-    
+
     /// Allocation history
     allocation_history: Vec<AllocationRecord>,
 }
 
 /// Resource Allocation Algorithm
 pub trait ResourceAllocationAlgorithm: Send + Sync {
-    fn allocate_resources(&self, requirements: &ResourceRequirements) -> OxideResult<AllocationResult>;
+    fn allocate_resources(
+        &self,
+        requirements: &ResourceRequirements,
+    ) -> OxideResult<AllocationResult>;
     fn get_algorithm_name(&self) -> &str;
 }
 
@@ -208,7 +211,7 @@ pub struct AllocationRecord {
 pub struct FailoverPriorityHandler {
     /// Priority queues
     priority_queues: BTreeMap<FailoverPriority, Vec<PendingFailoverExecution>>,
-    
+
     /// Scheduling algorithm
     scheduler: Arc<FailoverScheduler>,
 }
@@ -217,7 +220,7 @@ pub struct FailoverPriorityHandler {
 pub struct FailoverScheduler {
     /// Scheduling strategies
     strategies: HashMap<String, SchedulingStrategy>,
-    
+
     /// Load balancer
     load_balancer: Arc<FailoverLoadBalancer>,
 }
@@ -235,14 +238,15 @@ pub struct SchedulingStrategy {
 pub struct FailoverLoadBalancer {
     /// Load balancing algorithms
     algorithms: Vec<Box<dyn LoadBalancingAlgorithm>>,
-    
+
     /// Load metrics
     load_metrics: HashMap<String, LoadMetric>,
 }
 
 /// Load Balancing Algorithm
 pub trait LoadBalancingAlgorithm: Send + Sync {
-    fn balance_load(&self, requests: &[FailoverRequest]) -> OxideResult<Vec<LoadBalancedExecution>>;
+    fn balance_load(&self, requests: &[FailoverRequest])
+    -> OxideResult<Vec<LoadBalancedExecution>>;
     fn get_algorithm_name(&self) -> &str;
 }
 
@@ -304,10 +308,10 @@ pub struct HealthIssue {
 pub struct FailoverMonitor {
     /// Monitor type
     monitor_type: String,
-    
+
     /// Monitoring configuration
     config: MonitorConfiguration,
-    
+
     /// Alerting system
     alert_system: Arc<FailoverAlertSystem>,
 }
@@ -335,10 +339,10 @@ pub struct EscalationRule {
 pub struct FailoverAlertSystem {
     /// Alert channels
     channels: HashMap<String, AlertChannel>,
-    
+
     /// Alert rules
     rules: HashMap<String, AlertRule>,
-    
+
     /// Alert history
     history: Vec<AlertRecord>,
 }
@@ -401,31 +405,33 @@ impl AutomatedFailoverManager {
             monitors: HashMap::new(),
         })
     }
-    
+
     pub async fn start(&mut self) -> OxideResult<()> {
         info!("Starting Automated Failover Manager...");
         Ok(())
     }
-    
+
     pub async fn stop(&mut self) -> OxideResult<()> {
         info!("Stopping Automated Failover Manager...");
         Ok(())
     }
-    
+
     pub async fn trigger_failover(&mut self, component_id: &str) -> OxideResult<FailoverResult> {
         info!("Triggering failover for component: {}", component_id);
-        
+
         let start_time = SystemTime::now();
-        
+
         // Find appropriate policy
         let policy = self.find_failover_policy(component_id)?;
-        
+
         // Execute failover procedure
-        let execution_result = self.execute_failover_procedure(&policy, component_id).await?;
-        
+        let execution_result = self
+            .execute_failover_procedure(&policy, component_id)
+            .await?;
+
         let failover_time = SystemTime::now();
         let execution_time = failover_time.duration_since(start_time)?;
-        
+
         let result = FailoverResult {
             result_id: format!("failover_{}", component_id),
             component_id: component_id.to_string(),
@@ -434,15 +440,17 @@ impl AutomatedFailoverManager {
             details: execution_result.details,
             execution_time,
         };
-        
-        info!("Failover completed for {}: {} in {:?}", 
-              component_id, 
-              if result.success { "success" } else { "failed" },
-              execution_time);
-        
+
+        info!(
+            "Failover completed for {}: {} in {:?}",
+            component_id,
+            if result.success { "success" } else { "failed" },
+            execution_time
+        );
+
         Ok(result)
     }
-    
+
     fn find_failover_policy(&self, component_id: &str) -> OxideResult<&FailoverPolicy> {
         for policy in self.failover_policies.values() {
             if policy.target_component == component_id {
@@ -450,23 +458,28 @@ impl AutomatedFailoverManager {
             }
         }
         Err(OxideError::NotFound(format!(
-            "No failover policy found for component: {}", component_id
+            "No failover policy found for component: {}",
+            component_id
         )))
     }
-    
-    async fn execute_failover_procedure(&self, policy: &FailoverPolicy, component_id: &str) -> OxideResult<FailoverExecutionResult> {
+
+    async fn execute_failover_procedure(
+        &self,
+        policy: &FailoverPolicy,
+        component_id: &str,
+    ) -> OxideResult<FailoverExecutionResult> {
         info!("Executing failover procedure: {}", policy.procedure_name);
-        
+
         let mut steps_completed = 0;
         let total_steps = policy.failover_procedure.steps.len();
         let mut success = true;
         let mut details = String::new();
-        
+
         for step in &policy.failover_procedure.steps {
             info!("Executing failover step: {}", step.step_name);
-            
+
             let step_success = self.execute_failover_step(step, component_id).await?;
-            
+
             if step_success {
                 steps_completed += 1;
                 info!("Step '{}' completed successfully", step.step_name);
@@ -475,17 +488,17 @@ impl AutomatedFailoverManager {
                 warn!("Step '{}' failed", step.step_name);
                 break;
             }
-            
+
             // Brief delay between steps
             crate::custom_tokio::time::sleep(Duration::from_millis(100)).await;
         }
-        
+
         if success {
             details = format!("All {} steps completed successfully", steps_completed);
         } else {
             details = format!("Failed at step {}/{}", steps_completed + 1, total_steps);
         }
-        
+
         Ok(FailoverExecutionResult {
             success,
             steps_completed,
@@ -493,39 +506,43 @@ impl AutomatedFailoverManager {
             details,
         })
     }
-    
-    async fn execute_failover_step(&self, step: &FailoverStep, component_id: &str) -> OxideResult<bool> {
+
+    async fn execute_failover_step(
+        &self,
+        step: &FailoverStep,
+        component_id: &str,
+    ) -> OxideResult<bool> {
         match step.action_type {
             FailoverActionType::StartService => {
                 info!("Starting service for component: {}", component_id);
                 crate::custom_tokio::time::sleep(Duration::from_millis(200)).await;
                 Ok(true)
-            },
+            }
             FailoverActionType::StopService => {
                 info!("Stopping service for component: {}", component_id);
                 crate::custom_tokio::time::sleep(Duration::from_millis(150)).await;
                 Ok(true)
-            },
+            }
             FailoverActionType::SwitchTraffic => {
                 info!("Switching traffic for component: {}", component_id);
                 crate::custom_tokio::time::sleep(Duration::from_millis(300)).await;
                 Ok(true)
-            },
+            }
             FailoverActionType::ScaleResources => {
                 info!("Scaling resources for component: {}", component_id);
                 crate::custom_tokio::time::sleep(Duration::from_millis(400)).await;
                 Ok(true)
-            },
+            }
             FailoverActionType::UpdateConfiguration => {
                 info!("Updating configuration for component: {}", component_id);
                 crate::custom_tokio::time::sleep(Duration::from_millis(250)).await;
                 Ok(true)
-            },
+            }
             FailoverActionType::RestartService => {
                 info!("Restarting service for component: {}", component_id);
                 crate::custom_tokio::time::sleep(Duration::from_millis(350)).await;
                 Ok(true)
-            },
+            }
         }
     }
 }

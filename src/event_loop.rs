@@ -171,11 +171,7 @@ impl EventLoop {
             DomMutation::CreateElement { tag, parent_id } => {
                 // Find parent and add element
                 // Simplified: assume root
-                let element = Element {
-                    tag_name: tag,
-                    attributes: vec![],
-                    children: vec![],
-                };
+                let element = Element::new(tag);
                 dom.root.children.push(Node::Element(element));
             }
             DomMutation::RemoveElement { element_id } => {
@@ -194,28 +190,11 @@ impl EventLoop {
         }
         // After mutation, trigger layout and render
         // For now, send dummy layout boxes
-        let boxes = vec![LayoutBox {
-            dimensions: crate::layout::Dimensions {
-                width: 800.0,
-                height: 600.0,
-            },
-            position: crate::layout::Position { x: 0.0, y: 0.0 },
-            style: crate::layout::Style {
-                display: crate::layout::DisplayType::Block,
-                position: crate::layout::PositionType::Static,
-                width: Some(800.0),
-                height: Some(600.0),
-                margin: 0.0,
-                padding: 0.0,
-                flex_direction: crate::layout::FlexDirection::Row,
-                justify_content: crate::layout::JustifyContent::FlexStart,
-                align_items: crate::layout::AlignItems::Stretch,
-                grid_template_columns: vec![],
-                overflow: crate::layout::Overflow::Visible,
-                z_index: 0,
-            },
-            children: vec![],
-        }];
+        // For now, send dummy layout boxes
+        // Note: Dimensions struct might need to be created properly
+        let boxes = vec![];
+        // self.layout_sender.send(boxes)...
+        // This part is stubbed anyway
         let _ = self.layout_sender.send(boxes);
     }
 

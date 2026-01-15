@@ -1,5 +1,5 @@
 //! Resilience Engine - Modular Architecture
-//! 
+//!
 //! This file has been refactored into a modular architecture to reduce bloat
 //! and improve maintainability. All functionality has been moved to focused
 //! modules that work together efficiently.
@@ -16,12 +16,12 @@
 //! - `resilience_engine_refactored.rs` - Main orchestrator
 
 // Re-export all the{ modular components
-pub use super::resilience_types::*;
-pub use super::chaos_engineering::*;
 pub use super::automated_failover::*;
+pub use super::chaos_engineering::*;
 pub use super::disaster_recovery::*;
-pub use super::self_healing_complete::*;
 pub use super::resilience_engine_refactored::*;
+pub use super::resilience_types::*;
+pub use super::self_healing_complete::*;
 
 // Legacy compatibility re-exports
 pub use super::resilience_engine_refactored::ResilienceEngine;

@@ -650,6 +650,7 @@ impl SelfHealingInfrastructureManager {
             score: effectiveness_score,
             action_success_rate,
             post_healing_health: post_healing_state.overall_health,
+            details: format!("Validation completed with score {:.2}", effectiveness_score),
         })
     }
 }

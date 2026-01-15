@@ -5,30 +5,30 @@
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, RwLock};
-use std::time::{SystemTime, Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
+use super::resilience_types::*;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
-use super::resilience_types::*;
 
 /// Chaos Engineering Orchestrator
-/// 
+///
 /// Central manager for chaos experiments, scheduling, impact assessment, and analysis.
 pub struct ChaosEngineeringOrchestrator {
     /// Active chaos experiments
     experiments: HashMap<String, ChaosExperiment>,
-    
+
     /// Experiment templates
     templates: HashMap<String, ExperimentTemplate>,
-    
+
     /// Experiment scheduler
     scheduler: Arc<ExperimentScheduler>,
-    
+
     /// Impact assessor
     impact_assessor: Arc<ExperimentImpactAssessor>,
-    
+
     /// Results analyzer
     results_analyzer: Arc<ExperimentResultsAnalyzer>,
 }
@@ -136,10 +136,10 @@ pub struct SafetyGuideline {
 pub struct ExperimentScheduler {
     /// Scheduled experiments
     scheduled_experiments: HashMap<String, ScheduledExperiment>,
-    
+
     /// Scheduling policies
     policies: HashMap<String, SchedulingPolicy>,
-    
+
     /// Resource manager
     resource_manager: Arc<ExperimentResourceManager>,
 }
@@ -209,7 +209,7 @@ pub struct ConflictResolution {
 pub struct ExperimentResourceManager {
     /// Resource pools
     resource_pools: HashMap<String, ExperimentResourcePool>,
-    
+
     /// Allocation algorithms
     allocation_algorithms: Vec<Box<dyn ExperimentResourceAllocationAlgorithm>>,
 }
@@ -226,7 +226,10 @@ pub struct ExperimentResourcePool {
 
 /// Experiment Resource Allocation Algorithm
 pub trait ExperimentResourceAllocationAlgorithm: Send + Sync {
-    fn allocate_resources(&self, requirements: &ResourceRequirements) -> OxideResult<ExperimentResourceAllocation>;
+    fn allocate_resources(
+        &self,
+        requirements: &ResourceRequirements,
+    ) -> OxideResult<ExperimentResourceAllocation>;
     fn get_algorithm_name(&self) -> &str;
 }
 
@@ -249,91 +252,112 @@ impl ChaosEngineeringOrchestrator {
             results_analyzer: Arc::new(ExperimentResultsAnalyzer::new()),
         })
     }
-    
+
     pub async fn start(&mut self) -> OxideResult<()> {
         info!("Starting Chaos Engineering Orchestrator...");
         self.scheduler.start().await?;
         Ok(())
     }
-    
+
     pub async fn stop(&mut self) -> OxideResult<()> {
         info!("Stopping Chaos Engineering Orchestrator...");
         self.scheduler.stop().await?;
         Ok(())
     }
-    
-    pub async fn execute_experiment(&mut self, experiment: ChaosExperiment) -> OxideResult<ExperimentResults> {
+
+    pub async fn execute_experiment(
+        &mut self,
+        experiment: ChaosExperiment,
+    ) -> OxideResult<ExperimentResults> {
         info!("Executing chaos experiment: {}", experiment.experiment_name);
-        
+
         // Store experiment
-        self.experiments.insert(experiment.experiment_id.clone(), experiment.clone());
-        
+        self.experiments
+            .insert(experiment.experiment_id.clone(), experiment.clone());
+
         // Assess risk
         let risk_assessment = self.impact_assessor.assess_risk(&experiment).await?;
-        
+
         if risk_assessment.overall_risk_score > 0.8 {
             return Err(OxideError::Security(format!(
                 "Experiment risk too high: {}",
                 risk_assessment.overall_risk_score
             )));
         }
-        
+
         // Execute experiment
         let start_time = SystemTime::now();
         let results = self.run_experiment(&experiment).await?;
         let end_time = SystemTime::now();
-        
+
         // Analyze results
         let analysis_result = self.results_analyzer.analyze_results(&results).await?;
-        
-        info!("Experiment completed with confidence: {}", analysis_result.confidence_score);
-        
+
+        info!(
+            "Experiment completed with confidence: {}",
+            analysis_result.confidence_score
+        );
+
         Ok(results)
     }
-    
+
     async fn run_experiment(&self, experiment: &ChaosExperiment) -> OxideResult<ExperimentResults> {
         let start_time = SystemTime::now();
-        
+
         // Simulate experiment execution based on type
         match experiment.experiment_type {
             ExperimentType::NetworkLatency => {
-                self.simulate_network_latency(&experiment.experiment_parameters).await?;
-            },
+                self.simulate_network_latency(&experiment.experiment_parameters)
+                    .await?;
+            }
             ExperimentType::CpuStress => {
-                self.simulate_cpu_stress(&experiment.experiment_parameters).await?;
-            },
+                self.simulate_cpu_stress(&experiment.experiment_parameters)
+                    .await?;
+            }
             ExperimentType::MemoryPressure => {
-                self.simulate_memory_pressure(&experiment.experiment_parameters).await?;
-            },
+                self.simulate_memory_pressure(&experiment.experiment_parameters)
+                    .await?;
+            }
             ExperimentType::ServiceShutdown => {
-                self.simulate_service_shutdown(&experiment.experiment_parameters).await?;
-            },
+                self.simulate_service_shutdown(&experiment.experiment_parameters)
+                    .await?;
+            }
             ExperimentType::DiskIoStress => {
-                self.simulate_disk_io_stress(&experiment.experiment_parameters).await?;
-            },
+                self.simulate_disk_io_stress(&experiment.experiment_parameters)
+                    .await?;
+            }
             ExperimentType::DatabaseFailure => {
-                self.simulate_database_failure(&experiment.experiment_parameters).await?;
-            },
+                self.simulate_database_failure(&experiment.experiment_parameters)
+                    .await?;
+            }
             ExperimentType::NetworkPartition => {
-                self.simulate_network_partition(&experiment.experiment_parameters).await?;
-            },
+                self.simulate_network_partition(&experiment.experiment_parameters)
+                    .await?;
+            }
             ExperimentType::ResourceExhaustion => {
-                self.simulate_resource_exhaustion(&experiment.experiment_parameters).await?;
-            },
+                self.simulate_resource_exhaustion(&experiment.experiment_parameters)
+                    .await?;
+            }
             ExperimentType::ConfigurationCorruption => {
-                self.simulate_configuration_corruption(&experiment.experiment_parameters).await?;
-            },
+                self.simulate_configuration_corruption(&experiment.experiment_parameters)
+                    .await?;
+            }
             ExperimentType::DataCorruption => {
-                self.simulate_data_corruption(&experiment.experiment_parameters).await?;
-            },
+                self.simulate_data_corruption(&experiment.experiment_parameters)
+                    .await?;
+            }
             _ => {
-                info!("Experiment type {:?} simulation completed with generic handler", experiment.experiment_type);
-                self.simulate_generic_experiment(&experiment.experiment_parameters).await?;
+                info!(
+                    "Experiment type {:?} simulation completed with generic handler",
+                    experiment.experiment_type
+                );
+                self.simulate_generic_experiment(&experiment.experiment_parameters)
+                    .await?;
             }
         }
-        
+
         let end_time = SystemTime::now();
-        
+
         Ok(ExperimentResults {
             results_id: format!("results_{}", experiment.experiment_id),
             experiment_id: experiment.experiment_id.clone(),
@@ -355,22 +379,25 @@ impl ChaosEngineeringOrchestrator {
             anomalies_detected: vec![],
         })
     }
-    
+
     async fn simulate_network_latency(&self, params: &ExperimentParameters) -> OxideResult<()> {
         info!("Executing network latency chaos experiment");
-        
+
         let intensity_multiplier = match params.intensity {
             ExperimentIntensity::Low => 1.0,
             ExperimentIntensity::Medium => 2.0,
             ExperimentIntensity::High => 3.0,
             ExperimentIntensity::Extreme => 5.0,
         };
-        
+
         let base_delay = Duration::from_millis(50);
         let adjusted_delay = base_delay * intensity_multiplier as u32;
-        
-        info!("Simulating network latency with {}ms delay", adjusted_delay.as_millis());
-        
+
+        info!(
+            "Simulating network latency with {}ms delay",
+            adjusted_delay.as_millis()
+        );
+
         // Simulate network packet loss
         let packet_loss_rate = match params.intensity {
             ExperimentIntensity::Low => 0.01,
@@ -378,36 +405,39 @@ impl ChaosEngineeringOrchestrator {
             ExperimentIntensity::High => 0.10,
             ExperimentIntensity::Extreme => 0.20,
         };
-        
-        info!("Simulating packet loss rate: {:.2}%", packet_loss_rate * 100.0);
-        
+
+        info!(
+            "Simulating packet loss rate: {:.2}%",
+            packet_loss_rate * 100.0
+        );
+
         // Execute latency simulation
         crate::custom_tokio::time::sleep(adjusted_delay).await;
-        
+
         // Simulate network jitter
         let jitter_duration = Duration::from_millis((10.0 * intensity_multiplier) as u64);
         crate::custom_tokio::time::sleep(jitter_duration).await;
-        
+
         info!("Network latency simulation completed");
         Ok(())
     }
-    
+
     async fn simulate_cpu_stress(&self, params: &ExperimentParameters) -> OxideResult<()> {
         info!("Executing CPU stress chaos experiment");
-        
+
         let cpu_load_percentage = match params.intensity {
             ExperimentIntensity::Low => 50.0,
             ExperimentIntensity::Medium => 75.0,
             ExperimentIntensity::High => 90.0,
             ExperimentIntensity::Extreme => 98.0,
         };
-        
+
         info!("Simulating CPU load at {:.1}%", cpu_load_percentage);
-        
+
         // Simulate CPU-intensive operations
         let start_time = Instant::now();
         let target_duration = Duration::from_secs(2);
-        
+
         while start_time.elapsed() < target_duration {
             let iterations = match params.intensity {
                 ExperimentIntensity::Low => 1000,
@@ -415,119 +445,128 @@ impl ChaosEngineeringOrchestrator {
                 ExperimentIntensity::High => 10000,
                 ExperimentIntensity::Extreme => 50000,
             };
-            
+
             for _ in 0..iterations {
                 let _ = (0..100).map(|x| x * x).collect::<Vec<_>>();
             }
-            
+
             crate::custom_tokio::time::sleep(Duration::from_millis(10)).await;
         }
-        
+
         info!("CPU stress simulation completed");
         Ok(())
     }
-    
+
     async fn simulate_memory_pressure(&self, params: &ExperimentParameters) -> OxideResult<()> {
         info!("Executing memory pressure chaos experiment");
-        
+
         let memory_usage_mb = match params.intensity {
             ExperimentIntensity::Low => 100,
             ExperimentIntensity::Medium => 500,
             ExperimentIntensity::High => 1000,
             ExperimentIntensity::Extreme => 2000,
         };
-        
-        info!("Simulating memory pressure with {}MB allocation", memory_usage_mb);
-        
+
+        info!(
+            "Simulating memory pressure with {}MB allocation",
+            memory_usage_mb
+        );
+
         // Simulate memory allocation pressure
         let allocation_size = memory_usage_mb * 1024 * 1024;
         let chunk_size = 1024 * 1024;
-        
+
         let mut allocated_memory = Vec::new();
         let mut total_allocated = 0;
-        
+
         while total_allocated < allocation_size {
             let current_chunk_size = chunk_size.min(allocation_size - total_allocated);
             let chunk = vec![0u8; current_chunk_size];
-            
+
             for byte in chunk.iter_mut() {
                 *byte = rand::random::<u8>();
             }
-            
+
             allocated_memory.push(chunk);
             total_allocated += current_chunk_size;
-            
+
             if total_allocated > allocation_size / 2 {
                 break;
             }
         }
-        
+
         crate::custom_tokio::time::sleep(Duration::from_secs(3)).await;
-        
+
         drop(allocated_memory);
-        
+
         info!("Memory pressure simulation completed");
         Ok(())
     }
-    
+
     async fn simulate_service_shutdown(&self, params: &ExperimentParameters) -> OxideResult<()> {
         info!("Executing service shutdown chaos experiment");
-        
+
         let shutdown_duration = match params.intensity {
             ExperimentIntensity::Low => Duration::from_secs(5),
             ExperimentIntensity::Medium => Duration::from_secs(15),
             ExperimentIntensity::High => Duration::from_secs(30),
             ExperimentIntensity::Extreme => Duration::from_secs(60),
         };
-        
+
         info!("Simulating service shutdown for {:?}", shutdown_duration);
-        
+
         info!("Service marked as unavailable");
         crate::custom_tokio::time::sleep(shutdown_duration).await;
-        
+
         info!("Service recovery initiated");
         crate::custom_tokio::time::sleep(Duration::from_secs(3)).await;
-        
+
         info!("Service shutdown simulation completed");
         Ok(())
     }
-    
+
     async fn simulate_disk_io_stress(&self, _params: &ExperimentParameters) -> OxideResult<()> {
         info!("Simulating disk I/O stress test");
         crate::custom_tokio::time::sleep(Duration::from_millis(300)).await;
         Ok(())
     }
-    
+
     async fn simulate_database_failure(&self, _params: &ExperimentParameters) -> OxideResult<()> {
         info!("Simulating database failure scenario");
         crate::custom_tokio::time::sleep(Duration::from_millis(250)).await;
         Ok(())
     }
-    
+
     async fn simulate_network_partition(&self, _params: &ExperimentParameters) -> OxideResult<()> {
         info!("Simulating network partition");
         crate::custom_tokio::time::sleep(Duration::from_millis(400)).await;
         Ok(())
     }
-    
-    async fn simulate_resource_exhaustion(&self, _params: &ExperimentParameters) -> OxideResult<()> {
+
+    async fn simulate_resource_exhaustion(
+        &self,
+        _params: &ExperimentParameters,
+    ) -> OxideResult<()> {
         info!("Simulating resource exhaustion");
         crate::custom_tokio::time::sleep(Duration::from_millis(350)).await;
         Ok(())
     }
-    
-    async fn simulate_configuration_corruption(&self, _params: &ExperimentParameters) -> OxideResult<()> {
+
+    async fn simulate_configuration_corruption(
+        &self,
+        _params: &ExperimentParameters,
+    ) -> OxideResult<()> {
         info!("Simulating configuration corruption");
         crate::custom_tokio::time::sleep(Duration::from_millis(200)).await;
         Ok(())
     }
-    
+
     async fn simulate_data_corruption(&self, _params: &ExperimentParameters) -> OxideResult<()> {
         info!("Simulating data corruption");
         crate::custom_tokio::time::sleep(Duration::from_millis(450)).await;
         Ok(())
     }
-    
+
     async fn simulate_generic_experiment(&self, _params: &ExperimentParameters) -> OxideResult<()> {
         info!("Running generic experiment simulation");
         crate::custom_tokio::time::sleep(Duration::from_millis(100)).await;
@@ -544,12 +583,12 @@ impl ExperimentScheduler {
             resource_manager: Arc::new(ExperimentResourceManager::new()),
         }
     }
-    
+
     pub async fn start(&self) -> OxideResult<()> {
         info!("Starting Experiment Scheduler...");
         Ok(())
     }
-    
+
     pub async fn stop(&self) -> OxideResult<()> {
         info!("Stopping Experiment Scheduler...");
         Ok(())
@@ -569,7 +608,7 @@ impl ExperimentResourceManager {
 pub struct ExperimentImpactAssessor {
     /// Impact models
     impact_models: HashMap<String, ImpactModel>,
-    
+
     /// Risk calculators
     risk_calculators: Vec<Box<dyn RiskCalculationAlgorithm>>,
 }
@@ -637,7 +676,7 @@ pub struct MitigationStrategy {
 pub struct ExperimentResultsAnalyzer {
     /// Analysis algorithms
     algorithms: Vec<Box<dyn ResultsAnalysisAlgorithm>>,
-    
+
     /// Performance models
     performance_models: HashMap<String, PerformanceModel>,
 }
@@ -779,7 +818,7 @@ impl ExperimentImpactAssessor {
             risk_calculators: vec![],
         }
     }
-    
+
     pub async fn assess_risk(&self, experiment: &ChaosExperiment) -> OxideResult<RiskAssessment> {
         Ok(RiskAssessment {
             assessment_id: format!("risk_{}", experiment.experiment_id),
@@ -798,8 +837,11 @@ impl ExperimentResultsAnalyzer {
             performance_models: HashMap::new(),
         }
     }
-    
-    pub async fn analyze_results(&self, results: &ExperimentResults) -> OxideResult<AnalysisResult> {
+
+    pub async fn analyze_results(
+        &self,
+        results: &ExperimentResults,
+    ) -> OxideResult<AnalysisResult> {
         Ok(AnalysisResult {
             result_id: format!("analysis_{}", results.results_id),
             analysis_type: "chaos_experiment".to_string(),

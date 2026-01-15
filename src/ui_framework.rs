@@ -537,6 +537,7 @@ impl<D: Data> Ui<D> {
             );
             self.renderer.render(&self.ctx.commands);
             self.prev_data = Some(data.clone());
+        }
         self.ctx.data_changed = false;
     }
 }
