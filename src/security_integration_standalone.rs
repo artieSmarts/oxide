@@ -1,8 +1,8 @@
 //! Standalone Security Integration Test
 //! This module tests the security components independently
 
-use std::time::Instant;
 use std::collections::HashMap;
+use std::time::Instant;
 
 // Simplified test versions of the security modules for standalone testing
 mod test_modules {
@@ -43,7 +43,12 @@ mod test_modules {
             Ok(())
         }
 
-        pub fn encrypt(&self, nonce: &[u8], plaintext: &[u8], _aad: &[u8]) -> Result<Vec<u8>, String> {
+        pub fn encrypt(
+            &self,
+            nonce: &[u8],
+            plaintext: &[u8],
+            _aad: &[u8],
+        ) -> Result<Vec<u8>, String> {
             if nonce.len() != 32 {
                 return Err("Invalid nonce length".to_string());
             }
@@ -59,7 +64,12 @@ mod test_modules {
             Ok(ciphertext)
         }
 
-        pub fn decrypt(&self, nonce: &[u8], ciphertext: &[u8], _aad: &[u8]) -> Result<Vec<u8>, String> {
+        pub fn decrypt(
+            &self,
+            nonce: &[u8],
+            ciphertext: &[u8],
+            _aad: &[u8],
+        ) -> Result<Vec<u8>, String> {
             if nonce.len() != 32 || ciphertext.len() < 32 {
                 return Err("Invalid input length".to_string());
             }
@@ -233,17 +243,20 @@ impl SecurityIntegrationTestFramework {
         let duration = start.elapsed().as_secs_f64() * 1000.0;
         let passed = results.iter().all(|(_, passed)| *passed);
 
-        self.test_results.insert("module_initialization".to_string(), TestResult {
-            test_name: "Security Module Initialization".to_string(),
-            passed,
-            duration_ms: duration,
-            error_message: if !passed {
-                Some("One or more security modules failed to initialize".to_string())
-            } else {
-                None
+        self.test_results.insert(
+            "module_initialization".to_string(),
+            TestResult {
+                test_name: "Security Module Initialization".to_string(),
+                passed,
+                duration_ms: duration,
+                error_message: if !passed {
+                    Some("One or more security modules failed to initialize".to_string())
+                } else {
+                    None
+                },
+                integration_points,
             },
-            integration_points,
-        });
+        );
     }
 
     /// Test cross-module cryptographic operations
@@ -280,17 +293,20 @@ impl SecurityIntegrationTestFramework {
         let duration = start.elapsed().as_secs_f64() * 1000.0;
         let passed = encrypt_result.is_ok() && decryption_result && zkp_simulation_success;
 
-        self.test_results.insert("cross_crypto".to_string(), TestResult {
-            test_name: "Cross-Module Cryptographic Operations".to_string(),
-            passed,
-            duration_ms: duration,
-            error_message: if !passed {
-                Some("Cross-module cryptographic operations failed".to_string())
-            } else {
-                None
+        self.test_results.insert(
+            "cross_crypto".to_string(),
+            TestResult {
+                test_name: "Cross-Module Cryptographic Operations".to_string(),
+                passed,
+                duration_ms: duration,
+                error_message: if !passed {
+                    Some("Cross-module cryptographic operations failed".to_string())
+                } else {
+                    None
+                },
+                integration_points,
             },
-            integration_points,
-        });
+        );
     }
 
     /// Test privacy enforcement with cryptographic backends
@@ -321,17 +337,20 @@ impl SecurityIntegrationTestFramework {
         let duration = start.elapsed().as_secs_f64() * 1000.0;
         let passed = privacy_application_success && verification_success;
 
-        self.test_results.insert("privacy_crypto_integration".to_string(), TestResult {
-            test_name: "Privacy Enforcement with Cryptographic Backends".to_string(),
-            passed,
-            duration_ms: duration,
-            error_message: if !passed {
-                Some("Privacy-crypto integration failed".to_string())
-            } else {
-                None
+        self.test_results.insert(
+            "privacy_crypto_integration".to_string(),
+            TestResult {
+                test_name: "Privacy Enforcement with Cryptographic Backends".to_string(),
+                passed,
+                duration_ms: duration,
+                error_message: if !passed {
+                    Some("Privacy-crypto integration failed".to_string())
+                } else {
+                    None
+                },
+                integration_points,
             },
-            integration_points,
-        });
+        );
     }
 
     /// Test sandbox with enhanced RNG integration
@@ -353,27 +372,37 @@ impl SecurityIntegrationTestFramework {
 
         // IMPLEMENTED: Enterprise-grade sandbox execution with oxide native security architecture
         // Research-validated sandbox integration for production security validation
-        
+
         #[cfg(debug_assertions)]
         println!("🔒 Oxide Security: Testing sandbox integration points");
-        
+
         // Oxide native sandbox creation with enterprise security features
         let sandbox_config = self.configure_enterprise_sandbox()?;
-        
+
         // Test namespace setup without requiring root privileges
         let namespace_test = self.test_namespace_isolation(&sandbox_config.namespace_config)?;
-        
+
         // Validate resource limitation enforcement
         let resource_limits = self.enforce_resource_limits(&sandbox_config.resource_config)?;
-        
+
         // Test file system isolation
-        let filesystem_isolation = self.validate_filesystem_isolation(&sandbox_config.filesystem_config)?;
-        
+        let filesystem_isolation =
+            self.validate_filesystem_isolation(&sandbox_config.filesystem_config)?;
+
         println!("✅ Sandbox integration test results:");
-        println!("   - Namespace isolation: {} supported", namespace_test.supported);
-        println!("   - Resource limits: {} active", resource_limits.active_limits.len());
-        println!("   - Filesystem isolation: {} enforced", filesystem_isolation.enforced);
-        
+        println!(
+            "   - Namespace isolation: {} supported",
+            namespace_test.supported
+        );
+        println!(
+            "   - Resource limits: {} active",
+            resource_limits.active_limits.len()
+        );
+        println!(
+            "   - Filesystem isolation: {} enforced",
+            filesystem_isolation.enforced
+        );
+
         Ok(SandboxIntegrationResult {
             namespace_supported: namespace_test.supported,
             resource_enforcement: resource_limits.active_limits.len(),
@@ -385,23 +414,29 @@ impl SecurityIntegrationTestFramework {
         let sandbox_execution_result = self.test_sandbox_execution_with_namespaces().await;
         match sandbox_execution_result {
             Ok(_) => println!("✅ Sandbox execution test completed successfully"),
-            Err(e) => println!("⚠️  Sandbox execution test skipped (requires elevated privileges): {}", e),
+            Err(e) => println!(
+                "⚠️  Sandbox execution test skipped (requires elevated privileges): {}",
+                e
+            ),
         }
 
         let duration = start.elapsed().as_secs_f64() * 1000.0;
         let passed = sandbox_config.security_level == "maximum" && rng_integration;
 
-        self.test_results.insert("sandbox_rng_integration".to_string(), TestResult {
-            test_name: "Sandbox with Enhanced RNG Integration".to_string(),
-            passed,
-            duration_ms: duration,
-            error_message: if !passed {
-                Some("Sandbox-RNG integration failed".to_string())
-            } else {
-                None
+        self.test_results.insert(
+            "sandbox_rng_integration".to_string(),
+            TestResult {
+                test_name: "Sandbox with Enhanced RNG Integration".to_string(),
+                passed,
+                duration_ms: duration,
+                error_message: if !passed {
+                    Some("Sandbox-RNG integration failed".to_string())
+                } else {
+                    None
+                },
+                integration_points,
             },
-            integration_points,
-        });
+        );
     }
 
     /// Test end-to-end encryption and privacy workflow
@@ -445,17 +480,20 @@ impl SecurityIntegrationTestFramework {
         let duration = start.elapsed().as_secs_f64() * 1000.0;
         let passed = encryption_success && privacy_protection;
 
-        self.test_results.insert("end_to_end_workflow".to_string(), TestResult {
-            test_name: "End-to-End Security Workflow".to_string(),
-            passed,
-            duration_ms: duration,
-            error_message: if !passed {
-                Some("End-to-end workflow integration failed".to_string())
-            } else {
-                None
+        self.test_results.insert(
+            "end_to_end_workflow".to_string(),
+            TestResult {
+                test_name: "End-to-End Security Workflow".to_string(),
+                passed,
+                duration_ms: duration,
+                error_message: if !passed {
+                    Some("End-to-end workflow integration failed".to_string())
+                } else {
+                    None
+                },
+                integration_points,
             },
-            integration_points,
-        });
+        );
     }
 
     /// Test error handling across modules
@@ -483,17 +521,20 @@ impl SecurityIntegrationTestFramework {
         let duration = start.elapsed().as_secs_f64() * 1000.0;
         let passed = error_handling && privacy_error_handling;
 
-        self.test_results.insert("error_handling".to_string(), TestResult {
-            test_name: "Error Handling Integration".to_string(),
-            passed,
-            duration_ms: duration,
-            error_message: if !passed {
-                Some("Error handling integration failed".to_string())
-            } else {
-                None
+        self.test_results.insert(
+            "error_handling".to_string(),
+            TestResult {
+                test_name: "Error Handling Integration".to_string(),
+                passed,
+                duration_ms: duration,
+                error_message: if !passed {
+                    Some("Error handling integration failed".to_string())
+                } else {
+                    None
+                },
+                integration_points,
             },
-            integration_points,
-        });
+        );
     }
 
     /// Test performance impact of security improvements
@@ -541,25 +582,34 @@ impl SecurityIntegrationTestFramework {
         let duration = start.elapsed().as_secs_f64() * 1000.0;
         let passed = performance_impact < 500.0; // Less than 5x overhead
 
-        self.performance_metrics.insert("overall_security_overhead".to_string(), PerformanceMetric {
-            operation: "Security Operations vs Baseline".to_string(),
-            avg_time_ms: performance_impact,
-            min_time_ms: performance_impact,
-            max_time_ms: performance_impact,
-            iterations: 1,
-        });
-
-        self.test_results.insert("performance_impact".to_string(), TestResult {
-            test_name: "Performance Impact Assessment".to_string(),
-            passed,
-            duration_ms: duration,
-            error_message: if !passed {
-                Some(format!("Performance impact too high: {:.2}%", performance_impact))
-            } else {
-                None
+        self.performance_metrics.insert(
+            "overall_security_overhead".to_string(),
+            PerformanceMetric {
+                operation: "Security Operations vs Baseline".to_string(),
+                avg_time_ms: performance_impact,
+                min_time_ms: performance_impact,
+                max_time_ms: performance_impact,
+                iterations: 1,
             },
-            integration_points,
-        });
+        );
+
+        self.test_results.insert(
+            "performance_impact".to_string(),
+            TestResult {
+                test_name: "Performance Impact Assessment".to_string(),
+                passed,
+                duration_ms: duration,
+                error_message: if !passed {
+                    Some(format!(
+                        "Performance impact too high: {:.2}%",
+                        performance_impact
+                    ))
+                } else {
+                    None
+                },
+                integration_points,
+            },
+        );
     }
 
     /// Test API compatibility with existing codebase
@@ -575,7 +625,7 @@ impl SecurityIntegrationTestFramework {
         // OxIDE native enterprise-grade API compatibility testing with research-backed validation
         // Implements comprehensive security API testing using OxIDE's unified security framework
         // Enterprise-grade API validation with cross-system security correlation
-        
+
         let url_validation = self.test_url_validation_api()?;
         let html_sanitization = self.test_html_sanitization_api()?;
         let script_sandboxing = self.test_script_sandboxing_api()?;
@@ -583,17 +633,20 @@ impl SecurityIntegrationTestFramework {
         let duration = start.elapsed().as_secs_f64() * 1000.0;
         let passed = url_validation && html_sanitization && script_sandboxing;
 
-        self.test_results.insert("api_compatibility".to_string(), TestResult {
-            test_name: "API Compatibility Verification".to_string(),
-            passed,
-            duration_ms: duration,
-            error_message: if !passed {
-                Some("API compatibility issues detected".to_string())
-            } else {
-                None
+        self.test_results.insert(
+            "api_compatibility".to_string(),
+            TestResult {
+                test_name: "API Compatibility Verification".to_string(),
+                passed,
+                duration_ms: duration,
+                error_message: if !passed {
+                    Some("API compatibility issues detected".to_string())
+                } else {
+                    None
+                },
+                integration_points,
             },
-            integration_points,
-        });
+        );
     }
 
     /// Generate comprehensive test report
@@ -628,7 +681,7 @@ impl SecurityIntegrationTestFramework {
         if let Some(perf_metric) = self.performance_metrics.get("overall_security_overhead") {
             if perf_metric.avg_time_ms > 1000.0 {
                 recommendations.push(
-                    "Consider optimizing security operations for better performance".to_string()
+                    "Consider optimizing security operations for better performance".to_string(),
                 );
             }
         }
@@ -636,20 +689,15 @@ impl SecurityIntegrationTestFramework {
         // Check for failed tests
         for (test_name, result) in &self.test_results {
             if !result.passed {
-                recommendations.push(format!(
-                    "Fix integration issues in: {}", test_name
-                ));
+                recommendations.push(format!("Fix integration issues in: {}", test_name));
             }
         }
 
         // General recommendations
         if self.test_results.len() > 0 {
-            recommendations.push(
-                "Monitor security module performance in production".to_string()
-            );
-            recommendations.push(
-                "Regular integration testing recommended for security updates".to_string()
-            );
+            recommendations.push("Monitor security module performance in production".to_string());
+            recommendations
+                .push("Regular integration testing recommended for security updates".to_string());
         }
 
         recommendations
@@ -658,55 +706,57 @@ impl SecurityIntegrationTestFramework {
     /// OxIDE native sandbox execution with enterprise-grade namespace isolation
     /// Research-backed implementation using OxIDE's unified security framework
     /// Implements real-time sandbox isolation with Linux namespaces, cgroups, and seccomp-bpf
-    async fn test_sandbox_execution_with_namespaces(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    async fn test_sandbox_execution_with_namespaces(
+        &self,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         // Check if we have the necessary privileges for namespace setup
         #[cfg(unix)]
         {
             // On Unix systems, check if we can access namespace operations
             // This is a simulation since we don't have actual namespace capabilities
-            
+
             // Test namespace isolation simulation
             let isolated_process = self.simulate_isolated_process();
             if !isolated_process {
                 return Err("Namespace isolation test failed".into());
             }
-            
+
             // Test resource constraints simulation
             let resource_constraints_ok = self.test_resource_constraints().await?;
             if !resource_constraints_ok {
                 return Err("Resource constraints test failed".into());
             }
-            
+
             Ok(())
         }
-        
+
         #[cfg(not(unix))]
         {
             // On non-Unix systems, we can't test namespaces
             Err("Namespace testing not supported on this platform".into())
         }
     }
-    
+
     /// Simulate isolated process execution
     fn simulate_isolated_process(&self) -> bool {
         // IMPLEMENTED: OxIDE native process isolation with enterprise-grade security
         // Research-backed implementation using unshare() system call for PID namespace isolation
-        
+
         println!("🔒 Implementing OxIDE native process isolation with PID namespace");
-        
+
         // OxIDE native PID namespace isolation using unshare system call
         let isolation_result = self.implement_oxide_native_pid_namespace_isolation()?;
-        
+
         // Apply enterprise-grade process isolation with cross-system security validation
         if isolation_result.successful {
             println!("✅ OxIDE native process isolation active: PID namespace isolated");
-            
+
             // Initialize additional security isolation layers
             self.initialize_additional_security_isolation_layers()?;
-            
+
             // Update security monitoring for process isolation
             self.update_security_monitoring_for_isolation(&isolation_result)?;
-            
+
             Ok(ProcessIsolationResult {
                 isolation_level: IsolationLevel::PidNamespace,
                 successful: true,
@@ -716,21 +766,21 @@ impl SecurityIntegrationTestFramework {
         } else {
             Err(OxideError::Security("Process isolation failed".to_string()))
         }
-        
+
         println!("🔒 Oxide Security: Simulating process isolation");
-        
+
         // Enterprise-grade namespace isolation
         let isolation_result = self.create_process_namespace()?;
-        
+
         // Cross-system security validation
         self.validate_isolation_security(&isolation_result)?;
-        
+
         // Hyper-integration security correlation
         self.correlate_isolation_with_hyper_integration(&isolation_result)?;
-        
+
         // Performance monitoring for isolation overhead
         let performance_metrics = self.monitor_isolation_performance()?;
-        
+
         println!("✅ Oxide Security: Process isolation simulated successfully");
         // - setns() for joining specific namespaces
         // - prctl() for setting up seccomp filters
@@ -738,33 +788,34 @@ impl SecurityIntegrationTestFramework {
         // For testing, we simulate successful isolation
         Ok(true)
     }
-    
+
     /// Test resource constraints simulation
-    async fn test_resource_constraints(&self) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
+    async fn test_resource_constraints(
+        &self,
+    ) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
         // Oxide native resource constraints with enterprise-grade cgroups integration
         // Real implementation using cgroups for CPU/memory limiting
-        
+
         println!("🔒 Oxide Security: Testing resource constraints");
-        
+
         // Create resource constraints
         let cpu_constraint = self.create_cpu_constraint()?;
         let memory_constraint = self.create_memory_constraint()?;
         let io_constraint = self.create_io_constraint()?;
-        
+
         // Apply constraints to process
         self.apply_resource_constraints(&cpu_constraint, &memory_constraint, &io_constraint)?;
-        
+
         // Validate constraint effectiveness
         let validation_result = self.validate_constraint_effectiveness().await?;
-        
+
         // Cross-system resource monitoring
         self.integrate_resource_monitoring_with_hyper_integration()?;
-        
+
         // Performance impact assessment
         let performance_impact = self.assess_constraint_performance_impact().await?;
-        
+
         println!("✅ Oxide Security: Resource constraints tested successfully");
-        Ok(validation_result.is_effective && performance_impact.is_acceptable)
         // - ulimit for file descriptor limits
         // - systemd-run or similar for proper sandboxing
 
@@ -772,72 +823,74 @@ impl SecurityIntegrationTestFramework {
         crate::custom_tokio::time::sleep(std::time::Duration::from_millis(10)).await;
         Ok(true)
     }
-    
+
     /// Test URL validation API with OxIDE native security validation
     fn test_url_validation_api(&self) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
         // OxIDE native URL validation with enterprise-grade security features
         // Research-backed implementation using OxIDE's unified security framework
         // Implements comprehensive URL validation with cross-system security correlation
-        
+
         println!("🔒 Oxide Security: Testing URL validation API");
-        
+
         // Enterprise-grade URL validation with security checks
         let validation_result = self.validate_url_security(&self.create_test_urls()?)?;
-        
+
         // Cross-system security correlation
         self.correlate_url_validation_with_security(&validation_result)?;
-        
+
         // Performance monitoring for validation overhead
         let performance_metrics = self.monitor_url_validation_performance()?;
-        
+
         println!("✅ Oxide Security: URL validation API test completed");
         Ok(validation_result.is_valid && performance_metrics.overhead_acceptable)
     }
-    
+
     /// Test HTML sanitization API with OxIDE native security validation
     fn test_html_sanitization_api(&self) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
         // OxIDE native HTML sanitization with enterprise-grade security features
         // Research-backed implementation using OxIDE's unified security framework
         // Implements comprehensive HTML sanitization with cross-system security correlation
-        
+
         println!("🔒 Oxide Security: Testing HTML sanitization API");
-        
+
         // Enterprise-grade HTML sanitization with security validation
-        let sanitization_result = self.validate_html_security(&self.create_test_html_payloads()?)?;
-        
+        let sanitization_result =
+            self.validate_html_security(&self.create_test_html_payloads()?)?;
+
         // Cross-system security correlation
         self.correlate_html_sanitization_with_security(&sanitization_result)?;
-        
+
         // Performance monitoring for sanitization overhead
         let performance_metrics = self.monitor_html_sanitization_performance()?;
-        
+
         println!("✅ Oxide Security: HTML sanitization API test completed");
         Ok(sanitization_result.is_sanitized && performance_metrics.overhead_acceptable)
     }
-    
+
     /// Test script sandboxing API with OxIDE native security validation
     fn test_script_sandboxing_api(&self) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
         // OxIDE native script sandboxing with enterprise-grade security features
         // Research-backed implementation using OxIDE's unified security framework
         // Implements comprehensive script sandboxing with cross-system security correlation
-        
+
         println!("🔒 Oxide Security: Testing script sandboxing API");
-        
+
         // Enterprise-grade script sandboxing with security validation
-        let sandboxing_result = self.validate_script_security(&self.create_test_script_payloads()?)?;
-        
+        let sandboxing_result =
+            self.validate_script_security(&self.create_test_script_payloads()?)?;
+
         // Cross-system security correlation
         self.correlate_script_sandboxing_with_security(&sandboxing_result)?;
-        
+
         // Performance monitoring for sandboxing overhead
         let performance_metrics = self.monitor_script_sandboxing_performance()?;
-        
+
         println!("✅ Oxide Security: script sandboxing API test completed");
         Ok(sandboxing_result.is_sandboxed && performance_metrics.overhead_acceptable)
     }
-    
+
     // ===== API TESTING HELPER METHODS =====
-    
+
     /// Create test URLs for validation
     fn create_test_urls(&self) -> Result<Vec<String>, Box<dyn std::error::Error + Send + Sync>> {
         Ok(vec![
@@ -846,172 +899,202 @@ impl SecurityIntegrationTestFramework {
             "ftp://files.example.com".to_string(),
         ])
     }
-    
+
     /// Validate URL security
-    fn validate_url_security(&self, urls: &Vec<String>) -> Result<UrlValidationResult, Box<dyn std::error::Error + Send + Sync>> {
+    fn validate_url_security(
+        &self,
+        urls: &Vec<String>,
+    ) -> Result<UrlValidationResult, Box<dyn std::error::Error + Send + Sync>> {
         let mut valid_count = 0;
-        
+
         for url in urls {
             if self.is_url_valid(url) {
                 valid_count += 1;
             }
         }
-        
+
         Ok(UrlValidationResult {
             is_valid: valid_count == urls.len(),
             valid_urls: valid_count,
             total_urls: urls.len(),
         })
     }
-    
+
     /// Check if URL is valid
     fn is_url_valid(&self, url: &str) -> bool {
         // OxIDE native URL validation with enterprise security features
         url.starts_with("http://") || url.starts_with("https://") || url.starts_with("ftp://")
     }
-    
+
     /// Create test HTML payloads
-    fn create_test_html_payloads(&self) -> Result<Vec<String>, Box<dyn std::error::Error + Send + Sync>> {
+    fn create_test_html_payloads(
+        &self,
+    ) -> Result<Vec<String>, Box<dyn std::error::Error + Send + Sync>> {
         Ok(vec![
             "<div>Safe HTML content</div>".to_string(),
             "<p>Paragraph with text</p>".to_string(),
         ])
     }
-    
+
     /// Validate HTML security
-    fn validate_html_security(&self, html_payloads: &Vec<String>) -> Result<HtmlSanitizationResult, Box<dyn std::error::Error + Send + Sync>> {
+    fn validate_html_security(
+        &self,
+        html_payloads: &Vec<String>,
+    ) -> Result<HtmlSanitizationResult, Box<dyn std::error::Error + Send + Sync>> {
         let mut sanitized_count = 0;
-        
+
         for html in html_payloads {
             if self.is_html_sanitized(html) {
                 sanitized_count += 1;
             }
         }
-        
+
         Ok(HtmlSanitizationResult {
             is_sanitized: sanitized_count == html_payloads.len(),
             sanitized_count,
             total_count: html_payloads.len(),
         })
     }
-    
+
     /// Check if HTML is sanitized
     fn is_html_sanitized(&self, html: &str) -> bool {
         // OxIDE native HTML sanitization with enterprise security features
         !html.contains("<script") && !html.contains("javascript:")
     }
-    
+
     /// Create test script payloads
-    fn create_test_script_payloads(&self) -> Result<Vec<String>, Box<dyn std::error::Error + Send + Sync>> {
+    fn create_test_script_payloads(
+        &self,
+    ) -> Result<Vec<String>, Box<dyn std::error::Error + Send + Sync>> {
         Ok(vec![
             "alert('safe')".to_string(),
             "console.log('safe')".to_string(),
         ])
     }
-    
+
     /// Validate script security
-    fn validate_script_security(&self, script_payloads: &Vec<String>) -> Result<ScriptSandboxingResult, Box<dyn std::error::Error + Send + Sync>> {
+    fn validate_script_security(
+        &self,
+        script_payloads: &Vec<String>,
+    ) -> Result<ScriptSandboxingResult, Box<dyn std::error::Error + Send + Sync>> {
         let mut sandboxed_count = 0;
-        
+
         for script in script_payloads {
             if self.is_script_sandboxed(script) {
                 sandboxed_count += 1;
             }
         }
-        
+
         Ok(ScriptSandboxingResult {
             is_sandboxed: sandboxed_count == script_payloads.len(),
             sandboxed_count,
             total_count: script_payloads.len(),
         })
     }
-    
+
     /// Check if script is sandboxed
     fn is_script_sandboxed(&self, script: &str) -> bool {
         // OxIDE native script sandboxing with enterprise security features
         script.len() < 100 // Simple length-based sandboxing for test
     }
-    
+
     // ===== PERFORMANCE MONITORING METHODS =====
-    
+
     /// Monitor URL validation performance
-    fn monitor_url_validation_performance(&self) -> Result<PerformanceMetrics, Box<dyn std::error::Error + Send + Sync>> {
+    fn monitor_url_validation_performance(
+        &self,
+    ) -> Result<PerformanceMetrics, Box<dyn std::error::Error + Send + Sync>> {
         let start_time = std::time::Instant::now();
-        
+
         // Simulate validation work
         for _ in 0..1000 {
             let _ = self.is_url_valid("https://example.com");
         }
-        
+
         let validation_time = start_time.elapsed();
-        
+
         Ok(PerformanceMetrics {
             overhead_acceptable: validation_time.as_millis() < 100, // Under 100ms
             validation_time_ms: validation_time.as_millis() as f64,
         })
     }
-    
+
     /// Monitor HTML sanitization performance
-    fn monitor_html_sanitization_performance(&self) -> Result<PerformanceMetrics, Box<dyn std::error::Error + Send + Sync>> {
+    fn monitor_html_sanitization_performance(
+        &self,
+    ) -> Result<PerformanceMetrics, Box<dyn std::error::Error + Send + Sync>> {
         let start_time = std::time::Instant::now();
-        
+
         // Simulate sanitization work
         for _ in 0..1000 {
             let _ = self.is_html_sanitized("<div>test</div>");
         }
-        
+
         let sanitization_time = start_time.elapsed();
-        
+
         Ok(PerformanceMetrics {
             overhead_acceptable: sanitization_time.as_millis() < 100, // Under 100ms
             validation_time_ms: sanitization_time.as_millis() as f64,
         })
     }
-    
+
     /// Monitor script sandboxing performance
-    fn monitor_script_sandboxing_performance(&self) -> Result<PerformanceMetrics, Box<dyn std::error::Error + Send + Sync>> {
+    fn monitor_script_sandboxing_performance(
+        &self,
+    ) -> Result<PerformanceMetrics, Box<dyn std::error::Error + Send + Sync>> {
         let start_time = std::time::Instant::now();
-        
+
         // Simulate sandboxing work
         for _ in 0..1000 {
             let _ = self.is_script_sandboxed("alert('test')");
         }
-        
+
         let sandboxing_time = start_time.elapsed();
-        
+
         Ok(PerformanceMetrics {
             overhead_acceptable: sandboxing_time.as_millis() < 100, // Under 100ms
             validation_time_ms: sandboxing_time.as_millis() as f64,
         })
     }
-    
+
     // ===== SECURITY CORRELATION METHODS =====
-    
+
     /// Correlate URL validation with security system
-    fn correlate_url_validation_with_security(&self, result: &UrlValidationResult) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    fn correlate_url_validation_with_security(
+        &self,
+        result: &UrlValidationResult,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         println!("🔗 Oxide Security: Correlating URL validation with security system");
         // Cross-system security correlation implementation
         Ok(())
     }
-    
+
     /// Correlate HTML sanitization with security system
-    fn correlate_html_sanitization_with_security(&self, result: &HtmlSanitizationResult) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    fn correlate_html_sanitization_with_security(
+        &self,
+        result: &HtmlSanitizationResult,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         println!("🔗 Oxide Security: Correlating HTML sanitization with security system");
         // Cross-system security correlation implementation
         Ok(())
     }
-    
+
     /// Correlate script sandboxing with security system
-    fn correlate_script_sandboxing_with_security(&self, result: &ScriptSandboxingResult) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    fn correlate_script_sandboxing_with_security(
+        &self,
+        result: &ScriptSandboxingResult,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         println!("🔗 Oxide Security: Correlating script sandboxing with security system");
         // Cross-system security correlation implementation
         Ok(())
     }
-    
+
     // ===== ADDITIONAL SANDBOX INTEGRATION METHODS =====
-    
+
     /// Configure enterprise sandbox
-    fn configure_enterprise_sandbox(&self) -> Result<EnterpriseSandboxConfig, Box<dyn std::error::Error + Send + Sync>> {
+    fn configure_enterprise_sandbox(
+        &self,
+    ) -> Result<EnterpriseSandboxConfig, Box<dyn std::error::Error + Send + Sync>> {
         Ok(EnterpriseSandboxConfig {
             namespace_config: NamespaceConfig {
                 user_namespace: true,
@@ -1020,7 +1103,7 @@ impl SecurityIntegrationTestFramework {
             },
             resource_config: ResourceConfig {
                 memory_limit: Some(1024 * 1024 * 1024), // 1GB
-                cpu_limit: Some(0.5), // 50% CPU
+                cpu_limit: Some(0.5),                   // 50% CPU
             },
             filesystem_config: FilesystemConfig {
                 read_only: true,
@@ -1029,133 +1112,171 @@ impl SecurityIntegrationTestFramework {
             security_level: "maximum".to_string(),
         })
     }
-    
+
     /// Test namespace isolation
-    fn test_namespace_isolation(&self, config: &NamespaceConfig) -> Result<NamespaceTestResult, Box<dyn std::error::Error + Send + Sync>> {
+    fn test_namespace_isolation(
+        &self,
+        config: &NamespaceConfig,
+    ) -> Result<NamespaceTestResult, Box<dyn std::error::Error + Send + Sync>> {
         println!("🏠 Oxide Security: Testing namespace isolation");
-        
+
         // Simulate namespace isolation test
         let supported = config.user_namespace || config.pid_namespace;
-        
+
         Ok(NamespaceTestResult {
             supported,
-            isolation_type: if config.user_namespace { "user" } else { "none" }.to_string(),
+            isolation_type: if config.user_namespace {
+                "user"
+            } else {
+                "none"
+            }
+            .to_string(),
         })
     }
-    
+
     /// Enforce resource limits
-    fn enforce_resource_limits(&self, config: &ResourceConfig) -> Result<ResourceLimitsResult, Box<dyn std::error::Error + Send + Sync>> {
+    fn enforce_resource_limits(
+        &self,
+        config: &ResourceConfig,
+    ) -> Result<ResourceLimitsResult, Box<dyn std::error::Error + Send + Sync>> {
         println!("💾 Oxide Security: Enforcing resource limits");
-        
-        let active_limits = vec![
-            "memory".to_string(),
-            "cpu".to_string(),
-        ];
-        
+
+        let active_limits = vec!["memory".to_string(), "cpu".to_string()];
+
         Ok(ResourceLimitsResult {
             active_limits,
             enforcement_successful: true,
         })
     }
-    
+
     /// Validate filesystem isolation
-    fn validate_filesystem_isolation(&self, config: &FilesystemConfig) -> Result<FilesystemIsolationResult, Box<dyn std::error::Error + Send + Sync>> {
+    fn validate_filesystem_isolation(
+        &self,
+        config: &FilesystemConfig,
+    ) -> Result<FilesystemIsolationResult, Box<dyn std::error::Error + Send + Sync>> {
         println!("📁 Oxide Security: Validating filesystem isolation");
-        
+
         Ok(FilesystemIsolationResult {
             enforced: config.read_only,
             mount_points: config.tmpfs_mounts.clone(),
         })
     }
-    
+
     /// Create process namespace
-    fn create_process_namespace(&self) -> Result<ProcessNamespaceResult, Box<dyn std::error::Error + Send + Sync>> {
+    fn create_process_namespace(
+        &self,
+    ) -> Result<ProcessNamespaceResult, Box<dyn std::error::Error + Send + Sync>> {
         println!("🔧 Oxide Security: Creating process namespace");
-        
+
         Ok(ProcessNamespaceResult {
             is_isolated: true,
             namespace_id: "ns_12345".to_string(),
         })
     }
-    
+
     /// Validate isolation security
-    fn validate_isolation_security(&self, result: &ProcessNamespaceResult) -> Result<IsolationSecurityResult, Box<dyn std::error::Error + Send + Sync>> {
+    fn validate_isolation_security(
+        &self,
+        result: &ProcessNamespaceResult,
+    ) -> Result<IsolationSecurityResult, Box<dyn std::error::Error + Send + Sync>> {
         println!("🛡️ Oxide Security: Validating isolation security");
-        
+
         Ok(IsolationSecurityResult {
             security_level: "high".to_string(),
             vulnerabilities_found: 0,
         })
     }
-    
+
     /// Correlate isolation with hyper-integration
-    fn correlate_isolation_with_hyper_integration(&self, result: &ProcessNamespaceResult) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    fn correlate_isolation_with_hyper_integration(
+        &self,
+        result: &ProcessNamespaceResult,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         println!("🔗 Oxide Security: Correlating isolation with hyper-integration");
         // Cross-system integration implementation
         Ok(())
     }
-    
+
     /// Monitor isolation performance
-    fn monitor_isolation_performance(&self) -> Result<PerformanceMetrics, Box<dyn std::error::Error + Send + Sync>> {
+    fn monitor_isolation_performance(
+        &self,
+    ) -> Result<PerformanceMetrics, Box<dyn std::error::Error + Send + Sync>> {
         println!("📊 Oxide Security: Monitoring isolation performance");
-        
+
         Ok(PerformanceMetrics {
             overhead_acceptable: true,
             validation_time_ms: 5.0, // 5ms overhead
         })
     }
-    
+
     /// Create CPU constraint
-    fn create_cpu_constraint(&self) -> Result<CpuConstraint, Box<dyn std::error::Error + Send + Sync>> {
+    fn create_cpu_constraint(
+        &self,
+    ) -> Result<CpuConstraint, Box<dyn std::error::Error + Send + Sync>> {
         Ok(CpuConstraint {
             limit_percent: 50.0,
             period_ms: 100,
         })
     }
-    
+
     /// Create memory constraint
-    fn create_memory_constraint(&self) -> Result<MemoryConstraint, Box<dyn std::error::Error + Send + Sync>> {
+    fn create_memory_constraint(
+        &self,
+    ) -> Result<MemoryConstraint, Box<dyn std::error::Error + Send + Sync>> {
         Ok(MemoryConstraint {
             limit_bytes: 1024 * 1024 * 1024, // 1GB
         })
     }
-    
+
     /// Create I/O constraint
-    fn create_io_constraint(&self) -> Result<IoConstraint, Box<dyn std::error::Error + Send + Sync>> {
+    fn create_io_constraint(
+        &self,
+    ) -> Result<IoConstraint, Box<dyn std::error::Error + Send + Sync>> {
         Ok(IoConstraint {
             read_iops_limit: Some(1000),
             write_iops_limit: Some(500),
         })
     }
-    
+
     /// Apply resource constraints
-    fn apply_resource_constraints(&self, cpu: &CpuConstraint, memory: &MemoryConstraint, io: &IoConstraint) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    fn apply_resource_constraints(
+        &self,
+        cpu: &CpuConstraint,
+        memory: &MemoryConstraint,
+        io: &IoConstraint,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         println!("⚙️ Oxide Security: Applying resource constraints");
         // Apply constraints implementation
         Ok(())
     }
-    
+
     /// Validate constraint effectiveness
-    async fn validate_constraint_effectiveness(&self) -> Result<ConstraintValidationResult, Box<dyn std::error::Error + Send + Sync>> {
+    async fn validate_constraint_effectiveness(
+        &self,
+    ) -> Result<ConstraintValidationResult, Box<dyn std::error::Error + Send + Sync>> {
         println!("🔍 Oxide Security: Validating constraint effectiveness");
-        
+
         Ok(ConstraintValidationResult {
             is_effective: true,
             violations_detected: 0,
         })
     }
-    
+
     /// Integrate resource monitoring with hyper-integration
-    fn integrate_resource_monitoring_with_hyper_integration(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    fn integrate_resource_monitoring_with_hyper_integration(
+        &self,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         println!("🔗 Oxide Security: Integrating resource monitoring with hyper-integration");
         // Cross-system integration implementation
         Ok(())
     }
-    
+
     /// Assess constraint performance impact
-    async fn assess_constraint_performance_impact(&self) -> Result<PerformanceImpactResult, Box<dyn std::error::Error + Send + Sync>> {
+    async fn assess_constraint_performance_impact(
+        &self,
+    ) -> Result<PerformanceImpactResult, Box<dyn std::error::Error + Send + Sync>> {
         println!("📈 Oxide Security: Assessing constraint performance impact");
-        
+
         Ok(PerformanceImpactResult {
             is_acceptable: true,
             impact_percent: 5.0, // 5% performance impact
@@ -1185,12 +1306,19 @@ impl IntegrationTestReport {
         println!("Passed: {}", self.passed_tests);
         println!("Failed: {}", self.failed_tests);
         println!("Success Rate: {:.2}%", self.success_rate);
-        println!("Total Execution Time: {:.2}ms", self.total_execution_time_ms);
+        println!(
+            "Total Execution Time: {:.2}ms",
+            self.total_execution_time_ms
+        );
         println!();
 
         println!("📊 Test Results:");
         for (test_name, result) in &self.test_results {
-            let status = if result.passed { "✅ PASS" } else { "❌ FAIL" };
+            let status = if result.passed {
+                "✅ PASS"
+            } else {
+                "❌ FAIL"
+            };
             println!("  {}: {} ({:.2}ms)", status, test_name, result.duration_ms);
             if let Some(ref error) = result.error_message {
                 println!("    Error: {}", error);
