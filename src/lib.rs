@@ -101,8 +101,13 @@ pub mod zero_trust;
 // Additional modules
 pub mod async_gats;
 pub mod data_import_engine;
+pub mod decentralized_omni_modal;
 pub mod distributed_storage;
 pub mod gui_launcher;
+pub mod monitoring;
+pub mod p2p_cloud_system;
+pub mod rendering;
+pub mod ui_framework;
 
 // Environmental
 pub mod ecological_ecosystem_advocacy;
