@@ -233,13 +233,6 @@ pub struct ConflictRule {
 }
 
 #[derive(Debug, Clone)]
-pub struct ResolutionStrategy {
-    pub strategy_id: String,
-    pub strategy_name: String,
-    pub resolution_type: String,
-}
-
-#[derive(Debug, Clone)]
 pub struct ResourceOptimizationEngine {
     pub engine_id: String,
     pub optimization_strategies: Vec<OptimizationStrategy>,
