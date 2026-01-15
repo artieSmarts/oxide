@@ -13,7 +13,7 @@
 //! - Predictive synchronization for streaming data
 
 use crate::math::vector::Vec2;
-use crate::sensors::{ContextData, SystemTime};
+use crate::sensors::ContextData;
 use crate::vision::{LightAnalysis, UserStateAnalysis};
 use std::collections::{HashMap, VecDeque};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
