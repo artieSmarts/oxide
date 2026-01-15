@@ -10,7 +10,9 @@ use std::time::{Duration, SystemTime};
 use crate::custom_log;
 use crate::{info, warn};
 
+use super::resilience_engine::{ResilienceConfig, ResourceRequirements};
 use super::resilience_types::*;
+use crate::autonomy_engine_enhanced::ValidationStep;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
 

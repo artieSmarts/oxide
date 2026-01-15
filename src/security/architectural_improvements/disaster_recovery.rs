@@ -9,6 +9,7 @@ use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
+use super::resilience_engine::{ResilienceConfig, ResourceAllocation, RollbackProcedure};
 use super::resilience_types::*;
 use crate::custom_rand::random;
 use crate::custom_serde::{Deserialize, Serialize};

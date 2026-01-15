@@ -2778,3 +2778,5 @@ fn oxide_synchronize_web_color_spaces(_matrix: &[Vec<f32>]) -> OxideResult<()> {
     // Synchronize web color spaces
     Ok(())
 }
+
+pub use crate::graphics::types::InstanceDescriptor;
