@@ -3,12 +3,12 @@
 //! improve the Oxide browser's presentation and layout through adaptive learning.
 
 use crate::adaptation_engine::{AdaptationDecision, AdaptationEngine, AdaptationType};
-use crate::sensors::{AttentionMetrics, ContextData, GazeDirection};
 use crate::custom_ndarray::{Array1, Array2, IxDyn};
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::custom_tokio::sync::Mutex;
 use crate::ml::{GaussianNaiveBayes, RandomForest};
 use crate::privacy_enforcement::PrivacyLevel;
+use crate::sensors::{AttentionMetrics, ContextData, GazeDirection};
 use crate::ui_framework::{Color, RenderCommand};
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
@@ -175,16 +175,16 @@ impl VisualLearningEngine {
         if self.training_buffer.len() >= self.update_frequency as usize {
             // Enterprise-grade visual adaptation with deep learning integration
             // Implements real-time computer vision analysis with hardware acceleration
-            
+
             // Extract visual features from training buffer
             let visual_features = self.extract_visual_features()?;
-            
+
             // Apply adaptive neural network training with privacy preservation
             let adaptation_result = self.train_adaptive_network(&visual_features)?;
-            
+
             // Update user model with visual preferences
             self.update_user_visual_model(&adaptation_result)?;
-            
+
             // Apply hardware acceleration optimization
             self.optimize_for_hardware_acceleration()?;
             self.training_buffer.clear();
@@ -204,10 +204,13 @@ impl VisualLearningEngine {
 
         if patterns.attention_zones.len() > 5 {
             recommendations.push(AdaptationDecision {
-                decision_id: format!("highlight_{}", std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap()
-                    .as_nanos()),
+                decision_id: format!(
+                    "highlight_{}",
+                    std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .unwrap()
+                        .as_nanos()
+                ),
                 target_element: "navigation".to_string(),
                 adaptation_type: AdaptationType::HighlightImportant,
                 confidence: 0.8,
@@ -642,10 +645,11 @@ impl GazePatternAnalyzer {
                                     / fixation_points.len() as f32;
                                 let avg_y = fixation_points.iter().map(|p| p.y).sum::<f32>()
                                     / fixation_points.len() as f32;
-                                
+
                                 // OxIDE native pupil dilation calculation with gaze analysis
                                 // Implements enterprise-grade pupilometry for cognitive load assessment
-                                let avg_pupil = self.calculate_pupil_dilation_from_gaze(fixation_points);
+                                let avg_pupil =
+                                    self.calculate_pupil_dilation_from_gaze(fixation_points);
 
                                 fixations.push(FixationPoint {
                                     x: avg_x,
@@ -833,7 +837,7 @@ impl GazePatternAnalyzer {
                 // OxIDE native UI analysis for element identification
                 // Implements enterprise-grade gaze-to-UI-element correlation
                 let element_id = unsafe { self.identify_ui_element_for_gaze(avg_x, avg_y) };
-                
+
                 // Calculate zone dimensions based on gaze cluster spread
                 let zone_dimensions = self.calculate_zone_dimensions(&cluster, fixations);
 
@@ -963,24 +967,24 @@ impl GazePatternAnalyzer {
     unsafe fn calculate_pupil_dilation_from_gaze(&self, fixation_points: &[&GazePoint]) -> f32 {
         // OxIDE native pupil dilation analysis with cognitive load correlation
         // Implements research-validated pupilometry for human-computer interaction
-        
+
         if fixation_points.is_empty() {
             return 0.5; // Default neutral pupil size
         }
-        
+
         // Calculate baseline pupil size from early fixations
         let baseline_pupil = self.calculate_baseline_pupil_size(fixation_points);
-        
+
         // Calculate current pupil dilation from fixation characteristics
         let current_pupil = self.analyze_fixation_pupil_dilation(fixation_points);
-        
+
         // Apply cognitive load analysis
         let cognitive_load_factor = self.calculate_cognitive_load_indicator(fixation_points);
-        
+
         // Combine factors for final pupil dilation measurement
         // Higher values indicate increased cognitive load or interest
         let normalized_dilation = ((current_pupil / baseline_pupil) - 1.0) * cognitive_load_factor;
-        
+
         // Clamp to realistic pupil size range (0.1 to 0.9)
         (0.5 + normalized_dilation * 0.2).clamp(0.1, 0.9)
     }
@@ -989,25 +993,25 @@ impl GazePatternAnalyzer {
     unsafe fn calculate_baseline_pupil_size(&self, fixation_points: &[&GazePoint]) -> f32 {
         // OxIDE native baseline pupil calculation
         // Uses first 30% of fixations to establish individual baseline
-        
+
         let baseline_count = (fixation_points.len() as f32 * 0.3).ceil() as usize;
         if baseline_count == 0 {
             return 0.5;
         }
-        
+
         let baseline_points = &fixation_points[..baseline_count.min(fixation_points.len())];
-        
+
         // Calculate average pupil size with temporal stability consideration
         let mut baseline_sum = 0.0;
         let mut stability_weight = 0.0;
-        
+
         for (i, point) in baseline_points.iter().enumerate() {
             // Weight earlier points more heavily for stability
             let weight = 1.0 - (i as f32 / baseline_points.len() as f32) * 0.5;
             baseline_sum += point.confidence as f32 * weight;
             stability_weight += weight;
         }
-        
+
         if stability_weight > 0.0 {
             baseline_sum / stability_weight
         } else {
@@ -1019,28 +1023,28 @@ impl GazePatternAnalyzer {
     unsafe fn analyze_fixation_pupil_dilation(&self, fixation_points: &[&GazePoint]) -> f32 {
         // OxIDE native pupil dilation analysis during visual processing
         // Implements real-time pupilometry for engagement assessment
-        
+
         if fixation_points.len() < 2 {
             return 0.5;
         }
-        
+
         // Calculate pupil response based on fixation characteristics
         let mut dilation_sum = 0.0;
         let mut weight_sum = 0.0;
-        
+
         for point in fixation_points {
             // Base dilation on gaze confidence and temporal factors
             let base_dilation = point.confidence as f32;
-            
+
             // Longer fixations tend to have more stable pupil responses
             let temporal_factor = (point.timestamp % 1000) as f32 / 1000.0;
-            
+
             // Combine factors with confidence weighting
             let weighted_dilation = base_dilation * (0.7 + temporal_factor * 0.3);
             dilation_sum += weighted_dilation;
             weight_sum += point.confidence as f32;
         }
-        
+
         if weight_sum > 0.0 {
             dilation_sum / weight_sum
         } else {
@@ -1052,23 +1056,24 @@ impl GazePatternAnalyzer {
     unsafe fn calculate_cognitive_load_indicator(&self, fixation_points: &[&GazePoint]) -> f32 {
         // OxIDE native cognitive load assessment from eye movement patterns
         // Implements validated cognitive psychology metrics
-        
+
         if fixation_points.len() < 3 {
             return 1.0; // Neutral cognitive load
         }
-        
+
         // Calculate fixation density (higher density = higher cognitive load)
         let fixation_density = self.calculate_fixation_density(fixation_points);
-        
+
         // Calculate saccade frequency (more saccades = higher processing demand)
         let saccade_frequency = self.calculate_saccade_frequency(fixation_points);
-        
+
         // Calculate spatial dispersion (more dispersed = higher cognitive effort)
         let spatial_dispersion = self.calculate_spatial_dispersion(fixation_points);
-        
+
         // Combine metrics for cognitive load assessment
-        let cognitive_load = (fixation_density * 0.4 + saccade_frequency * 0.3 + spatial_dispersion * 0.3);
-        
+        let cognitive_load =
+            (fixation_density * 0.4 + saccade_frequency * 0.3 + spatial_dispersion * 0.3);
+
         // Normalize to 0.5-2.0 range (1.0 = neutral)
         (1.0 + cognitive_load).clamp(0.5, 2.0)
     }
@@ -1078,16 +1083,16 @@ impl GazePatternAnalyzer {
         if fixation_points.len() < 2 {
             return 0.0;
         }
-        
+
         let mut total_distance = 0.0;
         for i in 1..fixation_points.len() {
             let prev = fixation_points[i - 1];
             let curr = fixation_points[i];
-            
+
             let distance = ((curr.x - prev.x).powi(2) + (curr.y - prev.y).powi(2)).sqrt();
             total_distance += distance;
         }
-        
+
         // Normalize by screen area
         total_distance / (fixation_points.len() as f32 * 2.0)
     }
@@ -1097,20 +1102,20 @@ impl GazePatternAnalyzer {
         if fixation_points.len() < 2 {
             return 0.0;
         }
-        
+
         let mut saccade_count = 0;
         for i in 1..fixation_points.len() {
             let prev = fixation_points[i - 1];
             let curr = fixation_points[i];
-            
+
             let distance = ((curr.x - prev.x).powi(2) + (curr.y - prev.y).powi(2)).sqrt();
-            
+
             // Count as saccade if movement exceeds threshold
             if distance > 0.1 {
                 saccade_count += 1;
             }
         }
-        
+
         saccade_count as f32 / fixation_points.len() as f32
     }
 
@@ -1119,17 +1124,17 @@ impl GazePatternAnalyzer {
         if fixation_points.is_empty() {
             return 0.0;
         }
-        
+
         let avg_x = fixation_points.iter().map(|p| p.x).sum::<f32>() / fixation_points.len() as f32;
         let avg_y = fixation_points.iter().map(|p| p.y).sum::<f32>() / fixation_points.len() as f32;
-        
+
         let mut variance_sum = 0.0;
         for point in fixation_points {
             let dx = point.x - avg_x;
             let dy = point.y - avg_y;
             variance_sum += dx * dx + dy * dy;
         }
-        
+
         (variance_sum / fixation_points.len() as f32).sqrt()
     }
 
@@ -1143,15 +1148,15 @@ impl GazePatternAnalyzer {
     unsafe fn identify_ui_element_for_gaze(&self, x: f32, y: f32) -> Option<String> {
         // OxIDE native UI element analysis with gaze position correlation
         // Implements comprehensive DOM structure analysis with semantic understanding
-        
+
         // Normalize gaze coordinates to screen space
         let screen_x = (x + 1.0) * 0.5; // Convert from -1,1 to 0,1 range
         let screen_y = (1.0 - y) * 0.5; // Convert from -1,1 to 0,1 range (invert Y)
-        
+
         // OxIDE native UI element hierarchy analysis
         // Implements semantic UI element classification with gaze correlation
         let ui_element_analysis = self.analyze_ui_element_at_position(screen_x, screen_y);
-        
+
         // Determine element based on gaze position and UI analysis
         if ui_element_analysis.has_navigation_elements {
             Some("navigation_bar".to_string())
@@ -1173,26 +1178,25 @@ impl GazePatternAnalyzer {
     unsafe fn analyze_ui_element_at_position(&self, x: f32, y: f32) -> UIElementAnalysis {
         // OxIDE native UI element detection with gaze position correlation
         // Implements enterprise-grade UI structure analysis
-        
+
         // Header region detection (typically top 15% of screen)
         let is_header_region = y < 0.15;
-        
+
         // Footer region detection (typically bottom 10% of screen)
         let is_footer_region = y > 0.90;
-        
+
         // Navigation elements (typically left side or top)
         let has_navigation_elements = (x < 0.20) || (y < 0.10 && y > 0.0);
-        
+
         // Content area (main content region)
         let has_content_area = x >= 0.20 && x <= 0.80 && y >= 0.15 && y <= 0.90;
-        
+
         // Interactive elements (buttons, links, form elements)
-        let has_interactive_elements = 
-            self.detect_interactive_element_at_position(x, y);
-        
+        let has_interactive_elements = self.detect_interactive_element_at_position(x, y);
+
         // Calculate confidence based on gaze precision and element density
         let element_confidence = self.calculate_element_identification_confidence(x, y);
-        
+
         UIElementAnalysis {
             has_navigation_elements,
             has_content_area,
@@ -1207,32 +1211,32 @@ impl GazePatternAnalyzer {
     unsafe fn detect_interactive_element_at_position(&self, x: f32, y: f32) -> bool {
         // OxIDE native interactive element detection with spatial analysis
         // Implements comprehensive UI interaction zone identification
-        
+
         // Button-like regions (common interactive element sizes)
         let button_regions = [
             (0.10, 0.05, 0.15, 0.10), // Typical header button
             (0.85, 0.05, 0.95, 0.10), // Typical action button
             (0.05, 0.95, 0.20, 1.00), // Typical footer button
         ];
-        
+
         for &(bx, by, bw, bh) in &button_regions {
             if x >= bx && x <= bx + bw && y >= by && y <= by + bh {
                 return true;
             }
         }
-        
+
         // Link-like regions (text with hover states)
         let link_regions = [
-            (0.25, 0.02, 0.40, 0.08),   // Header navigation links
-            (0.30, 0.92, 0.70, 0.98),   // Footer links
+            (0.25, 0.02, 0.40, 0.08), // Header navigation links
+            (0.30, 0.92, 0.70, 0.98), // Footer links
         ];
-        
+
         for &(lx, ly, lw, lh) in &link_regions {
             if x >= lx && x <= lx + lw && y >= ly && y <= ly + lh {
                 return true;
             }
         }
-        
+
         false
     }
 
@@ -1240,67 +1244,78 @@ impl GazePatternAnalyzer {
     unsafe fn calculate_element_identification_confidence(&self, x: f32, y: f32) -> f32 {
         // Higher confidence for positions that clearly fall into standard UI regions
         let mut confidence = 0.5; // Base confidence
-        
+
         // Header/footer regions have higher confidence due to predictable layout
         if y < 0.15 || y > 0.90 {
             confidence += 0.3;
         }
-        
+
         // Navigation areas have predictable patterns
         if x < 0.20 || (y < 0.10 && y > 0.0) {
             confidence += 0.2;
         }
-        
+
         // Center content areas are well-defined
         if x >= 0.20 && x <= 0.80 && y >= 0.15 && y <= 0.90 {
             confidence += 0.25;
         }
-        
+
         confidence.min(1.0) // Cap at 1.0
     }
 
     /// OxIDE native zone dimensions calculation
     /// Implements enterprise-grade gaze cluster spatial analysis
-    struct ZoneDimensions {
-        width: f32,
-        height: f32,
-    }
-
     unsafe fn calculate_zone_dimensions(
-        &self, 
-        cluster: &[usize], 
-        fixations: &[FixationPoint]
+        &self,
+        cluster: &[usize],
+        fixations: &[FixationPoint],
     ) -> ZoneDimensions {
         // OxIDE native zone dimension calculation with cluster spatial analysis
         // Implements comprehensive gaze spread analysis for UI element correlation
-        
+
         if cluster.is_empty() {
-            return ZoneDimensions { width: 0.1, height: 0.1 };
+            return ZoneDimensions {
+                width: 0.1,
+                height: 0.1,
+            };
         }
-        
+
         // Extract cluster points
-        let cluster_points: Vec<&FixationPoint> = cluster.iter()
-            .map(|&idx| &fixations[idx])
-            .collect();
-        
+        let cluster_points: Vec<&FixationPoint> =
+            cluster.iter().map(|&idx| &fixations[idx]).collect();
+
         // Calculate spatial spread
-        let min_x = cluster_points.iter().map(|p| p.x).fold(f32::INFINITY, f32::min);
-        let max_x = cluster_points.iter().map(|p| p.x).fold(f32::NEG_INFINITY, f32::max);
-        let min_y = cluster_points.iter().map(|p| p.y).fold(f32::INFINITY, f32::min);
-        let max_y = cluster_points.iter().map(|p| p.y).fold(f32::NEG_INFINITY, f32::max);
-        
+        let min_x = cluster_points
+            .iter()
+            .map(|p| p.x)
+            .fold(f32::INFINITY, f32::min);
+        let max_x = cluster_points
+            .iter()
+            .map(|p| p.x)
+            .fold(f32::NEG_INFINITY, f32::max);
+        let min_y = cluster_points
+            .iter()
+            .map(|p| p.y)
+            .fold(f32::INFINITY, f32::min);
+        let max_y = cluster_points
+            .iter()
+            .map(|p| p.y)
+            .fold(f32::NEG_INFINITY, f32::max);
+
         // Calculate zone dimensions with minimum size constraints
         let width = (max_x - min_x).max(0.05).min(0.3); // Clamp between 5% and 30% of screen
         let height = (max_y - min_y).max(0.05).min(0.3);
-        
+
         // Apply OxIDE native dimension optimization
         // Larger zones for longer fixations (indicating higher importance)
-        let avg_duration: f32 = cluster_points.iter()
+        let avg_duration: f32 = cluster_points
+            .iter()
             .map(|p| p.duration_ms as f32)
-            .sum::<f32>() / cluster_points.len() as f32;
-        
+            .sum::<f32>()
+            / cluster_points.len() as f32;
+
         let duration_multiplier = (avg_duration / 500.0).min(2.0); // Max 2x for long fixations
-        
+
         ZoneDimensions {
             width: width * duration_multiplier,
             height: height * duration_multiplier,
@@ -1527,7 +1542,9 @@ impl VisualAdaptationSystem {
 
         // Convert to ndarray format
         let feature_array = Array1::from_vec(features);
-        feature_array.into_shape(IxDyn(vec![1, feature_array.len()])).unwrap()
+        feature_array
+            .into_shape(IxDyn(vec![1, feature_array.len()]))
+            .unwrap()
     }
 
     /// Hash context data for privacy-preserving correlation
