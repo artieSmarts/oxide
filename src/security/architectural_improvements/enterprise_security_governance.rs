@@ -13,6 +13,28 @@ use std::time::{Duration, Instant, SystemTime};
 use super::resilience_engine::*;
 use crate::error_unified::{OxideError, OxideResult};
 
+#[derive(Debug, Clone)]
+pub enum EnforcementAction {
+    Warning,
+    Suspension,
+    Termination,
+    Escalation,
+    Notification,
+    Logging,
+    Quarantine,
+    Remediation,
+}
+
+#[derive(Debug, Clone)]
+pub struct SecurityTrainingResult {
+    pub result_id: String,
+    pub training_id: String,
+    pub success: bool,
+    pub completion_date: SystemTime,
+    pub score: f64,
+    pub feedback: String,
+}
+
 /// Enterprise Security Governance Engine
 ///
 /// Central orchestrator for comprehensive security governance, policy management,
