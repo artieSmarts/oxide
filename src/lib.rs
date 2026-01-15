@@ -163,7 +163,6 @@ pub mod custom_video_player;
 pub mod video_player;
 
 // Other
-pub mod browser_detection;
 pub mod cache;
 pub mod code_mapping;
 pub mod compliance_incident;

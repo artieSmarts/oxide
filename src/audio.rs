@@ -55,7 +55,8 @@ pub struct AudioComponentDescription {
     pub componentFlagsMask: u32,
 }
 
-#[derive(repr(C), Debug, Copy, Clone)]
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
 pub struct AURenderCallbackStruct {
     pub inputProc: AURenderCallback,
     pub inputProcRefCon: *mut c_void,
