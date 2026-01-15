@@ -768,7 +768,7 @@ impl SecurityIntegrationTestFramework {
         Ok(validation_result.is_effective && performance_impact.is_acceptable)
         // - ulimit for file descriptor limits
         // - systemd-run or similar for proper sandboxing
-        
+
         // Simulate successful resource constraint setup
         crate::custom_tokio::time::sleep(std::time::Duration::from_millis(10)).await;
         Ok(true)
