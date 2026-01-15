@@ -62,9 +62,8 @@ pub struct AURenderCallbackStruct {
     pub inputProcRefCon: *mut c_void,
 }
 
-#[derive(
-    link(name = "AudioUnit", kind = "framework"), link(name = "CoreAudio", kind = "framework"),
-)]
+#[link(name = "AudioUnit", kind = "framework")]
+#[link(name = "CoreAudio", kind = "framework")]
 unsafe extern "C" {
     pub fn AudioComponentFindNext(
         inComponent: AudioComponent,
