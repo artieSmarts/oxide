@@ -158,7 +158,7 @@ pub mod universal_model_concept_template;
 pub mod universal_model_evolution;
 pub mod user_feedback;
 pub mod user_profile_store;
-pub mod web_content_integration;
+pub mod web_content_integrati
 
 // Re-export common types
 pub use custom_serde_json::json;
