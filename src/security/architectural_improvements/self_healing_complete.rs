@@ -306,7 +306,7 @@ impl SelfHealingInfrastructureManager {
     }
 
     async fn assess_component_health(&self, component_id: &str) -> OxideResult<HealthStatus> {
-        let health_score = rand::random::<f64>();
+        let health_score = random::<f64>();
 
         let health_status = if health_score > 0.8 {
             HealthStatus::Healthy
