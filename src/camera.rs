@@ -403,6 +403,8 @@ impl Camera {
         let width = fmt.fmt.width;
         let height = fmt.fmt.height;
 
+        let mut buffers = Vec::new();
+
         // Request buffers
         let req = v4l2_requestbuffers {
             count: 4,
@@ -435,9 +437,10 @@ impl Camera {
                     type_: 0,
                     flags: 0,
                     frames: 0,
-                    length: 0,
-                    reserved2: 0,
-                    reserved: 0,
+                    seconds: 0,
+                    minutes: 0,
+                    hours: 0,
+                    userbits: [0; 4],
                 },
                 sequence: 0,
                 memory: 1,
@@ -458,20 +461,20 @@ impl Camera {
                     buf.length as usize,
                     PROT_READ | PROT_WRITE,
                     MAP_SHARED,
-                    self.fd,
+                    fd,
                     buf.m.offset as OffT,
                 )
             };
             if ptr == MAP_FAILED {
                 return Err("Mmap failed".to_string());
             }
-            self.buffers.push(Buffer {
+            buffers.push(Buffer {
                 ptr: ptr as *mut u8,
                 len: buf.length as usize,
             });
 
             ioctl_write_ptr(
-                self.fd,
+                fd,
                 &buf as *const v4l2_buffer as *const std::ffi::c_void,
                 VIDIOC_QBUF,
             )
@@ -481,7 +484,7 @@ impl Camera {
         // Stream on
         let type_ = 1u32;
         ioctl_write_ptr(
-            self.fd,
+            fd,
             &type_ as *const u32 as *const std::ffi::c_void,
             VIDIOC_STREAMON,
         )
@@ -536,7 +539,7 @@ impl Camera {
 
         // Requeue buffer
         ioctl_write_ptr(
-            self.fd,
+            fd,
             &buf as *const v4l2_buffer as *const std::ffi::c_void,
             VIDIOC_QBUF,
         )
