@@ -51,6 +51,7 @@ pub mod custom_tract;
 pub mod custom_url;
 pub mod custom_video;
 pub mod custom_video_player;
+pub mod custom_wasm_runtime;
 pub mod custom_webpki;
 pub mod custom_whisper;
 pub mod custom_wide;
