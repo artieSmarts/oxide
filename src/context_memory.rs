@@ -1659,7 +1659,6 @@ mod tests {
         /// Store emotion trigger associations
         pub fn store_emotion_trigger_association(&mut self, _user_id: &str, _association: &str) {}
     }
-}
 
 /// Pattern detected in emotional analysis
 #[derive(Debug, Clone, Default)]
