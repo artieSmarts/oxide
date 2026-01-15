@@ -3,8 +3,8 @@
 //! Manages self-healing capabilities for automatic infrastructure recovery.
 //! This module handles healing algorithms, policies, execution, and adaptation.
 
+use ::std::sync::{Arc, RwLock};
 use std::collections::{BTreeMap, HashMap};
-use std::sync::{Arc, RwLock};
 use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
