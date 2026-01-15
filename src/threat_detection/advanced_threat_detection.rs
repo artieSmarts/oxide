@@ -1397,7 +1397,7 @@ impl AdvancedThreatDetectionSystem {
                 detector_id: "ml_anomaly".to_string(),
                 detection_type: AnomalyDetectionType::MachineLearning,
                 algorithm: "isolation_forest".to_string(),
-                parameters: crate::json!({"contamination" => 0.1}),
+                parameters: crate::custom_serde_json::json!({{"contamination": 0.1}}),
                 sensitivity: 0.7,
                 sensitivity: 0.7,
             },
