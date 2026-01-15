@@ -354,16 +354,15 @@ pub struct EnforcementLevel {
 pub struct ConflictResolver {
     pub resolver_id: String,
     pub conflict_policies: Vec<ConflictPolicy>,
-    pub resolution_strategies: HashMap<String, ResolutionStrategy>,
+    pub resolution_strategies: HashMap<String, ConflictResolutionStrategy>,
 }
 
 #[derive(Debug, Clone)]
-pub struct ConflictPolicy {
-    pub policy_id: String,
-    pub policy_name: String,
-    pub conflict_type: String,
-    pub resolution_strategy: String,
-    pub priority: Priority,
+pub struct ConflictResolutionStrategy {
+    pub strategy_id: String,
+    pub strategy_name: String,
+    pub resolution_type: String,
+    pub parameters: HashMap<String, String>,
 }
 
 #[derive(Debug, Clone)]
