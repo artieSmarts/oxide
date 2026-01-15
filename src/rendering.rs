@@ -86,7 +86,7 @@ impl<'a> Renderer<'a> {
 
         // GPU acceleration stub: In a full implementation, use wgpu to render to surface
         // For now, just simulate rendering
-        commands.par_iter().for_each(|cmd| {
+        commands.iter().for_each(|cmd| {
             match cmd {
                 RenderCommand::DrawRect { .. } => {
                     // Stub: Offload to GPU with custom shaders
