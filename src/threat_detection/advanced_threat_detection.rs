@@ -758,7 +758,7 @@ impl AdvancedThreatDetectionSystem {
         zero_trust: Option<Arc<ZeroTrustArchitecture>>,
         ai_security: Option<Arc<AISecurityFramework>>,
     ) -> Result<Self, String> {
-        info!("Initializing Advanced Threat Detection System");
+        crate::info!("Initializing Advanced Threat Detection System");
 
         let detection_engine = Arc::new(Mutex::new(ThreatDetectionEngine::new()));
         let behavioral_engine = Arc::new(Mutex::new(BehavioralAnalysisEngine::new()));
@@ -794,7 +794,7 @@ impl AdvancedThreatDetectionSystem {
         &self,
         event: SecurityEvent,
     ) -> Result<Vec<AdvancedThreatDetectionResult>, String> {
-        debug!(
+        crate::debug!(
             "Analyzing security event for advanced threats: {}",
             event.event_id
         );
@@ -824,7 +824,7 @@ impl AdvancedThreatDetectionSystem {
         // Store detections
         self.store_detections(&detections).await?;
 
-        info!(
+        crate::info!(
             "Advanced threat analysis completed: {} detections for event {}",
             detections.len(),
             event.event_id
@@ -839,9 +839,10 @@ impl AdvancedThreatDetectionSystem {
         entity_id: &str,
         entity_type: EntityType,
     ) -> Result<BehavioralBaseline, String> {
-        info!(
+        crate::info!(
             "Building behavioral baseline for entity: {} ({:?})",
-            entity_id, entity_type
+            entity_id,
+            entity_type
         );
 
         // Collect historical data for the entity
@@ -878,13 +879,13 @@ impl AdvancedThreatDetectionSystem {
             .map_err(|e| e.to_string())?;
         baselines.insert(entity_id.to_string(), baseline.clone());
 
-        info!("Behavioral baseline created for entity: {}", entity_id);
+        crate::info!("Behavioral baseline created for entity: {}", entity_id);
         Ok(baseline)
     }
 
     /// Monitor supply chain dependencies
     pub async fn monitor_supply_chain(&self) -> Result<Vec<SupplyChainAlert>, String> {
-        info!("Running supply chain security monitoring");
+        crate::info!("Running supply chain security monitoring");
 
         let mut alerts = Vec::new();
 
@@ -904,7 +905,7 @@ impl AdvancedThreatDetectionSystem {
         let license_alerts = self.check_license_compliance().await?;
         alerts.extend(license_alerts);
 
-        info!(
+        crate::info!(
             "Supply chain monitoring completed: {} alerts generated",
             alerts.len()
         );
@@ -916,7 +917,7 @@ impl AdvancedThreatDetectionSystem {
         &self,
         hunt_parameters: HuntParameters,
     ) -> Result<String, String> {
-        info!("Starting AI-powered threat hunting session");
+        crate::info!("Starting AI-powered threat hunting session");
 
         let session_id = format!("hunt_{}", std::time::SystemTime::now().timestamp_nanos());
 
@@ -949,7 +950,7 @@ impl AdvancedThreatDetectionSystem {
                 hunting_results.iter().map(|r| r.confidence_score).collect();
         }
 
-        info!(
+        crate::info!(
             "Threat hunting session started: {} (detected {} threats)",
             session_id,
             hunting_results.len()
@@ -1270,7 +1271,7 @@ impl AdvancedThreatDetectionSystem {
                             indicator_type: ThreatIndicatorType::BehavioralPattern,
                             value: "ML-detected anomaly".to_string(),
                             value: "ML-detected anomaly".to_string(),
-                            context: crate::json!({"model_id": model_id, "anomaly_score": anomaly_score}),
+                            context: crate::crate::json!({"model_id": model_id, "anomaly_score": anomaly_score}),
                             confidence: anomaly_score,
                             confidence: anomaly_score,
                             first_seen: event.timestamp,
@@ -1367,7 +1368,7 @@ impl AdvancedThreatDetectionSystem {
 
         detection_engine.detection_rules = default_rules;
 
-        info!(
+        crate::info!(
             "Initialized {} detection rules",
             detection_engine.detection_rules.len()
         );
@@ -1386,7 +1387,7 @@ impl AdvancedThreatDetectionSystem {
                 detector_id: "statistical_anomaly".to_string(),
                 detection_type: AnomalyDetectionType::Statistical,
                 algorithm: "z_score".to_string(),
-                parameters: crate::json!({"threshold": 3.0}),
+                parameters: crate::crate::json!({"threshold": 3.0}),
                 sensitivity: 0.8,
                 sensitivity: 0.8,
             },
@@ -1397,7 +1398,7 @@ impl AdvancedThreatDetectionSystem {
                 detector_id: "ml_anomaly".to_string(),
                 detection_type: AnomalyDetectionType::MachineLearning,
                 algorithm: "isolation_forest".to_string(),
-                parameters: crate::custom_serde_json::json!({{"contamination": 0.1}}),
+                parameters: crate::crate::json!({"contamination": 0.1}),
                 sensitivity: 0.7,
                 sensitivity: 0.7,
             },
@@ -1405,7 +1406,7 @@ impl AdvancedThreatDetectionSystem {
 
         behavioral_engine.anomaly_detectors = anomaly_detectors;
 
-        info!(
+        crate::info!(
             "Initialized behavioral analysis engine with {} anomaly detectors",
             behavioral_engine.anomaly_detectors.len()
         );
@@ -1422,7 +1423,7 @@ impl AdvancedThreatDetectionSystem {
 
                 if let Ok(alerts) = supply_chain_monitor.monitor_supply_chain().await {
                     for alert in alerts {
-                        info!("Supply chain alert: {:?}", alert);
+                        crate::info!("Supply chain alert: {:?}", alert);
                     }
                 }
             }
@@ -1448,12 +1449,12 @@ impl AdvancedThreatDetectionSystem {
                 };
 
                 if let Ok(session_id) = ai_hunter.start_threat_hunting_session(hunt_params).await {
-                    debug!("Proactive threat hunting session started: {}", session_id);
+                    crate::debug!("Proactive threat hunting session started: {}", session_id);
                 }
             }
         });
 
-        info!("Background threat detection monitoring started");
+        crate::info!("Background threat detection monitoring started");
         Ok(())
     }
 
@@ -1818,7 +1819,7 @@ mod tests {
                 source: SecurityEventSource::UserBehavior,
                 severity: SecuritySeverity::Medium,
                 description: "Unusual login pattern detected".to_string(),
-                details: crate::json!({"test" => true}),
+                details: crate::crate::json!({"test" => true}),
                 correlation_id: None,
                 affected_assets: vec!["user_account".to_string()],
                 indicators: vec![],

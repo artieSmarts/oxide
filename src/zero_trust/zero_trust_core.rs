@@ -706,7 +706,7 @@ pub enum RiskAdjustmentType {
 impl ZeroTrustArchitecture {
     /// Create new zero-trust architecture
     pub async fn new(security_monitor: Arc<ComprehensiveSecurityMonitor>) -> Result<Self, String> {
-        info!("Initializing Zero-Trust Architecture");
+        crate::info!("Initializing Zero-Trust Architecture");
 
         let policy_engine = Arc::new(ZeroTrustPolicyEngine::new(security_monitor.clone()).await?);
         let network_segments = Arc::new(Mutex::new(HashMap::new()));
@@ -740,9 +740,11 @@ impl ZeroTrustArchitecture {
         resource_context: ResourceContext,
         action: &str,
     ) -> Result<ZeroTrustVerificationResult, String> {
-        debug!(
+        crate::debug!(
             "Verifying access for identity: {}, resource: {}, action: {}",
-            identity_context.identity_id, resource_context.resource_id, action
+            identity_context.identity_id,
+            resource_context.resource_id,
+            action
         );
 
         let mut result = ZeroTrustVerificationResult {
@@ -812,7 +814,7 @@ impl ZeroTrustArchitecture {
         // Log security event
         self.log_access_decision(&result, risk_score).await?;
 
-        info!(
+        crate::info!(
             "Access decision: {} for {} on {} (confidence: {:.2})",
             if result.allowed { "ALLOW" } else { "DENY" },
             result.subject_id,
@@ -829,7 +831,7 @@ impl ZeroTrustArchitecture {
         let mut sessions = policy_engine.sessions.write().map_err(|e| e.to_string())?;
         sessions.insert(identity.identity_id.clone(), identity);
 
-        info!("Identity registered: {}", identity.identity_id);
+        crate::info!("Identity registered: {}", identity.identity_id);
         Ok(())
     }
 
@@ -846,7 +848,7 @@ impl ZeroTrustArchitecture {
             .map_err(|e| e.to_string())?;
         trust_scores.insert(identity_id.to_string(), new_score);
 
-        info!("Trust score updated for {}: {:.2}", identity_id, new_score);
+        crate::info!("Trust score updated for {}: {:.2}", identity_id, new_score);
         Ok(())
     }
 
@@ -859,7 +861,7 @@ impl ZeroTrustArchitecture {
             .map_err(|e| e.to_string())?;
         segmentation_rules.insert(rule.rule_id.clone(), rule);
 
-        info!("Micro-segmentation rule added: {}", rule.name);
+        crate::info!("Micro-segmentation rule added: {}", rule.name);
         Ok(())
     }
 
@@ -1213,7 +1215,7 @@ impl ZeroTrustArchitecture {
                 result.resource_id,
                 risk_score
             ),
-            details: crate::custom_serde_json::json!({
+            details: crate::custom_serde_json::crate::json!({
                 "verification_id": result.verification_id,
                 "confidence_score": result.confidence_score,
                 "trust_level": format!("{:?}", result.trust_level),
@@ -1261,7 +1263,7 @@ impl ZeroTrustArchitecture {
                 actions: vec![PolicyAction {
                     action_id: "allow_action".to_string(),
                     action_type: PolicyActionType::AllowAccess,
-                    parameters: crate::json!({}),
+                    parameters: crate::crate::json!({}),
                 }],
                 priority: 100,
                 enabled: true,
@@ -1281,7 +1283,7 @@ impl ZeroTrustArchitecture {
                 actions: vec![PolicyAction {
                     action_id: "deny_action".to_string(),
                     action_type: PolicyActionType::DenyAccess,
-                    parameters: crate::json!({}),
+                    parameters: crate::crate::json!({}),
                 }],
                 priority: 200,
                 enabled: true,
@@ -1295,7 +1297,7 @@ impl ZeroTrustArchitecture {
             policies.insert(policy.policy_id.clone(), policy);
         }
 
-        info!(
+        crate::info!(
             "Initialized {} default access policies",
             default_policies.len()
         );
@@ -1336,7 +1338,7 @@ impl ZeroTrustArchitecture {
             network_segments.insert(segment.segment_id.clone(), segment);
         }
 
-        info!("Initialized {} network segments", default_segments.len());
+        crate::info!("Initialized {} network segments", default_segments.len());
         Ok(())
     }
 
@@ -1357,7 +1359,7 @@ impl ZeroTrustArchitecture {
             }],
             actions: vec![MonitoringAction {
                 action_type: MonitoringActionType::Alert,
-                parameters: serde_json::json!({"priority": "high"}),
+                parameters: serde_json::crate::json!({"priority": "high"}),
             }],
             severity: MonitoringSeverity::High,
             enabled: true,
@@ -1365,7 +1367,7 @@ impl ZeroTrustArchitecture {
 
         monitoring.monitoring_rules = Arc::new(Mutex::new(default_rules));
 
-        info!("Initialized {} monitoring rules", default_rules.len());
+        crate::info!("Initialized {} monitoring rules", default_rules.len());
         Ok(())
     }
 
@@ -1384,7 +1386,7 @@ impl ZeroTrustArchitecture {
                     .unwrap();
                 for (identity_id, score) in trust_scores.iter_mut() {
                     *score = (*score * 0.95).max(0.0); // Gradual decay
-                    debug!("Trust score decayed for {}: {:.2}", identity_id, *score);
+                    crate::debug!("Trust score decayed for {}: {:.2}", identity_id, *score);
                 }
             }
         });
@@ -1426,7 +1428,7 @@ impl ZeroTrustArchitecture {
             }
         });
 
-        info!("Zero-trust background tasks started");
+        crate::info!("Zero-trust background tasks started");
         Ok(())
     }
 }
@@ -1488,120 +1490,128 @@ mod tests {
     use super::*;
 
     #[test]
-    async fn test_zero_trust_initialization() {
-        let security_monitor = Arc::new(
-            crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
-                .await
-                .unwrap()
-        );
+    fn test_zero_trust_initialization() {
+        crate::custom_tokio::Runtime::new().unwrap().block_on(async {
+            let security_monitor = Arc::new(
+                crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
+                    .await
+                    .unwrap()
+            );
 
-        let zero_trust = ZeroTrustArchitecture::new(security_monitor).await;
-        assert!(zero_trust.is_ok());
+            let zero_trust = ZeroTrustArchitecture::new(security_monitor).await;
+            assert!(zero_trust.is_ok());
+        });
     }
 
     #[test]
-    async fn test_access_verification() {
-        let security_monitor = Arc::new(
-            crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
-                .await
-                .unwrap()
-        );
+    fn test_access_verification() {
+        crate::custom_tokio::Runtime::new().unwrap().block_on(async {
+            let security_monitor = Arc::new(
+                crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
+                    .await
+                    .unwrap()
+            );
 
-        let zero_trust = ZeroTrustArchitecture::new(security_monitor).await.unwrap();
+            let zero_trust = ZeroTrustArchitecture::new(security_monitor).await.unwrap();
 
-        let identity = IdentityContext {
-            identity_id: "test_user_1".to_string(),
-            user_id: Some("user123".to_string()),
-            service_id: None,
-            device_id: None,
-            session_id: None,
-            attributes: HashMap::new(),
-            trust_score: 0.8,
-            reputation_score: 0.7,
-            risk_score: 0.2,
-            last_verified: Instant::now(),
-            verification_methods: vec![
-                AuthenticationFactor::Token,
-                AuthenticationFactor::Certificate,
-            ],
-        };
+            let identity = IdentityContext {
+                identity_id: "test_user_1".to_string(),
+                user_id: Some("user123".to_string()),
+                service_id: None,
+                device_id: None,
+                session_id: None,
+                attributes: HashMap::new(),
+                trust_score: 0.8,
+                reputation_score: 0.7,
+                risk_score: 0.2,
+                last_verified: Instant::now(),
+                verification_methods: vec![
+                    AuthenticationFactor::Token,
+                    AuthenticationFactor::Certificate,
+                ],
+            };
 
-        let resource = ResourceContext {
-            resource_id: "api_service".to_string(),
-            resource_type: ResourceType::API,
-            classification: ResourceClassification::Internal,
-            location: ResourceLocation {
-                environment: Environment::Production,
-                region: "us-east-1".to_string(),
-                availability_zone: Some("us-east-1a".to_string()),
-                network_zone: "production".to_string(),
-                physical_location: None,
-            },
-            network_segment: "service_segment".to_string(),
-            sensitivity: SensitivityLevel::Medium,
-            required_trust_level: TrustLevel::Medium,
-            access_policies: vec![],
-        };
+            let resource = ResourceContext {
+                resource_id: "api_service".to_string(),
+                resource_type: ResourceType::API,
+                classification: ResourceClassification::Internal,
+                location: ResourceLocation {
+                    environment: Environment::Production,
+                    region: "us-east-1".to_string(),
+                    availability_zone: Some("us-east-1a".to_string()),
+                    network_zone: "production".to_string(),
+                    physical_location: None,
+                },
+                network_segment: "service_segment".to_string(),
+                sensitivity: SensitivityLevel::Medium,
+                required_trust_level: TrustLevel::Medium,
+                access_policies: vec![],
+            };
 
-        let result = zero_trust.verify_access(identity, resource, "read").await;
-        assert!(result.is_ok());
+            let result = zero_trust.verify_access(identity, resource, "read").await;
+            assert!(result.is_ok());
 
-        let verification_result = result.unwrap();
-        assert!(verification_result.verification_id.starts_with("verify_"));
-        assert!(!verification_result.policies_applied.is_empty());
+            let verification_result = result.unwrap();
+            assert!(verification_result.verification_id.starts_with("verify_"));
+            assert!(!verification_result.policies_applied.is_empty());
+        });
     }
 
     #[test]
-    async fn test_trust_score_update() {
-        let security_monitor = Arc::new(
-            crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
-                .await
-                .unwrap()
-        );
+    fn test_trust_score_update() {
+        crate::custom_tokio::Runtime::new().unwrap().block_on(async {
+            let security_monitor = Arc::new(
+                crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
+                    .await
+                    .unwrap()
+            );
 
-        let zero_trust = ZeroTrustArchitecture::new(security_monitor).await.unwrap();
+            let zero_trust = ZeroTrustArchitecture::new(security_monitor).await.unwrap();
 
-        let result = zero_trust.update_trust_score("user123", 0.9).await;
-        assert!(result.is_ok());
+            let result = zero_trust.update_trust_score("user123", 0.9).await;
+            assert!(result.is_ok());
+        });
     }
 
     #[test]
-    async fn test_micro_segmentation_rule() {
-        let security_monitor = Arc::new(
-            crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
-                .await
-                .unwrap()
-        );
+    fn test_micro_segmentation_rule() {
+        crate::custom_tokio::Runtime::new().unwrap().block_on(async {
+            let security_monitor = Arc::new(
+                crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
+                    .await
+                    .unwrap()
+            );
 
-        let zero_trust = ZeroTrustArchitecture::new(security_monitor).await.unwrap();
+            let zero_trust = ZeroTrustArchitecture::new(security_monitor).await.unwrap();
 
-        let rule = MicroSegmentationRule {
-            rule_id: "user_to_service".to_string(),
-            name: "User to Service Access".to_string(),
-            source_segment: NetworkSegment {
-                segment_id: "user_segment".to_string(),
-                name: "User Segment".to_string(),
-                segment_type: SegmentType::User,
-                cidr_blocks: vec!["10.0.1.0/24".to_string()],
-                trusted_level: TrustLevel::Medium,
-                allowed_services: vec!["api".to_string()],
-            },
-            destination_segment: NetworkSegment {
-                segment_id: "service_segment".to_string(),
-                name: "Service Segment".to_string(),
-                segment_type: SegmentType::Service,
-                cidr_blocks: vec!["10.0.2.0/24".to_string()],
-                trusted_level: TrustLevel::High,
-                allowed_services: vec!["ai_service".to_string()],
-            },
-            allowed_protocols: vec!["https".to_string()],
-            allowed_ports: vec![443, 8080],
-            allowed_actions: vec!["read".to_string(), "write".to_string()],
-            conditions: vec![],
-            enforcement_mode: EnforcementMode::Allow,
-        };
+            let rule = MicroSegmentationRule {
+                rule_id: "user_to_service".to_string(),
+                name: "User to Service Access".to_string(),
+                source_segment: NetworkSegment {
+                    segment_id: "user_segment".to_string(),
+                    name: "User Segment".to_string(),
+                    segment_type: SegmentType::User,
+                    cidr_blocks: vec!["10.0.1.0/24".to_string()],
+                    trusted_level: TrustLevel::Medium,
+                    allowed_services: vec!["api".to_string()],
+                },
+                destination_segment: NetworkSegment {
+                    segment_id: "service_segment".to_string(),
+                    name: "Service Segment".to_string(),
+                    segment_type: SegmentType::Service,
+                    cidr_blocks: vec!["10.0.2.0/24".to_string()],
+                    trusted_level: TrustLevel::High,
+                    allowed_services: vec!["ai_service".to_string()],
+                },
+                allowed_protocols: vec!["https".to_string()],
+                allowed_ports: vec![443, 8080],
+                allowed_actions: vec!["read".to_string(), "write".to_string()],
+                conditions: vec![],
+                enforcement_mode: EnforcementMode::Allow,
+            };
 
-        let result = zero_trust.add_segmentation_rule(rule).await;
-        assert!(result.is_ok());
+            let result = zero_trust.add_segmentation_rule(rule).await;
+            assert!(result.is_ok());
+        });
     }
 }

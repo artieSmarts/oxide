@@ -1,3 +1,10 @@
+// Re-export commonly used types from submodules
+pub use super::security::architectural_improvements::advanced_security_monitoring::ThreatDetectionResult;
+pub use super::security::architectural_improvements::scalable_security_architecture::ZeroTrustSecurityEngine;
+pub use super::security::architectural_improvements::security_intelligence_analytics::ThreatType;
+pub use crate::ai_security::ai_security_framework::ThreatSeverity;
+pub use crate::zero_trust::zero_trust_core::ZeroTrustVerificationResult;
+
 // Use OXIDE's custom regex engine and URL parser for zero dependencies
 use crate::custom_url::Url;
 use crate::regex::Regex;
