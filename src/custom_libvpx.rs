@@ -48,7 +48,7 @@ pub struct vpx_codec_dec_cfg_t {
 }
 
 /// Video codec image structure
-#[derive(repr(C)]
+#[derive(repr(C))]
 #[derive(Clone, Debug)]
 pub struct vpx_image_t {
     pub fmt: u32,
