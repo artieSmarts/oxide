@@ -145,6 +145,12 @@ pub mod p2p_cloud;
 pub mod p2p_cloud_system;
 
 // Privacy
+pub mod privacy_enhanced;
+
+// Security
+pub mod security_automation;
+
+// Privacy
 pub mod privacy_enforcement;
 pub mod privacy_enforcement_unified;
 pub mod privacy_safe_import;
