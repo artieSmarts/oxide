@@ -537,7 +537,77 @@ impl<D: Data> Ui<D> {
             );
             self.renderer.render(&self.ctx.commands);
             self.prev_data = Some(data.clone());
-            self.ctx.data_changed = false;
+        self.ctx.data_changed = false;
+    }
+}
+
+/// Browser application state
+#[derive(Clone)]
+pub struct AppData {
+    pub tabs: Vec<TabData>,
+    pub active_tab_index: usize,
+    pub address_bar: String,
+    pub loading: bool,
+    pub title: String,
+}
+
+impl Default for AppData {
+    fn default() -> Self {
+        AppData {
+            tabs: vec![TabData::default()],
+            active_tab_index: 0,
+            address_bar: String::new(),
+            loading: false,
+            title: String::new(),
         }
     }
+}
+
+/// Browser UI shell
+#[derive(Clone)]
+pub struct BrowserUI {
+    pub window_width: f32,
+    pub window_height: f32,
+    pub toolbar_height: f32,
+    pub tab_bar_height: f32,
+    pub status_bar_height: f32,
+}
+
+impl Default for BrowserUI {
+    fn default() -> Self {
+        BrowserUI {
+            window_width: 1024.0,
+            window_height: 768.0,
+            toolbar_height: 40.0,
+            tab_bar_height: 30.0,
+            status_bar_height: 20.0,
+        }
+    }
+}
+
+/// Individual tab data
+#[derive(Clone)]
+pub struct TabData {
+    pub id: String,
+    pub title: String,
+    pub url: String,
+    pub favicon: Option<Vec<u8>>,
+    pub is_loading: bool,
+    pub can_go_back: bool,
+    pub can_go_forward: bool,
+}
+
+impl Default for TabData {
+    fn default() -> Self {
+        TabData {
+            id: uuid::Uuid::new_v4().to_string(),
+            title: String::from("New Tab"),
+            url: String::from("about:blank"),
+            favicon: None,
+            is_loading: false,
+            can_go_back: false,
+            can_go_forward: false,
+        }
+    }
+}
 }
