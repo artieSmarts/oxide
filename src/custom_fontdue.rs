@@ -1821,7 +1821,7 @@ struct HeadTable {
 }
 
 /// Cmap table (character to glyph mapping)
-#[Clone, Debug, Default]
+#[derive(Clone, Debug, Default)]
 struct CmapTable {
     data: Vec<u8>,
     offset: usize,

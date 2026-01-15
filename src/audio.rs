@@ -45,7 +45,8 @@ pub const kAudioFormatLinearPCM: AudioFormatID = 0x6c70636d; // 'lpcm'
 pub const kAudioFormatFlagIsFloat: AudioFormatFlags = 1 << 0;
 pub const kAudioFormatFlagIsPacked: AudioFormatFlags = 1 << 3;
 
-#[derive(repr(C), Debug, Copy, Clone)]
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
 pub struct AudioComponentDescription {
     pub componentType: u32,
     pub componentSubType: u32,
