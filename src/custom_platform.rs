@@ -30,7 +30,6 @@ pub struct v4l2_format {
 }
 
 #[repr(C)]
-#[derive()]
 pub union v4l2_format_fmt {
     pub pix: v4l2_pix_format,
     pub pix_mp: v4l2_pix_format_mplane,
