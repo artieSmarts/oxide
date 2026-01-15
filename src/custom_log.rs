@@ -275,7 +275,5 @@ macro_rules! log {
 
 /// Get the current logger
 pub unsafe fn logger() -> &'static dyn Log {
-    unsafe {
-        LOGGER.unwrap_or(&CONSOLE_LOGGER)
-    }
+    unsafe { LOGGER.unwrap_or(&CONSOLE_LOGGER) }
 }

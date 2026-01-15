@@ -46,7 +46,7 @@ where
 
     /// Create a new LRU cache with unbounded capacity (not recommended for memory efficiency)
     pub unsafe fn unbounded() -> Self {
-    unsafe { Self::new(usize::MAX) }
+        unsafe { Self::new(usize::MAX) }
     }
 
     /// Get a reference to the value if it exists, making it most recently used
@@ -54,7 +54,9 @@ where
         if let Some(entry) = self.map.get(key) {
             let node_index = entry.node_index;
             let _ = entry;
-    unsafe { self.move_to_front(node_index); }
+            unsafe {
+                self.move_to_front(node_index);
+            }
             self.map.get(key).map(|entry| &entry.value)
         } else {
             None
@@ -66,7 +68,9 @@ where
         if let Some(entry) = self.map.get_mut(key) {
             let node_index = entry.node_index;
             let _ = entry;
-    unsafe { self.move_to_front(node_index); }
+            unsafe {
+                self.move_to_front(node_index);
+            }
             self.map.get_mut(key).map(|entry| &mut entry.value)
         } else {
             None
@@ -79,8 +83,13 @@ where
             // Update existing value
             let node_index = entry.node_index;
             let _ = entry;
-    unsafe { self.move_to_front(node_index); }
-            Some(std::mem::replace(&mut self.map.get_mut(&key).unwrap().value, value))
+            unsafe {
+                self.move_to_front(node_index);
+            }
+            Some(std::mem::replace(
+                &mut self.map.get_mut(&key).unwrap().value,
+                value,
+            ))
         } else {
             // Insert new value
             if self.map.len() >= self.capacity {
@@ -95,7 +104,9 @@ where
     /// Remove and return the value for the given key
     pub unsafe fn pop(&mut self, key: &K) -> Option<V> {
         if let Some(entry) = self.map.remove(key) {
-    unsafe { self.remove_node(entry.node_index); }
+            unsafe {
+                self.remove_node(entry.node_index);
+            }
             self.free_list.push(entry.node_index);
             Some(entry.value)
         } else {
@@ -175,7 +186,9 @@ where
             return; // Already at front
         }
 
-    unsafe { self.remove_from_list(node_index); }
+        unsafe {
+            self.remove_from_list(node_index);
+        }
 
         // Add to front
         self.nodes[node_index].prev = None;
@@ -210,7 +223,9 @@ where
     }
 
     unsafe fn remove_node(&mut self, node_index: usize) {
-    unsafe { self.remove_from_list(node_index); }
+        unsafe {
+            self.remove_from_list(node_index);
+        }
         self.nodes[node_index].key = None;
         self.nodes[node_index].prev = None;
         self.nodes[node_index].next = None;
@@ -221,7 +236,9 @@ where
             if let Some(key) = &self.nodes[tail_idx].key {
                 self.map.remove(key);
             }
-    unsafe { self.remove_node(tail_idx); }
+            unsafe {
+                self.remove_node(tail_idx);
+            }
             self.free_list.push(tail_idx);
         }
     }

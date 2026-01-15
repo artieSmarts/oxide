@@ -26,7 +26,7 @@ impl<T> Arena<T> {
     /// Allocate a value in the arena and return a mutable reference
     pub fn alloc(&self, value: T) -> &mut T {
         let mut chunks = self.chunks.borrow_mut();
-        
+
         if let Some(last_chunk) = chunks.last_mut() {
             if last_chunk.len() < last_chunk.capacity() {
                 let index = last_chunk.len();
@@ -37,15 +37,21 @@ impl<T> Arena<T> {
                 return unsafe { &mut *(last_chunk.as_mut_ptr().add(index)) };
             }
         }
-        
+
         // Allocate new chunk since the last one is full or doesn't exist
         let mut new_chunk = Vec::with_capacity(self.chunk_size);
         new_chunk.push(value);
         chunks.push(new_chunk);
-        
+
         // Safety: We just pushed the value to the new chunk, and we can safely get a reference
         // to it. The data will live as long as the arena.
-        unsafe { &mut *(chunks.last_mut().unwrap().as_mut_ptr().add(chunks.last().unwrap().len() - 1)) }
+        unsafe {
+            &mut *(chunks
+                .last_mut()
+                .unwrap()
+                .as_mut_ptr()
+                .add(chunks.last().unwrap().len() - 1))
+        }
     }
 
     /// Allocate a value and return an extendable reference

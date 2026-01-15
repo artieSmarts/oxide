@@ -1,11 +1,10 @@
-
 //! Custom concurrent hashmap implementation with lock-free hashing and SIMD key comparison.
 //! Provides API compatibility with dashmap::DashMap.
 
+use std::borrow::Borrow;
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, RwLock};
-use std::borrow::Borrow;
 
 /// High-performance concurrent hashmap with lock-free hashing and SIMD key comparison
 pub struct DashMap<K, V> {
@@ -85,7 +84,10 @@ where
 
     /// Get the number of elements
     pub fn len(&self) -> usize {
-        self.shards.iter().map(|shard| shard.read().unwrap().len()).sum()
+        self.shards
+            .iter()
+            .map(|shard| shard.read().unwrap().len())
+            .sum()
     }
 
     /// Check if empty
@@ -109,12 +111,12 @@ where
         let shard_idx = self.get_shard_index(key);
         let mut guard = self.shards[shard_idx].try_write().ok()?;
         let value_ref = guard.get_mut(key)?;
-        
+
         // SAFETY: We're creating a reference that borrows from the guard.
         // The guard is moved into the returned struct, keeping the reference valid.
         // This is safe because we ensure both the guard and reference live together.
         let value_ptr = value_ref as *const _ as *mut V;
-        
+
         Some(DashMapRefMut {
             guard: Some(guard),
             value: unsafe { &mut *value_ptr },
@@ -202,38 +204,38 @@ mod tests {
     #[test]
     fn test_dashmap_get_mut() {
         let map = DashMap::new();
-        
+
         // Test get_mut on empty map
         assert!(map.get_mut("key1").is_none());
-        
+
         // Insert a value
         map.insert("key1", "value1".to_string());
-        
+
         // Test get_mut on existing key
         if let Some(mut ref_mut) = map.get_mut("key1") {
             assert_eq!(*ref_mut, "value1".to_string());
             // Modify the value through the mutable reference
             *ref_mut = "modified_value".to_string();
         }
-        
+
         // Verify the modification
         assert_eq!(map.get("key1"), Some("modified_value".to_string()));
     }
 
     #[test]
     fn test_dashmap_get_mut_concurrent() {
-        use std::thread;
         use std::sync::Arc;
-        
+        use std::thread;
+
         let map = Arc::new(DashMap::new());
-        
+
         // Insert some initial data
         for i in 0..10 {
             map.insert(format!("key{}", i), i);
         }
-        
+
         let mut handles = vec![];
-        
+
         for i in 0..5 {
             let map_clone = Arc::clone(&map);
             let handle = thread::spawn(move || {
@@ -246,14 +248,14 @@ mod tests {
             });
             handles.push(handle);
         }
-        
+
         for handle in handles {
             handle.join().unwrap();
         }
-        
+
         // Verify that the map is still functional and has the correct number of entries
         assert_eq!(map.len(), 10);
-        
+
         // Verify all keys still exist and have been modified (should be >= initial value)
         for i in 0..10 {
             let final_value = map.get(&format!("key{}", i)).unwrap();

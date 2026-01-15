@@ -184,16 +184,58 @@ pub mod p2p_cloud;
 pub mod p2p_cloud_system;
 
 // Privacy
+pub mod privacy_enforcement;
+pub mod privacy_enforcement_unified;
 pub mod privacy_enhanced;
+pub mod privacy_safe_import;
 
-// Security
-pub mod security_automation;
-pub mod security_monitoring;
-pub mod threat_detection;
-pub mod zero_trust;
+// Sensors
+pub mod sensors;
 
-// AI Security
-pub mod ai_security;
+// Social and interaction
+pub mod interaction_analyzer;
+pub mod safety_boundaries;
+pub mod social_engine;
+pub mod task_orchestrator;
+pub mod trust_circles;
+
+// User feedback and profiles
+pub mod user_feedback;
+pub mod user_profile_store;
+
+// Monitoring and metrics
+pub mod monitoring;
+
+// System resources
+pub mod missing_types;
+pub mod research_grade_data_structures;
+pub mod system_resource_scoring;
+
+// Environmental
+pub mod ecological_ecosystem_advocacy;
+pub mod environmental_impact_layer;
+
+// Utilities
+pub mod custom_base64;
+pub mod custom_dashmap;
+pub mod custom_fontdue;
+pub mod custom_html_parser;
+pub mod custom_libloading;
+pub mod custom_libvpx;
+pub mod custom_log;
+pub mod custom_lru;
+pub mod custom_once_cell;
+pub mod custom_reqwest_compression;
+pub mod custom_reqwest_config;
+pub mod custom_reqwest_core;
+pub mod custom_reqwest_huffman;
+pub mod custom_reqwest_network;
+pub mod custom_reqwest_pool;
+pub mod custom_reqwest_security;
+pub mod custom_reqwest_streaming;
+pub mod custom_typed_arena;
+pub mod safe_cast;
+pub mod urlencoding;
 
 // Memory systems
 pub mod memory_system;
