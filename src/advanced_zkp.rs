@@ -875,7 +875,7 @@ impl ZKPCryptographicVerifier {
 }
 
 /// Legacy functions for backward compatibility (DEPRECATED - Use secure versions)
-#[derive(deprecated(since = "1.0.0", note = "Use prove_computation_secure and verify_computation_secure instead")]
+#[deprecated(since = "1.0.0", note = "Use prove_computation_secure and verify_computation_secure instead")]
 pub unsafe fn prove_computation(input_hash: &[u8], result: &[u8], secret: &[u8]) -> Vec<u8> {
     // WARNING: This function is deprecated due to security vulnerabilities
     // Simple hash-based proof for backward compatibility (INSECURE)
