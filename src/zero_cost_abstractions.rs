@@ -207,7 +207,7 @@ where
 }
 
 /// Const-generic SIMD vector for zero-cost operations
-#[derive(repr(transparent)]
+#[derive(repr(transparent))]
 pub struct SimdVector<T, const LANES: usize>([T; LANES]);
 
 impl<T, const LANES: usize> SimdVector<T, LANES>
