@@ -1738,7 +1738,7 @@ struct HheaTable {
 }
 
 /// Hmtx table (horizontal metrics)
-#[Clone, Debug, Default]
+#[derive(Clone, Debug, Default)]
 struct HmtxTable {
     data: Vec<u8>,
     offset: usize,
