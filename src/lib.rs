@@ -99,23 +99,7 @@ pub mod vision;
 pub mod zero_trust;
 
 // Additional modules
-pub mod adaptive_segment_placement_engine;
-pub mod adaptive_storytelling;
-pub mod adaptive_video;
-pub mod adaptive_video_processing;
-pub mod advanced_ai_ml_framework;
-pub mod advanced_ml_pipeline;
-pub mod ai_assistant_integrated;
-pub mod ai_ml;
-pub mod ai_navigation_system;
-pub mod ai_security;
-pub mod ai_ui_bridge;
-pub mod artie_avatar;
 pub mod async_gats;
-pub mod autonomous_optimization_engine;
-pub mod autonomous_ui_optimizer;
-pub mod autonomy_engine;
-pub mod autonomy_engine_enhanced;
 pub mod data_import_engine;
 pub mod decentralized_omni_modal;
 pub mod distributed_consensus;
@@ -127,6 +111,7 @@ pub mod error_unified;
 pub mod event_loop;
 pub mod facial_recognition;
 pub mod graphics;
+pub mod gui_launcher;
 
 // Environmental
 pub mod ecological_ecosystem_advocacy;
