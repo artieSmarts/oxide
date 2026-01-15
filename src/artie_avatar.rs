@@ -282,7 +282,8 @@ impl Default for ArtieConfig {
 }
 
 /// Particle structure matching WGSL
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 struct Particle {
     position: [f32; 2],
     velocity: [f32; 2],
