@@ -540,7 +540,7 @@ pub mod hardware {
 }
 
 // FFI-compatible interfaces for libvpx-sys compatibility
-#[derive(unsafe(no_mangle)]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn vpx_codec_enc_init(ctx: *mut Encoder, cfg: *const Config) -> i32 {
     if ctx.is_null() || cfg.is_null() {
         return -1;
