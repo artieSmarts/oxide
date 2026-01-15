@@ -203,16 +203,29 @@ pub mod conversational_demo;
 pub mod conversational_navigation;
 
 // Comprehensive security
+#[cfg(test)]
 pub mod comprehensive_security_tests;
+#[cfg(test)]
 pub mod connection_engine_tests;
+#[cfg(test)]
 pub mod conversational_ai_tests;
+#[cfg(test)]
 pub mod critical_security_tests;
+#[cfg(test)]
 pub mod crypto_validation_test;
+#[cfg(test)]
 pub mod crypto_validation_test_standalone;
+#[cfg(test)]
 pub mod gui_tests;
+#[cfg(test)]
 pub mod import_tests;
+#[cfg(test)]
 pub mod integration_test_suite;
+#[cfg(test)]
 pub mod security_integration_tests;
+#[cfg(test)]
 pub mod setup_integration_test;
+#[cfg(test)]
 pub mod test_crypto;
+#[cfg(test)]
 pub mod test_framework_compat;
