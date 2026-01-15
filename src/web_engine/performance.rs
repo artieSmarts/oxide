@@ -61,7 +61,7 @@ pub struct CssCache {
 #[derive(Debug, Clone)]
 pub struct CachedStylesheet {
     pub content: String,
-    pub parsed_rules: Option<Vec<crate::css_parser::CssRule>>,
+    pub parsed_rules: Option<Vec<CssRule>>,
     pub last_modified: std::time::SystemTime,
 }
 

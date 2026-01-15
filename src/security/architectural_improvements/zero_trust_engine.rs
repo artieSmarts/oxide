@@ -1454,74 +1454,82 @@ mod tests {
 
     #[test]
     fn test_zero_trust_engine_initialization() {
-        let config = ZeroTrustConfig::default();
-        let engine = ZeroTrustEngine::new(config);
-        assert!(engine.is_ok());
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let config = ZeroTrustConfig::default();
+            let engine = ZeroTrustEngine::new(config);
+            assert!(engine.is_ok());
 
-        let engine = engine.unwrap();
-        let health_check = engine.health_check().await;
-        assert!(health_check.is_ok());
+            let engine = engine.unwrap();
+            let health_check = engine.health_check().await;
+            assert!(health_check.is_ok());
+        });
     }
 
     #[test]
-    async fn test_authentication_factor_verification() {
-        let config = ZeroTrustConfig::default();
-        let engine = ZeroTrustEngine::new(config).unwrap();
+    fn test_authentication_factor_verification() {
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let config = ZeroTrustConfig::default();
+            let engine = ZeroTrustEngine::new(config).unwrap();
 
-        let request = SecurityRequest {
-            request_id: "test-123".to_string(),
-            source_ip: "192.168.1.100".to_string(),
-            source_zone: Some("guest".to_string()),
-            target_zone: "internal".to_string(),
-            resource: "/api/data".to_string(),
-            action: SecurityAction::Read,
-            user_context: UserContext {
-                user_id: Some("user123".to_string()),
-                session_id: Some("session456".to_string()),
-                device_id: Some("device789".to_string()),
-                authentication_factors: vec!["password".to_string(), "token".to_string()],
-                behavioral_profile: None,
-            },
-            timestamp: SystemTime::now(),
-        };
+            let request = SecurityRequest {
+                request_id: "test-123".to_string(),
+                source_ip: "192.168.1.100".to_string(),
+                source_zone: Some("guest".to_string()),
+                target_zone: "internal".to_string(),
+                resource: "/api/data".to_string(),
+                action: SecurityAction::Read,
+                user_context: UserContext {
+                    user_id: Some("user123".to_string()),
+                    session_id: Some("session456".to_string()),
+                    device_id: Some("device789".to_string()),
+                    authentication_factors: vec!["password".to_string(), "token".to_string()],
+                    behavioral_profile: None,
+                },
+                timestamp: SystemTime::now(),
+            };
 
-        let result = engine.verify_request(&request).await;
-        assert!(result.is_ok());
+            let result = engine.verify_request(&request).await;
+            assert!(result.is_ok());
 
-        let zero_trust_result = result.unwrap();
-        assert!(zero_trust_result.verified);
-        assert!(zero_trust_result.trust_score >= 0.0);
+            let zero_trust_result = result.unwrap();
+            assert!(zero_trust_result.verified);
+            assert!(zero_trust_result.trust_score >= 0.0);
+        });
     }
 
     #[test]
-    async fn test_behavior_profile_update() {
-        let config = ZeroTrustConfig::default();
-        let engine = ZeroTrustEngine::new(config).unwrap();
+    fn test_behavior_profile_update() {
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let config = ZeroTrustConfig::default();
+            let engine = ZeroTrustEngine::new(config).unwrap();
 
-        let behavior_event = BehaviorEvent {
-            event_id: "event-123".to_string(),
-            event_type: BehaviorType::TypingPattern,
-            event_data: vec![0.5, 0.3, 0.7],
-            timestamp: SystemTime::now(),
-            risk_score: 0.1,
-            anomaly_score: 0.05,
-        };
+            let behavior_event = BehaviorEvent {
+                event_id: "event-123".to_string(),
+                event_type: BehaviorType::TypingPattern,
+                event_data: vec![0.5, 0.3, 0.7],
+                timestamp: SystemTime::now(),
+                risk_score: 0.1,
+                anomaly_score: 0.05,
+            };
 
-        let result = engine
-            .update_behavior_profile("user123", behavior_event)
-            .await;
-        assert!(result.is_ok());
+            let result = engine
+                .update_behavior_profile("user123", behavior_event)
+                .await;
+            assert!(result.is_ok());
+        });
     }
 
     #[test]
-    async fn test_metrics_collection() {
-        let config = ZeroTrustConfig::default();
-        let engine = ZeroTrustEngine::new(config).unwrap();
+    fn test_metrics_collection() {
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let config = ZeroTrustConfig::default();
+            let engine = ZeroTrustEngine::new(config).unwrap();
 
-        let metrics = engine.get_metrics().await;
-        assert!(metrics.is_ok());
+            let metrics = engine.get_metrics().await;
+            assert!(metrics.is_ok());
 
-        let metrics = metrics.unwrap();
-        assert_eq!(metrics.total_authentications, 0);
+            let metrics = metrics.unwrap();
+            assert_eq!(metrics.total_authentications, 0);
+        });
     }
 }

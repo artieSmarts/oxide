@@ -1473,21 +1473,23 @@ mod tests {
 
     #[test]
     fn test_threat_intelligence() {
-        let monitor = ComprehensiveSecurityMonitor::new(None, None).await.unwrap();
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let monitor = ComprehensiveSecurityMonitor::new(None, None).await.unwrap();
 
-        let indicator = ThreatIntelligence {
-            indicator_id: "test_indicator_1".to_string(),
-            indicator_type: ThreatIndicatorType::IPAddress,
-            value: "192.168.1.100".to_string(),
-            threat_type: "Malware C&C".to_string(),
-            confidence_score: 0.95,
-            source: "threat_intel_feed".to_string(),
-            first_seen: Instant::now(),
-            last_seen: Some(Instant::now()),
-            context: crate::json!({"tags" => ["malware", "botnet"]}),
-        };
+            let indicator = ThreatIntelligence {
+                indicator_id: "test_indicator_1".to_string(),
+                indicator_type: ThreatIndicatorType::IPAddress,
+                value: "192.168.1.100".to_string(),
+                threat_type: "Malware C&C".to_string(),
+                confidence_score: 0.95,
+                source: "threat_intel_feed".to_string(),
+                first_seen: Instant::now(),
+                last_seen: Some(Instant::now()),
+                context: crate::json!({"tags" => ["malware", "botnet"]}),
+            };
 
-        let result = monitor.add_threat_intelligence(indicator).await;
-        assert!(result.is_ok());
+            let result = monitor.add_threat_intelligence(indicator).await;
+            assert!(result.is_ok());
+        });
     }
 }

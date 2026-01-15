@@ -2543,79 +2543,87 @@ mod tests {
 
     #[test]
     fn test_perimeters_manager_initialization() {
-        let config = PerimeterConfig::default();
-        let manager = SecurityPerimetersManager::new(config);
-        assert!(manager.is_ok());
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let config = PerimeterConfig::default();
+            let manager = SecurityPerimetersManager::new(config);
+            assert!(manager.is_ok());
 
-        let manager = manager.unwrap();
-        let health_check = manager.health_check().await;
-        assert!(health_check.is_ok());
+            let manager = manager.unwrap();
+            let health_check = manager.health_check().await;
+            assert!(health_check.is_ok());
+        });
     }
 
     #[test]
     fn test_security_request_processing() {
-        let config = PerimeterConfig::default();
-        let manager = SecurityPerimetersManager::new(config).unwrap();
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let config = PerimeterConfig::default();
+            let manager = SecurityPerimetersManager::new(config).unwrap();
 
-        let request = SecurityRequest {
-            request_id: "test-123".to_string(),
-            source_ip: "192.168.1.100".to_string(),
-            source_zone: Some("guest".to_string()),
-            target_zone: "internal".to_string(),
-            resource: "/api/data".to_string(),
-            action: SecurityAction::Read,
-            user_context: UserContext {
-                user_id: Some("user123".to_string()),
-                session_id: Some("session456".to_string()),
-                device_id: Some("device789".to_string()),
-                authentication_factors: vec!["password".to_string(), "token".to_string()],
-                behavioral_profile: None,
-            },
-            timestamp: SystemTime::now(),
-        };
+            let request = SecurityRequest {
+                request_id: "test-123".to_string(),
+                source_ip: "192.168.1.100".to_string(),
+                source_zone: Some("guest".to_string()),
+                target_zone: "internal".to_string(),
+                resource: "/api/data".to_string(),
+                action: SecurityAction::Read,
+                user_context: UserContext {
+                    user_id: Some("user123".to_string()),
+                    session_id: Some("session456".to_string()),
+                    device_id: Some("device789".to_string()),
+                    authentication_factors: vec!["password".to_string(), "token".to_string()],
+                    behavioral_profile: None,
+                },
+                timestamp: SystemTime::now(),
+            };
 
-        let result = manager.process_security_request(&request).await;
-        assert!(result.is_ok());
+            let result = manager.process_security_request(&request).await;
+            assert!(result.is_ok());
 
-        let perimeter_result = result.unwrap();
-        assert!(perimeter_result.allowed);
+            let perimeter_result = result.unwrap();
+            assert!(perimeter_result.allowed);
+        });
     }
 
     #[test]
     fn test_perimeter_creation() {
-        let config = PerimeterConfig::default();
-        let manager = SecurityPerimetersManager::new(config).unwrap();
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let config = PerimeterConfig::default();
+            let manager = SecurityPerimetersManager::new(config).unwrap();
 
-        let perimeter = SecurityPerimeter {
-            perimeter_id: "test-perimeter".to_string(),
-            perimeter_name: "Test Perimeter".to_string(),
-            perimeter_type: PerimeterType::Application,
-            security_level: SecurityLevel::High,
-            boundary_type: BoundaryType::Application,
-            isolation_strength: IsolationStrength::Encrypted,
-            enforcement_points: Vec::new(),
-            monitoring_enabled: true,
-            auto_scaling: false,
-            geographic_scope: GeographicScope {
-                regions: vec!["us-east-1".to_string()],
-                countries: vec!["US".to_string()],
-                compliance_requirements: vec![ComplianceRequirement::SOC2],
-            },
-        };
+            let perimeter = SecurityPerimeter {
+                perimeter_id: "test-perimeter".to_string(),
+                perimeter_name: "Test Perimeter".to_string(),
+                perimeter_type: PerimeterType::Application,
+                security_level: SecurityLevel::High,
+                boundary_type: BoundaryType::Application,
+                isolation_strength: IsolationStrength::Encrypted,
+                enforcement_points: Vec::new(),
+                monitoring_enabled: true,
+                auto_scaling: false,
+                geographic_scope: GeographicScope {
+                    regions: vec!["us-east-1".to_string()],
+                    countries: vec!["US".to_string()],
+                    compliance_requirements: vec![ComplianceRequirement::SOC2],
+                },
+            };
 
-        let result = manager.create_perimeter(perimeter).await;
-        assert!(result.is_ok());
+            let result = manager.create_perimeter(perimeter).await;
+            assert!(result.is_ok());
+        });
     }
 
     #[test]
     fn test_metrics_collection() {
-        let config = PerimeterConfig::default();
-        let manager = SecurityPerimetersManager::new(config).unwrap();
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let config = PerimeterConfig::default();
+            let manager = SecurityPerimetersManager::new(config).unwrap();
 
-        let metrics = manager.get_metrics().await;
-        assert!(metrics.is_ok());
+            let metrics = manager.get_metrics().await;
+            assert!(metrics.is_ok());
 
-        let metrics = metrics.unwrap();
-        assert_eq!(metrics.total_perimeters, 0);
+            let metrics = metrics.unwrap();
+            assert_eq!(metrics.total_perimeters, 0);
+        });
     }
 }
