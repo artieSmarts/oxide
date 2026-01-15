@@ -370,11 +370,6 @@ pub mod rustfft;
 #[cfg(feature = "custom_storage")]
 pub mod custom_tokio;
 
-// Memory systems
-pub mod memory_system;
-pub mod memory_system_compilation_test;
-pub mod memory_system_test;
-
 // Comprehensive security
 pub mod comprehensive_security_tests;
 pub mod connection_engine_tests;
