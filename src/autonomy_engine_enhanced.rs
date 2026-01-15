@@ -9,9 +9,6 @@
 
 use crate::adaptation_engine::AdaptationEngine;
 use crate::ai_assistant::{AutonomyLevel as ExistingAutonomyLevel, DomainAutonomy, PrivacyConsent};
-use crate::ai_security::ai_security_framework::{
-    ThreatDetectionResult, ThreatSeverity, ThreatType,
-};
 use crate::autonomous_optimization_engine::PerformanceBaseline;
 use crate::autonomy_engine::AutonomyEngine;
 use crate::custom_serde::{Deserialize, Serialize, SerializeSeq};
@@ -35,6 +32,9 @@ use crate::missing_types::{
     VolumeAnomalyDetector, VulnerabilityLandscape,
 };
 use crate::privacy_enforcement::{PrivacyEnforcementLayer, PrivacyLevel};
+use crate::security::ThreatDetectionResult;
+use crate::security::ThreatSeverity;
+use crate::security::ThreatType;
 use crate::security_integration_enhanced::{
     ConflictResolution, ExecutionMonitor, ResourceAllocator,
 };
