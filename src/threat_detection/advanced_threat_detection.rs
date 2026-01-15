@@ -1192,7 +1192,10 @@ impl AdvancedThreatDetectionSystem {
 
             if !threat_indicators.is_empty() {
                 let detection = AdvancedThreatDetectionResult {
-                    detection_id: format!("supply_chain_{}", std::time::SystemTime::now().timestamp_nanos()),
+                    detection_id: format!(
+                        "supply_chain_{}",
+                        std::time::SystemTime::now().timestamp_nanos()
+                    ),
                     threat_type: AdvancedThreatType::SupplyChainAttack,
                     severity: SecuritySeverity::High,
                     confidence_score: 0.8,
@@ -1265,7 +1268,7 @@ impl AdvancedThreatDetectionSystem {
                             indicator_id: format!("ml_anomaly_{}", event.event_id),
                             indicator_type: ThreatIndicatorType::BehavioralPattern,
                             value: "ML-detected anomaly".to_string(),
-                            context: crate::json!({"model_id": model_id, "anomaly_score": anomaly_score}),
+                            context: serde_json::json!({"model_id": model_id, "anomaly_score": anomaly_score}),
                             confidence: anomaly_score,
                             first_seen: event.timestamp,
                             last_seen: Some(event.timestamp),
