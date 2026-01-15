@@ -92,6 +92,7 @@ pub mod simd_mandatory;
 pub mod social_engine;
 pub mod sync_protocol;
 pub mod system_resource_scoring;
+pub mod utils;
 
 // Environmental
 pub mod ecological_ecosystem_advocacy;
