@@ -134,19 +134,18 @@ impl EventLoop {
     /// Run the event loop
     pub async fn run(mut self) {
         loop {
-            select! {
-                event = self.receiver.recv() => {
-                    match event {
-                        Some(event) => self.handle_event(event).await,
-                        None => break,
-                    }
-                }
-                js_event = self.js_receiver.recv() => {
-                    match js_event {
-                        Some(js_event) => self.handle_js_event(js_event).await,
-                        None => {}
-                    }
-                }
+            let mut rx_fut = Box::pin(self.receiver.recv());
+            let mut js_rx_fut = Box::pin(self.js_receiver.recv());
+
+            match crate::custom_tokio::select(&mut rx_fut, &mut js_rx_fut).await {
+                Ok(event) => match event {
+                    Some(event) => self.handle_event(event).await,
+                    None => break,
+                },
+                Err(js_event) => match js_event {
+                    Some(js_event) => self.handle_js_event(js_event).await,
+                    None => {}
+                },
             }
         }
     }

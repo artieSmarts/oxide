@@ -1,10 +1,10 @@
-//! Phase 3: Enterprise Security Governance Framework
-//!
-//! Implements comprehensive security governance, policy management, risk assessment,
-//! compliance monitoring, and security audit capabilities for enterprise security.
-//!
-//! This module provides security governance framework with policy management,
-//! risk assessment capabilities, compliance monitoring, and security audit trails.
+// Phase 3: Enterprise Security Governance Framework
+//
+// Implements comprehensive security governance, policy management, risk assessment,
+// compliance monitoring, and security audit capabilities for enterprise security.
+//
+// This module provides security governance framework with policy management,
+// risk assessment capabilities, compliance monitoring, and security audit trails.
 
 use std::collections::{HashMap, HashSet, BTreeMap};
 use std::sync::{Arc, Mutex};
