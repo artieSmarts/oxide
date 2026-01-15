@@ -98,12 +98,6 @@ pub struct SecurityLogEntry {
 }
 
 #[derive(Debug, Clone)]
-pub struct SecurityAuditLogger {
-    pub logger_id: String,
-    pub logs: Vec<SecurityLogEntry>,
-}
-
-#[derive(Debug, Clone)]
 pub struct HealingExecutionEngine {
     pub engine_id: String,
     pub execution_queue: Vec<HealingExecution>,
