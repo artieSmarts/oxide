@@ -9,6 +9,7 @@ use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
+use super::chaos_engineering::RollbackPlan;
 use super::resilience_types::*;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};

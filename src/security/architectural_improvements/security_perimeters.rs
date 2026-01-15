@@ -14,11 +14,11 @@ use std::time::{Duration, Instant, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
-use super::defense_in_depth_core::*;
-use super::resilience_types::{EnforcementLevel, ViolationAction, ComparisonOperator};
-use super::zero_trust_engine::ConditionType;
-use super::enterprise_security_governance::EscalationRule;
 use super::defense_in_depth_core::EncryptionLevel;
+use super::defense_in_depth_core::*;
+use super::enterprise_security_governance::EscalationRule;
+use super::resilience_types::{ComparisonOperator, EnforcementLevel, ViolationAction};
+use super::zero_trust_engine::ConditionType;
 use crate::error_unified::{OxideError, OxideResult};
 use crate::security_integration_enhanced::AuditRequirement;
 
@@ -1828,9 +1828,7 @@ impl SecurityPerimetersManager {
 
         // Initialize default perimeters
         let rt = crate::custom_tokio::Runtime::new()?;
-        rt.block_on(async {
-            manager.initialize_default_perimeters().await
-        })?;
+        rt.block_on(async { manager.initialize_default_perimeters().await })?;
 
         info!("Security Perimeters and Micro-Segmentation Manager initialized successfully");
         Ok(manager)

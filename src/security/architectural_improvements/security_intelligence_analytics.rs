@@ -12,9 +12,11 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 use super::advanced_security_monitoring::*;
+use super::resilience_types::{
+    ComparisonOperator, EnforcementLevel, SizeThreshold, ViolationAction,
+};
 use super::scalable_security_architecture::*;
 use super::security_orchestration_platform::*;
-use super::resilience_types::{SizeThreshold, EnforcementLevel, ViolationAction, ComparisonOperator};
 use crate::custom_rand::random;
 use crate::error_unified::{OxideError, OxideResult};
 
