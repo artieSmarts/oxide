@@ -45,7 +45,7 @@ pub use crate::graphics::{Pipeline as RenderingPipeline, Texture};
 pub use crate::layout::LayoutEngine;
 pub use crate::navigation_assistant::NavigationAssistant;
 pub use crate::rendering::LayoutTree;
-pub use crate::security::SecurityManager;
+pub use crate::unified::SecurityManager;
 
 // Main WebEngine struct
 // HTML parser consolidated into unified frameworks
