@@ -77,7 +77,6 @@ mod edge_case_tests {
 
     #[test]
     fn test_max_values() {
-        // Demonstrate testing with boundary values
         assert_eq!(add(i32::MAX, 0), i32::MAX);
     }
 
@@ -100,7 +99,6 @@ mod async_demo_tests {
 
     #[tokio::test]
     async fn test_async_computation() {
-        // Simulate async computation
         let result = tokio::task::spawn_blocking(|| 2 + 2).await.unwrap();
 
         assert_eq!(result, 4);
@@ -112,9 +110,7 @@ mod async_demo_tests {
 mod property_tests {
     use super::*;
 
-    // Note: This would typically use proptest or quickcheck
-    // Demonstrating the concept with manual tests
-
+    // Manual property tests demonstrating invariant testing
     #[test]
     fn test_addition_is_commutative() {
         for i in -100..=100 {
