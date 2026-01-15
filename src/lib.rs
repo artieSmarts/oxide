@@ -23,6 +23,7 @@ pub mod custom_serde;
 pub mod custom_serde_json;
 pub mod custom_sha2;
 pub mod custom_tokio;
+pub mod custom_threshold_sharing;
 pub mod distributed_consensus;
 pub mod dom;
 pub mod event_loop;
