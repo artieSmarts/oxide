@@ -86,6 +86,7 @@ pub mod ui_framework;
 pub mod unified;
 pub mod universal_model_sciences_knowledge_graph;
 pub mod utils;
+pub mod video_player;
 pub mod vision;
 
 // Re-export tokio types
