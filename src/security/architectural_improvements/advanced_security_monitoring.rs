@@ -1248,15 +1248,6 @@ pub enum ArchiveStrategy {
     NoArchive,
 }
 
-#[derive(Debug, Clone)]
-pub struct CorrelationRule {
-    pub rule_id: String,
-    pub rule_name: String,
-    pub correlation_conditions: Vec<CorrelationCondition>,
-    pub action_type: CorrelationAction,
-    pub priority: u32,
-}
-
 // Implementation
 
 impl AdvancedSecurityMonitoringEngine {
