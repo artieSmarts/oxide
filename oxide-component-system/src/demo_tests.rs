@@ -110,7 +110,6 @@ mod async_demo_tests {
 mod property_tests {
     use super::*;
 
-    // Manual property tests demonstrating invariant testing
     #[test]
     fn test_addition_is_commutative() {
         for i in -100..=100 {
