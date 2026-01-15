@@ -20,6 +20,7 @@ use super::resilience_types::{
     CoordinationType, DependencyType, RecoveryCommunicationType, CommunicationStatus,
     RecoveryPhase, StepStatus, RecoverySessionStatus, LessonCategory,
     ImpactLevel, RecoveryPlan, RecoveryTask, RecoveryOrchestrator, RollbackStep, RollbackAction,
+    RecoveryStepType, RecoveryIssueType, ValidationDetailResult, MessageType,
 };
 use crate::custom_rand::random;
 use crate::custom_serde::{Deserialize, Serialize};
