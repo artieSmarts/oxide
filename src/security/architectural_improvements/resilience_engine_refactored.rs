@@ -11,11 +11,14 @@ use std::time::{Duration, SystemTime};
 use crate::custom_log;
 
 // Use explicit imports to avoid ambiguity
-use super::chaos_engineering::{ChaosEngineeringOrchestrator, ResilienceConfig, ResourceRequirements, ChaosExperiment};
-use super::disaster_recovery::{DisasterRecoveryCoordinator, RecoveryOrchestrator, RecoveryPlan};
+use super::chaos_engineering::{ChaosEngineeringOrchestrator, ResilienceConfig, ResourceRequirements, ChaosExperiment, ExperimentResults};
+use super::disaster_recovery::{DisasterRecoveryCoordinator, RecoveryCoordinationManager, RecoveryResult};
+use super::resilience_types::{RecoveryOrchestrator, RecoveryPlan};
 use super::resilience_types::*;
-use super::automated_failover::{AutomatedFailoverManager, FailoverStrategy, FailoverType};
-use super::self_healing_complete::{SelfHealingInfrastructureManager, HealingPolicy};
+use super::automated_failover::{AutomatedFailoverManager, FailoverResult};
+use super::resilience_types::{FailoverStrategy, FailoverType};
+use super::self_healing_complete::{SelfHealingInfrastructureManager, SystemHealthReport, HealthAlertManager, RecoveryExecutionEngine, RecoveryExecutionQueue, RecoveryResourceCoordinator, RecoveryPriorityHandler, RecoveryResourceAllocationManager, RecoveryScheduler, RecoveryConflictResolver};
+use super::self_healing::HealingPolicy;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult}; // Using the complete self-healing implementation
 

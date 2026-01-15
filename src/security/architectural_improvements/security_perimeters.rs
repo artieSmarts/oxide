@@ -16,6 +16,9 @@ use crate::custom_log;
 
 use super::defense_in_depth_core::*;
 use super::resilience_types::{EnforcementLevel, ViolationAction, ComparisonOperator};
+use super::zero_trust_engine::ConditionType;
+use super::enterprise_security_governance::EscalationRule;
+use super::defense_in_depth_core::EncryptionLevel;
 use crate::error_unified::{OxideError, OxideResult};
 
 /// Security Perimeters and Micro-Segmentation Manager
@@ -694,7 +697,7 @@ pub struct CommunicationChannel {
     pub target_perimeter: String,
     pub channel_type: ChannelType,
     pub security_level: SecurityLevel,
-    pub encryption_algorithm: EncryptionAlgorithm,
+    pub encryption_algorithm: EncryptionLevel,
     pub authentication_method: AuthenticationMethod,
 }
 

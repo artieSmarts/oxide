@@ -15,6 +15,7 @@ use std::time::{Duration, Instant, SystemTime};
 use crate::custom_log;
 
 use super::resilience_engine::*;
+use super::chaos_engineering::RiskFactor;
 use crate::error_unified::{OxideError, OxideResult};
 
 /// Security Orchestration Platform

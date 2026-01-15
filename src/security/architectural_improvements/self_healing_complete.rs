@@ -23,6 +23,7 @@ use super::self_healing::{
 use crate::custom_rand::random;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
+use super::security_orchestration_platform::ActionExecutionResult;
 
 #[derive(Debug, Clone)]
 pub struct LearningPatternAnalysis {

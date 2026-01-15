@@ -73,6 +73,7 @@ pub use super::resilience_types::{
     EnforcementAction,
     ConflictResolver,
     ConflictPolicy,
+    HealingAction,
     ConflictResolutionStrategy,
     ViolationAction,
     ValidationCriteria,
@@ -83,7 +84,7 @@ pub use super::resilience_types::{
 };
 
 // Re-export key structs (not types)
-pub use super::resilience_engine_refactored::ResilienceEngine;
+pub use super::resilience_engine_refactored::{ResilienceEngine, ComponentHealthReport};
 pub use super::chaos_engineering::ChaosEngineeringOrchestrator;
 pub use super::disaster_recovery::DisasterRecoveryCoordinator;
 pub use super::automated_failover::AutomatedFailoverManager;
