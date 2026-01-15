@@ -531,9 +531,11 @@ impl ComprehensiveSecurityMonitor {
                 description: format!("Status changed from {:?} to {:?}", old_status, status),
                 actor: None,
                 metadata: if let Some(note) = notes {
-                    crate::json!( {"notes" => note} )
+                    let mut m = std::collections::HashMap::new();
+                    m.insert("notes".to_string(), note.into());
+                    crate::custom_serde_json::Value::Object(m)
                 } else {
-                    crate::json!({})
+                    crate::custom_serde_json::Value::Object(std::collections::HashMap::new())
                 },
             });
 
@@ -690,7 +692,7 @@ impl ComprehensiveSecurityMonitor {
                 session.matched_conditions.extend(matched_conditions);
 
                 // Check if correlation threshold is met
-                if session.events.len() >= rule.threshold {
+                if session.events.len() >= rule.threshold as usize {
                     self.trigger_correlation_incident(session, rule).await?;
                 }
             }
@@ -1398,7 +1400,7 @@ mod tests {
             source: SecurityEventSource::AuthenticationSystem,
             severity: SecuritySeverity::Medium,
             description: "Test security event".to_string(),
-            details: crate::json! {"test" => true},
+            details: crate::json!({"test" => true}),
             correlation_id: None,
             affected_assets: vec!["test_system".to_string()],
             indicators: vec![],
@@ -1466,7 +1468,7 @@ mod tests {
             source: "threat_intel_feed".to_string(),
             first_seen: Instant::now(),
             last_seen: Some(Instant::now()),
-            context: crate::json! {"tags" => ["malware", "botnet"]},
+            context: crate::json!({"tags" => ["malware", "botnet"]}),
         };
 
         let result = monitor.add_threat_intelligence(indicator).await;

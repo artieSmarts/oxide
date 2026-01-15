@@ -267,7 +267,7 @@ impl ModelIntegrityVerifier {
                 let mut hasher = Blake3::new();
                 hasher.update(data);
                 let result = hasher.finalize();
-                Ok(hex::encode(result))
+                Ok(crate::custom_hex::encode(&result))
             }
         }
     }
@@ -318,10 +318,10 @@ impl ModelIntegrityVerifier {
             registration_time: Instant::now(),
             metadata: {
                 let mut m = std::collections::HashMap::new();
-                m.insert("model_type".to_string(), "test");
-                m.insert("version".to_string(), "1.0.0");
-                m.insert("created_by".to_string(), "system");
-                m
+                m.insert("model_type".to_string(), "test".into());
+                m.insert("version".to_string(), "1.0.0".into());
+                m.insert("created_by".to_string(), "system".into());
+                crate::custom_serde_json::Value::Object(m)
             },
         };
 
@@ -343,31 +343,43 @@ impl ModelIntegrityVerifier {
             .values()
             .map(|entry| {
                 let mut m = std::collections::HashMap::new();
-                m.insert("model_id".to_string(), entry.model_id.clone());
+                m.insert("model_id".to_string(), entry.model_id.clone().into());
                 m.insert(
                     "expected_hash".to_string(),
-                    entry.expected_hash[..16].to_vec(),
+                    entry.expected_hash[..16].to_string().into(),
                 );
-                m.insert("public_key_id".to_string(), entry.public_key_id.clone());
+                m.insert(
+                    "public_key_id".to_string(),
+                    entry.public_key_id.clone().into(),
+                );
                 m.insert(
                     "registration_time".to_string(),
-                    entry.registration_time.elapsed().as_secs(),
+                    entry.registration_time.elapsed().as_secs().into(),
                 );
                 m.insert("metadata".to_string(), entry.metadata.clone());
-                m
+                crate::custom_serde_json::Value::Object(m)
             })
             .collect();
 
         let mut result = std::collections::HashMap::new();
-        result.insert("total_models".to_string(), registry.len());
-        result.insert("cached_verifications".to_string(), cache.len());
+        result.insert("total_models".to_string(), (registry.len() as u64).into());
+        result.insert(
+            "cached_verifications".to_string(),
+            (cache.len() as u64).into(),
+        );
         result.insert(
             "hash_algorithm".to_string(),
-            format!("{:?}", self.hash_algorithm),
+            format!("{:?}", self.hash_algorithm).into(),
         );
-        result.insert("cache_ttl_seconds".to_string(), self.cache_ttl.as_secs());
-        result.insert("models".to_string(), models);
-        Ok(result)
+        result.insert(
+            "cache_ttl_seconds".to_string(),
+            self.cache_ttl.as_secs().into(),
+        );
+        result.insert(
+            "models".to_string(),
+            crate::custom_serde_json::Value::Array(models),
+        );
+        Ok(crate::custom_serde_json::Value::Object(result))
     }
 
     /// Clear verification cache

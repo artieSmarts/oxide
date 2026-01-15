@@ -46,7 +46,7 @@ pub mod aead {
             if key.len() != 32 {
                 return Err(Error::InvalidKeyLength);
             }
-            LessSafeKey::new(UnboundKey::new(key))
+            LessSafeKey::new(UnboundKey::new(key)?)
         }
     }
 
@@ -206,7 +206,7 @@ pub mod rand {
 
     impl SecureRandom for SystemRandom {
         fn fill(&self, data: &mut [u8]) -> Result<(), Error> {
-            getrandom::getrandom(data).map_err(|_| Error::InvalidKeyLength)
+            super::getrandom(data).map_err(|_| Error::InvalidKeyLength)
         }
     }
 

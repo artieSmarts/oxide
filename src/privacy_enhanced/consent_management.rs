@@ -844,75 +844,81 @@ mod tests {
     use super::*;
 
     #[test]
-    async fn test_consent_granting() {
-        let config = ConsentConfig::default();
-        let system = ConsentManagementSystem::new(config).await.unwrap();
+    fn test_consent_granting() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let config = ConsentConfig::default();
+            let system = ConsentManagementSystem::new(config).await.unwrap();
 
-        let request = ConsentRequest {
-            user_id: "user123".to_string(),
-            consent_type: ConsentType::Personalization,
-            action: ConsentAction::Granted,
-            legal_basis: "User consent".to_string(),
-            expiry_period: Some(Duration::from_secs(86400)),
-            metadata: crate::json!({"source": "web_form"}),
-        };
+            let request = ConsentRequest {
+                user_id: "user123".to_string(),
+                consent_type: ConsentType::Personalization,
+                action: ConsentAction::Granted,
+                legal_basis: "User consent".to_string(),
+                expiry_period: Some(Duration::from_secs(86400)),
+                metadata: crate::json!({"source" => "web_form"}),
+            };
 
-        let result = system
-            .grant_consent(request, Some("192.168.1.1".to_string()))
-            .await;
-        assert!(result.is_ok());
+            let result = system
+                .grant_consent(request, Some("192.168.1.1".to_string()))
+                .await;
+            assert!(result.is_ok());
 
-        let has_consent = system
-            .has_valid_consent("user123", &ConsentType::Personalization)
-            .await;
-        assert!(has_consent.is_ok());
-        assert!(has_consent.unwrap());
+            let has_consent = system
+                .has_valid_consent("user123", &ConsentType::Personalization)
+                .await;
+            assert!(has_consent.is_ok());
+            assert!(has_consent.unwrap());
+        });
     }
 
     #[test]
-    async fn test_consent_withdrawal() {
-        let config = ConsentConfig::default();
-        let system = ConsentManagementSystem::new(config).await.unwrap();
+    fn test_consent_withdrawal() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let config = ConsentConfig::default();
+            let system = ConsentManagementSystem::new(config).await.unwrap();
 
-        let request = ConsentRequest {
-            user_id: "user123".to_string(),
-            consent_type: ConsentType::Personalization,
-            action: ConsentAction::Granted,
-            legal_basis: "User consent".to_string(),
-            expiry_period: None,
-            metadata: crate::json!({}),
-        };
+            let request = ConsentRequest {
+                user_id: "user123".to_string(),
+                consent_type: ConsentType::Personalization,
+                action: ConsentAction::Granted,
+                legal_basis: "User consent".to_string(),
+                expiry_period: None,
+                metadata: crate::json!({}),
+            };
 
-        system.grant_consent(request, None).await.unwrap();
+            system.grant_consent(request, None).await.unwrap();
 
-        let result = system
-            .withdraw_consent("user123", &ConsentType::Personalization, None)
-            .await;
-        assert!(result.is_ok());
+            let result = system
+                .withdraw_consent("user123", &ConsentType::Personalization, None)
+                .await;
+            assert!(result.is_ok());
 
-        let has_consent = system
-            .has_valid_consent("user123", &ConsentType::Personalization)
-            .await;
-        assert!(has_consent.is_ok());
-        assert!(!has_consent.unwrap());
+            let has_consent = system
+                .has_valid_consent("user123", &ConsentType::Personalization)
+                .await;
+            assert!(has_consent.is_ok());
+            assert!(!has_consent.unwrap());
+        });
     }
 
     #[test]
-    async fn test_data_purpose_registration() {
-        let config = ConsentConfig::default();
-        let system = ConsentManagementSystem::new(config).await.unwrap();
+    fn test_data_purpose_registration() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let config = ConsentConfig::default();
+            let system = ConsentManagementSystem::new(config).await.unwrap();
 
-        let purpose = DataPurpose {
-            purpose_id: "test_purpose".to_string(),
-            name: "Test Purpose".to_string(),
-            description: "A test data purpose".to_string(),
-            required_consent_types: vec![ConsentType::Essential],
-            retention_period: Duration::from_secs(86400),
-            data_categories: vec![DataCategory::PersonalIdentifiers],
-            processing_basis: ProcessingBasis::Consent,
-        };
+            let purpose = DataPurpose {
+                purpose_id: "test_purpose".to_string(),
+                name: "Test Purpose".to_string(),
+                description: "A test data purpose".to_string(),
+                required_consent_types: vec![ConsentType::Essential],
+                retention_period: Duration::from_secs(86400),
+                data_categories: vec![DataCategory::PersonalIdentifiers],
+                processing_basis: ProcessingBasis::Consent,
+            };
 
-        let result = system.register_data_purpose(purpose).await;
-        assert!(result.is_ok());
+            let result = system.register_data_purpose(purpose).await;
+            assert!(result.is_ok());
+        });
     }
 }

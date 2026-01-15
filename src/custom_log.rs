@@ -170,23 +170,27 @@ macro_rules! error {
     (target: $target:expr, $($arg:tt)*) => {
         let lvl = $crate::custom_log::Level::Error;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
     ($($arg:tt)*) => {
         let lvl = $crate::custom_log::Level::Error;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
 }
@@ -196,23 +200,27 @@ macro_rules! warn {
     (target: $target:expr, $($arg:tt)*) => {
         let lvl = $crate::custom_log::Level::Warn;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
     ($($arg:tt)*) => {
         let lvl = $crate::custom_log::Level::Warn;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
 }
@@ -222,23 +230,27 @@ macro_rules! info {
     (target: $target:expr, $($arg:tt)*) => {
         let lvl = $crate::custom_log::Level::Info;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
     ($($arg:tt)*) => {
         let lvl = $crate::custom_log::Level::Info;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
 }
@@ -248,23 +260,27 @@ macro_rules! debug {
     (target: $target:expr, $($arg:tt)*) => {
         let lvl = $crate::custom_log::Level::Debug;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
     ($($arg:tt)*) => {
         let lvl = $crate::custom_log::Level::Debug;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
 }
@@ -274,23 +290,27 @@ macro_rules! trace {
     (target: $target:expr, $($arg:tt)*) => {
         let lvl = $crate::custom_log::Level::Trace;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
     ($($arg:tt)*) => {
         let lvl = $crate::custom_log::Level::Trace;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
 }
@@ -300,23 +320,27 @@ macro_rules! log {
     (target: $target:expr, $lvl:expr, $($arg:tt)*) => {
         let lvl = $lvl;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, $target, format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
     ($lvl:expr, $($arg:tt)*) => {
         let lvl = $lvl;
         if lvl <= $crate::custom_log::Level::Info {
-            let record = $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
-                .module_path(module_path!())
-                .file(file!())
-                .line(line!())
-                .build();
-            $crate::custom_log::logger().log(&record);
+            let record = unsafe {
+                $crate::custom_log::RecordBuilder::new(lvl, module_path!(), format_args!($($arg)*))
+                    .module_path(module_path!())
+                    .file(file!())
+                    .line(line!())
+                    .build()
+            };
+            unsafe { $crate::custom_log::logger().log(&record); }
         }
     };
 }

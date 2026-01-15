@@ -1828,7 +1828,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     type Error = crate::custom_serde::Error;
 
     fn deserialize_any<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1836,7 +1836,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_bool<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1856,7 +1856,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_i8<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1865,7 +1865,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_i16<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1874,7 +1874,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_i32<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1883,7 +1883,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_i64<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1892,7 +1892,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_u8<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1901,7 +1901,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_u16<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1910,7 +1910,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_u32<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1919,7 +1919,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_u64<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1928,7 +1928,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_f32<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1937,7 +1937,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_f64<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1946,7 +1946,7 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_char<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
@@ -1961,12 +1961,21 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_str<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
         let s = self.parse_string()?;
-        visitor.visit_str(&s)
+        visitor
+            .visit_str(&s)
+            .map_err(|e| crate::custom_serde::Error::custom(e.to_string()))
+    }
+
+    fn deserialize_string<V: crate::custom_serde::Visitor<'de>>(
+        self,
+        visitor: V,
+    ) -> Result<V::Value, Self::Error> {
+        self.deserialize_str(visitor)
     }
 
     fn deserialize_bytes<V: crate::custom_serde::Visitor<'de>>(
@@ -1978,27 +1987,40 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
         ))
     }
 
-    fn deserialize_option<V: crate::custom_serde::Visitor<'de>>(
+    fn deserialize_byte_buf<V: crate::custom_serde::Visitor<'de>>(
         self,
+        visitor: V,
+    ) -> Result<V::Value, Self::Error> {
+        self.deserialize_bytes(visitor)
+    }
+
+    fn deserialize_option<V: crate::custom_serde::Visitor<'de>>(
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
         if self.input[self.pos..].starts_with("null") {
             self.pos += 4;
-            visitor.visit_none()
+            visitor
+                .visit_none()
+                .map_err(|e| crate::custom_serde::Error::custom(e.to_string()))
         } else {
-            visitor.visit_some(self)
+            visitor
+                .visit_some(self)
+                .map_err(|e| crate::custom_serde::Error::custom(e.to_string()))
         }
     }
 
     fn deserialize_unit<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
         if self.input[self.pos..].starts_with("null") {
             self.pos += 4;
-            visitor.visit_unit()
+            visitor
+                .visit_unit()
+                .map_err(|e| crate::custom_serde::Error::custom(e.to_string()))
         } else {
             Err(crate::custom_serde::Error::custom(
                 "expected null".to_string(),
@@ -2034,14 +2056,16 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_seq<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         _len: Option<usize>,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
         let value = self.parse_value()?;
         match value {
-            Value::Array(arr) => visitor.visit_seq(ArrayAccess { arr, index: 0 }),
+            Value::Array(arr) => visitor
+                .visit_seq(ArrayAccess { arr, index: 0 })
+                .map_err(|e| crate::custom_serde::Error::custom(e.to_string())),
             _ => Err(crate::custom_serde::Error::custom(
                 "expected array".to_string(),
             )),
@@ -2057,14 +2081,16 @@ impl<'de> Deserializer<'de> for JsonDeserializer<'de> {
     }
 
     fn deserialize_map<V: crate::custom_serde::Visitor<'de>>(
-        self,
+        mut self,
         _len: Option<usize>,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
         self.skip_whitespace();
         let value = self.parse_value()?;
         match value {
-            Value::Object(obj) => visitor.visit_map(ObjectAccess { obj, iter: None }),
+            Value::Object(obj) => visitor
+                .visit_map(ObjectAccess { obj, iter: None })
+                .map_err(|e| crate::custom_serde::Error::custom(e.to_string())),
             _ => Err(crate::custom_serde::Error::custom(
                 "expected object".to_string(),
             )),
@@ -2110,7 +2136,7 @@ impl<'de> crate::custom_serde::SeqAccess<'de> for ArrayAccess {
         if self.index < self.arr.len() {
             let value = self.arr[self.index].take();
             self.index += 1;
-            T::deserialize(JsonDeserializer::new(&format!("{}", value)))
+            T::deserialize(JsonDeserializer::new(&format!("{}", value))).map(Some)
         } else {
             Ok(None)
         }
@@ -2134,7 +2160,7 @@ impl<'de> crate::custom_serde::MapAccess<'de> for ObjectAccess<'de> {
             self.iter = Some(self.obj.iter());
         }
         if let Some((key, _)) = self.iter.as_mut().unwrap().next() {
-            K::deserialize(JsonDeserializer::new(key))
+            K::deserialize(JsonDeserializer::new(key)).map(Some)
         } else {
             Ok(None)
         }
@@ -2155,35 +2181,6 @@ impl<'de> crate::custom_serde::MapAccess<'de> for ObjectAccess<'de> {
 // ============================================================================
 // JSON Helper Functions
 // ============================================================================
-
-/// Macro to create JSON values
-/// Supports "key" => value syntax
-#[macro_export]
-macro_rules! json {
-    // Multiple key-value pairs: json!({ "key" => value, "key2" => value2 })
-    ({ $($key:expr => $value:expr),+ $(,)? }) => {
-        {
-            #[allow(unused_mut)]
-            let mut map = std::collections::HashMap::new();
-            $(
-                map.insert($key.to_string(), $value);
-            )+
-            map
-        }
-    };
-    // Single key-value: json!({ "key" => value })
-    ({ $key:expr => $value:expr }) => {
-        std::collections::HashMap::from([($key.to_string(), $value)])
-    };
-    // Empty object: json!({})
-    ({}) => {
-        std::collections::HashMap::new()
-    };
-    // Passthrough for already-built HashMap
-    ($value:expr) => {
-        $value
-    };
-}
 
 pub fn json<T: Into<Value>>(value: T) -> Value {
     value.into()
@@ -2228,3 +2225,66 @@ pub fn from_value<T: Deserialize<'static>>(value: Value) -> Result<T, crate::cus
 // ============================================================================
 // Re-exports
 // ============================================================================
+
+impl Value {
+    pub fn as_object(&self) -> Option<&std::collections::HashMap<String, Value>> {
+        match self {
+            Value::Object(map) => Some(map),
+            _ => None,
+        }
+    }
+}
+
+/// Construct a `serde_json::Value` from a JSON literal.
+#[macro_export]
+macro_rules! json {
+    // null
+    (null) => {
+        $crate::custom_serde_json::Value::Null
+    };
+
+    // array
+    ([ $( $elem:expr ),* $(,)? ]) => {
+        $crate::custom_serde_json::Value::Array(vec![ $( $crate::json!($elem) ),* ])
+    };
+
+    // object
+    ({ $( $tt:tt )* }) => {
+        {
+            let mut object = std::collections::HashMap::new();
+            $crate::json_object!(object $( $tt )*);
+            $crate::custom_serde_json::Value::Object(object)
+        }
+    };
+
+    // primitive
+    ($other:expr) => {
+        $crate::custom_serde_json::Value::from($other)
+    };
+}
+
+// Helper macro for parsing object syntax
+#[macro_export]
+#[doc(hidden)]
+macro_rules! json_object {
+    // Done
+    ($object:ident) => {};
+
+    // Key-value pair with colon
+    ($object:ident $key:tt : $value:tt , $($rest:tt)*) => {
+        $object.insert($key.to_string(), $crate::json!($value));
+        $crate::json_object!($object $($rest)*);
+    };
+    ($object:ident $key:tt : $value:tt) => {
+        $object.insert($key.to_string(), $crate::json!($value));
+    };
+
+    // Key-value pair with arrow (used in some files)
+    ($object:ident $key:tt => $value:tt , $($rest:tt)*) => {
+        $object.insert($key.to_string(), $crate::json!($value));
+        $crate::json_object!($object $($rest)*);
+    };
+    ($object:ident $key:tt => $value:tt) => {
+        $object.insert($key.to_string(), $crate::json!($value));
+    };
+}

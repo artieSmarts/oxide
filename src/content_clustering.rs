@@ -632,7 +632,7 @@ impl FeatureExtractor {
 
         // Content-based features (simplified)
         let hash_string: String = file.hash.iter().map(|b| format!("{:02x}", b)).collect();
-        let hash_bytes = unsafe { crate::custom_hex::decode(&hash_string).unwrap_or_default() };
+        let hash_bytes = crate::custom_hex::decode(&hash_string).unwrap_or_default();
         for byte in hash_bytes.iter().take(16) {
             features.push(*byte as f64 / 255.0);
         }

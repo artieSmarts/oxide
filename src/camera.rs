@@ -343,7 +343,9 @@ struct Camera {
     buffers: Vec<Buffer>,
     width: u32,
     height: u32,
-    format: u32,
+    sizeimage: u32,
+    colorspace: u32,
+    priv_: u32,
 }
 
 impl Camera {
@@ -353,6 +355,10 @@ impl Camera {
 
         // Query capabilities
         let mut cap = v4l2_capability {
+            driver: [0; 16],
+            card: [0; 32],
+            bus_info: [0; 32],
+            version: 0,
             capabilities: 0,
             device_caps: 0,
             reserved: [0; 3],
@@ -377,7 +383,22 @@ impl Camera {
 
         let fmt = v4l2_format {
             type_: 1, // V4L2_BUF_TYPE_VIDEO_CAPTURE
-            fmt: pix,
+            fmt: v4l2_format_union {
+                pix: v4l2_pix_format {
+                    width: 640,
+                    height: 480,
+                    pixelformat: 0x56595559, // V4L2_PIX_FMT_YUYV
+                    field: 1,                // V4L2_FIELD_NONE
+                    bytesperline: 0,
+                    sizeimage: 0,
+                    colorspace: 8, // V4L2_COLORSPACE_SRGB
+                    priv_: 0,
+                    flags: 0,
+                    enc: 0,
+                    quantization: 0,
+                    xfer_func: 0,
+                },
+            },
         };
 
         // Real ioctl call

@@ -2,15 +2,12 @@
 //! Features: AST parser, JIT compiler, bytecode interpreter, DOM binding.
 //! Optimizations: zero-copy strings, SIMD math, lazy evaluation.
 
-#[cfg(feature = "custom_js")]
 use crate::custom_tokio::task;
-#[cfg(feature = "custom_js")]
 use std::collections::HashMap;
-#[cfg(feature = "custom_js")]
 use std::sync::Arc;
 
-/// Custom JavaScript Value type, compatible with boa_engine::JsValue
-#[cfg(feature = "custom_js")]
+/// Custom JavaScript Value type
+
 #[derive(Clone, Debug)]
 pub enum JsValue {
     Null,
@@ -21,11 +18,9 @@ pub enum JsValue {
     Object(HashMap<String, JsValue>),
 }
 
-#[cfg(feature = "custom_js")]
 #[derive(Clone, Debug)]
 pub struct JsResult<T>(Result<T, JsError>);
 
-#[cfg(feature = "custom_js")]
 impl<T> JsResult<T> {
     pub fn ok(value: T) -> Self {
         JsResult(Ok(value))
@@ -35,20 +30,17 @@ impl<T> JsResult<T> {
     }
 }
 
-#[cfg(feature = "custom_js")]
 impl<T> From<Result<T, JsError>> for JsResult<T> {
     fn from(result: Result<T, JsError>) -> Self {
         JsResult(result)
     }
 }
 
-#[cfg(feature = "custom_js")]
 #[derive(Clone, Debug)]
 pub struct JsError {
     message: String,
 }
 
-#[cfg(feature = "custom_js")]
 impl JsError {
     pub fn new(message: &str) -> Self {
         JsError {
@@ -58,7 +50,6 @@ impl JsError {
 }
 
 /// Bytecode instructions
-#[cfg(feature = "custom_js")]
 #[derive(Clone, Debug)]
 enum Bytecode {
     LoadConst(JsValue),
@@ -68,7 +59,6 @@ enum Bytecode {
 }
 
 /// AST Node (simplified)
-#[cfg(feature = "custom_js")]
 #[derive(Clone, Debug)]
 enum AstNode {
     Literal(JsValue),
@@ -76,27 +66,23 @@ enum AstNode {
     Call(String, Vec<AstNode>),
 }
 
-#[cfg(feature = "custom_js")]
 #[derive(Clone, Debug)]
 enum Op {
     Add,
 }
 
 /// JIT Compiled function (placeholder)
-#[cfg(feature = "custom_js")]
 struct JitFunction {
     bytecode: Vec<Bytecode>,
 }
 
 /// Custom JS Context
-#[cfg(feature = "custom_js")]
 #[derive(Clone)]
 pub struct Context {
     globals: HashMap<String, JsValue>,
     dom_binding: Option<Arc<dyn DomBinding>>,
 }
 
-#[cfg(feature = "custom_js")]
 impl Default for Context {
     fn default() -> Self {
         Context {
@@ -106,7 +92,6 @@ impl Default for Context {
     }
 }
 
-#[cfg(feature = "custom_js")]
 impl Context {
     pub fn eval(&mut self, script: &str) -> JsResult<JsValue> {
         // Parse AST
@@ -175,18 +160,15 @@ impl Context {
 }
 
 /// Trait for DOM binding
-#[cfg(feature = "custom_js")]
 pub trait DomBinding: Send + Sync {
     fn get_element(&self, id: &str) -> JsResult<JsValue>;
 }
 
 /// Custom JavaScript engine using optimized runtime.
-#[cfg(feature = "custom_js")]
 pub struct JsEngine {
     context: Context,
 }
 
-#[cfg(feature = "custom_js")]
 impl JsEngine {
     /// Creates a new JavaScript engine instance with a default context.
     pub fn new() -> Self {
@@ -246,38 +228,8 @@ impl JsEngine {
     }
 }
 
-#[cfg(not(feature = "custom_js"))]
-pub use boa_engine::{Context, JsResult, JsValue};
-
-#[cfg(not(feature = "custom_js"))]
-pub struct JsEngine {
-    context: Context,
-}
-
-#[cfg(not(feature = "custom_js"))]
-impl JsEngine {
-    pub fn new() -> Self {
-        Self {
-            context: Context::default(),
-        }
-    }
-
-    pub async fn load_script(&mut self, script: &str) -> JsResult<()> {
-        self.execute_script(script).await?;
-        Ok(())
-    }
-
-    pub async fn execute_script(&mut self, script: &str) -> JsResult<JsValue> {
-        self.context.eval(script)
-    }
-
-    pub async fn set_global(&mut self, name: &str, value: JsValue) -> JsResult<()> {
-        self.context
-            .register_global_property(name, value, boa_engine::property::Attribute::all());
-        Ok(())
-    }
-
-    pub async fn get_dom_placeholder(&mut self) -> JsResult<JsValue> {
-        self.context.eval("({ document: { body: 'placeholder' } })")
+impl Default for JsEngine {
+    fn default() -> Self {
+        JsEngine::new()
     }
 }
