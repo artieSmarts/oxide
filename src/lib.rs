@@ -136,9 +136,7 @@ pub mod compression;
 pub mod constraint_solver;
 pub mod data_import_engine;
 pub mod data_pattern_analysis;
-pub mod decentralized_omni_modal;
 pub mod desktop_capture;
-pub mod distributed_consensus;
 pub mod distributed_storage;
 
 // ML and inference
@@ -191,6 +189,7 @@ pub mod privacy_safe_import;
 
 // Sensors
 pub mod sensors;
+pub mod sensor_fusion;
 
 // Social and interaction
 pub mod interaction_analyzer;
