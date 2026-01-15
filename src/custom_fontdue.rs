@@ -1716,7 +1716,7 @@ pub struct LineMetrics {
 /// Supporting data structures for font table parsing
 
 /// Hhea table (horizontal header)
-#[Clone, Debug, Default]
+#[derive(Clone, Debug, Default)]
 struct HheaTable {
     version: u32,
     ascent: i16,
