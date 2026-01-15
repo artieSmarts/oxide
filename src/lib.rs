@@ -143,7 +143,7 @@ pub mod distributed_storage;
 
 // ML and inference
 pub mod advanced_zkp;
-pub mod artie_avatar;
+pub mod ai_ml;
 pub mod async_gats;
 
 // Error handling
