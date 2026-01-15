@@ -222,7 +222,6 @@ pub struct v4l2_plane {
 }
 
 #[repr(C)]
-#[derive()]
 pub union v4l2_plane_m {
     pub mem_offset: u32,
     pub userptr: *mut std::os::raw::c_ulong,
