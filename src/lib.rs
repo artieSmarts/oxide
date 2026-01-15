@@ -73,14 +73,14 @@ pub mod ml_consolidated;
 pub mod networking;
 pub mod rendering;
 pub mod security;
+pub mod security_automation;
+pub mod security_integration_enhanced;
+pub mod security_integration_standalone;
+pub mod security_monitoring;
 pub mod security_traits;
 pub mod setup;
 pub mod storage;
-pub mod tls;
-pub mod tls_cert;
-pub mod tls_core;
-pub mod tls_crypto;
-pub mod tls_revocation;
+pub mod threat_detection;
 pub mod ui;
 pub mod ui_framework;
 pub mod unified;
@@ -91,6 +91,8 @@ pub mod universal_model_sciences_knowledge_graph;
 pub mod universal_model_triangle_example;
 pub mod utils;
 pub mod vision;
+pub mod web_content_integration;
+pub mod zero_trust;
 
 // Re-export tokio types
 pub use custom_tokio::Runtime;
