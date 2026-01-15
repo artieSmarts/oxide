@@ -8,9 +8,6 @@
 //! - Biometric security integration
 //! - Autonomous response coordination
 
-use crate::ai_security::ai_security_framework::{
-    ThreatDetectionResult, ThreatSeverity, ThreatType,
-};
 use crate::autonomy_engine_enhanced::{
     AIThreatAnalysisResult, AutonomousResponseResult, EnhancedAutonomyEngine,
 };
@@ -27,6 +24,9 @@ use crate::privacy_enforcement::{
     PrivacyContext, PrivacyEnforcementLayer, PrivacyLevel, PrivacyWrapped,
 };
 use crate::privacy_safe_import::{PrivacySafeImportConfig, PrivacySafeImportManager};
+use crate::security::ThreatDetectionResult;
+use crate::security::ThreatSeverity;
+use crate::security::ThreatType;
 use crate::zero_trust::zero_trust_core::{
     ZeroTrustArchitecture as ZeroTrustSecurityEngine, ZeroTrustVerificationResult,
 };

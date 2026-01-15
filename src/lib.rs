@@ -2,6 +2,8 @@
 // Auto-generated module declarations
 
 // Core modules - these must be declared first
+#[macro_use]
+pub mod custom_log;
 pub mod ai_assistant;
 pub mod big_int;
 pub mod camera;
@@ -175,7 +177,6 @@ pub mod custom_fontdue;
 pub mod custom_html_parser;
 pub mod custom_libloading;
 pub mod custom_libvpx;
-pub mod custom_log;
 pub mod custom_lru;
 pub mod custom_once_cell;
 pub mod custom_reqwest_compression;
