@@ -1666,7 +1666,7 @@ pub struct Token {
     pub line: usize,
 }
 
-#[Clone, Debug, PartialEq, Copy]
+#[derive(Clone, Debug, PartialEq, Copy)]
 pub enum TokenType {
     // Single-character tokens
     LeftParen,
@@ -1704,7 +1704,7 @@ pub enum TokenType {
     GreaterEqual,
     Less,
     LessEqual,
-    
+
     // Compound assignment operators
     PlusEqual,
     MinusEqual,
@@ -1722,7 +1722,7 @@ pub enum TokenType {
     AmpersandEqual,
     PipeEqual,
     CaretEqual,
-    
+
     // Shift and logical operators
     LeftShift,
     RightShift,
