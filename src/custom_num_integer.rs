@@ -23,51 +23,91 @@ impl Integer for u64 {}
 impl Integer for usize {}
 
 impl Euclidean for i8 {
-    fn div_euclid(&self, rhs: &Self) -> Self { self / *rhs }
-    fn rem_euclid(&self, rhs: &Self) -> Self { self % *rhs }
+    fn div_euclid(&self, rhs: &Self) -> Self {
+        self / *rhs
+    }
+    fn rem_euclid(&self, rhs: &Self) -> Self {
+        self % *rhs
+    }
 }
 
 impl Euclidean for i16 {
-    fn div_euclid(&self, rhs: &Self) -> Self { self / *rhs }
-    fn rem_euclid(&self, rhs: &Self) -> Self { self % *rhs }
+    fn div_euclid(&self, rhs: &Self) -> Self {
+        self / *rhs
+    }
+    fn rem_euclid(&self, rhs: &Self) -> Self {
+        self % *rhs
+    }
 }
 
 impl Euclidean for i32 {
-    fn div_euclid(&self, rhs: &Self) -> Self { self / *rhs }
-    fn rem_euclid(&self, rhs: &Self) -> Self { self % *rhs }
+    fn div_euclid(&self, rhs: &Self) -> Self {
+        self / *rhs
+    }
+    fn rem_euclid(&self, rhs: &Self) -> Self {
+        self % *rhs
+    }
 }
 
 impl Euclidean for i64 {
-    fn div_euclid(&self, rhs: &Self) -> Self { self / *rhs }
-    fn rem_euclid(&self, rhs: &Self) -> Self { self % *rhs }
+    fn div_euclid(&self, rhs: &Self) -> Self {
+        self / *rhs
+    }
+    fn rem_euclid(&self, rhs: &Self) -> Self {
+        self % *rhs
+    }
 }
 
 impl Euclidean for isize {
-    fn div_euclid(&self, rhs: &Self) -> Self { self / *rhs }
-    fn rem_euclid(&self, rhs: &Self) -> Self { self % *rhs }
+    fn div_euclid(&self, rhs: &Self) -> Self {
+        self / *rhs
+    }
+    fn rem_euclid(&self, rhs: &Self) -> Self {
+        self % *rhs
+    }
 }
 
 impl Euclidean for u8 {
-    fn div_euclid(&self, rhs: &Self) -> Self { self / *rhs }
-    fn rem_euclid(&self, rhs: &Self) -> Self { self % *rhs }
+    fn div_euclid(&self, rhs: &Self) -> Self {
+        self / *rhs
+    }
+    fn rem_euclid(&self, rhs: &Self) -> Self {
+        self % *rhs
+    }
 }
 
 impl Euclidean for u16 {
-    fn div_euclid(&self, rhs: &Self) -> Self { self / *rhs }
-    fn rem_euclid(&self, rhs: &Self) -> Self { self % *rhs }
+    fn div_euclid(&self, rhs: &Self) -> Self {
+        self / *rhs
+    }
+    fn rem_euclid(&self, rhs: &Self) -> Self {
+        self % *rhs
+    }
 }
 
 impl Euclidean for u32 {
-    fn div_euclid(&self, rhs: &Self) -> Self { self / *rhs }
-    fn rem_euclid(&self, rhs: &Self) -> Self { self % *rhs }
+    fn div_euclid(&self, rhs: &Self) -> Self {
+        self / *rhs
+    }
+    fn rem_euclid(&self, rhs: &Self) -> Self {
+        self % *rhs
+    }
 }
 
 impl Euclidean for u64 {
-    fn div_euclid(&self, rhs: &Self) -> Self { self / *rhs }
-    fn rem_euclid(&self, rhs: &Self) -> Self { self % *rhs }
+    fn div_euclid(&self, rhs: &Self) -> Self {
+        self / *rhs
+    }
+    fn rem_euclid(&self, rhs: &Self) -> Self {
+        self % *rhs
+    }
 }
 
 impl Euclidean for usize {
-    fn div_euclid(&self, rhs: &Self) -> Self { self / *rhs }
-    fn rem_euclid(&self, rhs: &Self) -> Self { self % *rhs }
+    fn div_euclid(&self, rhs: &Self) -> Self {
+        self / *rhs
+    }
+    fn rem_euclid(&self, rhs: &Self) -> Self {
+        self % *rhs
+    }
 }

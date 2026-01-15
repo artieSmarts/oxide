@@ -2,7 +2,7 @@
 //!
 //! This module implements basic random distributions for common use cases.
 
-use crate::custom_rand::{CspRng, RandResult, RngCore, Rng};
+use crate::custom_rand::{CspRng, RandResult, Rng, RngCore};
 
 /// A trait for random distributions.
 pub trait Distribution<T> {

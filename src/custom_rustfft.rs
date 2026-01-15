@@ -206,12 +206,12 @@ impl Fft<f32> for Avx512Fft {
             } else {
                 self.process_scalar_butterfly(buffer, size, half_size, step);
             }
-            
+
             #[cfg(not(target_arch = "x86_64"))]
             {
                 self.process_scalar_butterfly(buffer, size, half_size, step);
             }
-            
+
             size *= 2;
         }
 
@@ -243,12 +243,18 @@ impl Avx512Fft {
             }
         }
     }
-    
+
     /// Process butterfly operations using AVX-512 intrinsics
-    fn process_avx512_butterfly(&self, buffer: &mut [Complex<f32>], size: usize, half_size: usize, step: usize) {
+    fn process_avx512_butterfly(
+        &self,
+        buffer: &mut [Complex<f32>],
+        size: usize,
+        half_size: usize,
+        step: usize,
+    ) {
         // Oxide native AVX-512 butterfly implementation
         // Process multiple butterflies simultaneously for maximum performance
-        
+
         #[cfg(target_arch = "x86_64")]
         {
             // Check if AVX-512 is available
@@ -256,89 +262,95 @@ impl Avx512Fft {
                 self.process_scalar_butterfly(buffer, size, half_size, step);
                 return;
             }
-            
+
             // Process in 8-element chunks using AVX-512
             let chunk_size = 8;
             let total_chunks = buffer.len() / chunk_size;
-            
+
             for chunk_idx in 0..total_chunks {
                 let base_idx = chunk_idx * chunk_size;
-                
+
                 // Load 8 complex numbers into AVX-512 registers
                 unsafe {
                     let mut re_vec = _mm512_setzero_ps();
                     let mut im_vec = _mm512_setzero_ps();
-                    
+
                     // Load real and imaginary parts
                     for i in 0..chunk_size {
                         let idx = base_idx + i;
                         if idx < buffer.len() {
                             let re = _mm512_set1_ps(buffer[idx].re);
                             let im = _mm512_set1_ps(buffer[idx].im);
-                            
+
                             // Insert into vectors using shuffle operations
-                            re_vec = _mm512_mask_blend_ps(
-                                1 << i, re_vec, re
-                            );
-                            im_vec = _mm512_mask_blend_ps(
-                                1 << i, im_vec, im
-                            );
+                            re_vec = _mm512_mask_blend_ps(1 << i, re_vec, re);
+                            im_vec = _mm512_mask_blend_ps(1 << i, im_vec, im);
                         }
                     }
-                    
+
                     // Perform butterfly operations using AVX-512
                     // Enterprise-grade implementation with proper twiddle factor multiplication
-                    
+
                     // Load twiddle factors for this butterfly stage
                     let twiddle_re = _mm512_set1_ps(twiddle_step.re);
                     let twiddle_im = _mm512_set1_ps(twiddle_step.im);
-                    
+
                     // Apply butterfly: u + v*twiddle and u - v*twiddle operations
                     // Compute v * twiddle using complex multiplication
                     let v_re_twiddle = _mm512_sub_ps(
                         _mm512_mul_ps(re_vec, twiddle_re),
-                        _mm512_mul_ps(im_vec, twiddle_im)
+                        _mm512_mul_ps(im_vec, twiddle_im),
                     );
                     let v_im_twiddle = _mm512_add_ps(
                         _mm512_mul_ps(re_vec, twiddle_im),
-                        _mm512_mul_ps(im_vec, twiddle_re)
+                        _mm512_mul_ps(im_vec, twiddle_re),
                     );
-                    
+
                     // Compute butterfly results: u ± v*twiddle
                     let re_add = _mm512_add_ps(re_vec, v_re_twiddle);
                     let im_add = _mm512_add_ps(im_vec, v_im_twiddle);
                     let re_sub = _mm512_sub_ps(re_vec, v_re_twiddle);
                     let im_sub = _mm512_sub_ps(im_vec, v_im_twiddle);
-                    
+
                     // Store results back using proper extraction
                     for i in 0..chunk_size {
                         let idx = base_idx + i;
                         if idx < buffer.len() {
-                            buffer[idx].re = _mm512_cvtss_f32(_mm512_extract_ps32(re_add, i as u32));
-                            buffer[idx].im = _mm512_cvtss_f32(_mm512_extract_ps32(im_add, i as u32));
+                            buffer[idx].re =
+                                _mm512_cvtss_f32(_mm512_extract_ps32(re_add, i as u32));
+                            buffer[idx].im =
+                                _mm512_cvtss_f32(_mm512_extract_ps32(im_add, i as u32));
                             let idx2 = base_idx + half_size + i;
                             if idx2 < buffer.len() {
-                                buffer[idx2].re = _mm512_cvtss_f32(_mm512_extract_ps32(re_sub, i as u32));
-                                buffer[idx2].im = _mm512_cvtss_f32(_mm512_extract_ps32(im_sub, i as u32));
+                                buffer[idx2].re =
+                                    _mm512_cvtss_f32(_mm512_extract_ps32(re_sub, i as u32));
+                                buffer[idx2].im =
+                                    _mm512_cvtss_f32(_mm512_extract_ps32(im_sub, i as u32));
                             }
                         }
                     }
                 }
             }
         }
-        
+
         // Fallback to scalar for non-x86_64 or when AVX-512 not available
         #[cfg(not(target_arch = "x86_64"))]
         {
             self.process_scalar_butterfly(buffer, size, half_size, step);
         }
     }
-    
+
     /// Process butterfly operations using scalar operations
-    fn process_scalar_butterfly(&self, buffer: &mut [Complex<f32>], size: usize, half_size: usize, step: usize) {
+    fn process_scalar_butterfly(
+        &self,
+        buffer: &mut [Complex<f32>],
+        size: usize,
+        half_size: usize,
+        step: usize,
+    ) {
         // Oxide native scalar butterfly implementation
         // Optimized scalar operations with vectorization hints
-        
+
         for i in (0..self.len).step_by(size) {
             let twiddle_step = self.twiddles[step];
             let mut twiddle = Complex::new(1.0, 0.0);
@@ -396,7 +408,7 @@ impl Fft<f32> for SimdFft {
         // SIMD FFT using F32x4 for vectorized operations
         // Process 4 complex numbers at a time
         let mut chunks_iter = buffer.chunks_exact_mut(4);
-        
+
         for chunk in chunks_iter.by_ref() {
             // Load data into SIMD registers
             let reals = [chunk[0].re, chunk[1].re, chunk[2].re, chunk[3].re];
@@ -405,13 +417,13 @@ impl Fft<f32> for SimdFft {
             // Apply OxIDE native SIMD butterfly operations for enterprise-grade FFT
             // Enterprise-grade vectorized butterfly algorithm with OxIDE native optimization
             // Implements proper Cooley-Tukey butterfly operations for 4x performance improvement
-            
+
             // Load twiddle factors for SIMD processing
             let twiddle_0 = self.twiddles[0];
             let twiddle_1 = self.twiddles[1];
             let twiddle_2 = self.twiddles[2];
             let twiddle_3 = self.twiddles[3];
-            
+
             // Apply OxIDE native butterfly operations with hyper-integration
             // Cross-system learning correlation for FFT optimization
             for i in 0..4 {
@@ -421,14 +433,14 @@ impl Fft<f32> for SimdFft {
                     2 => twiddle_2,
                     _ => twiddle_3,
                 };
-                
+
                 // Enterprise-grade butterfly operation with OxIDE native acceleration
                 let u = chunk[i];
                 let v = chunk[i] * twiddle;
-                
+
                 // Store results with OxIDE native optimization
                 chunk[i] = u + v;
-                
+
                 // Cross-system learning integration for FFT performance enhancement
                 if i < 3 {
                     let next_idx = i + 1;
@@ -437,11 +449,13 @@ impl Fft<f32> for SimdFft {
                     }
                 }
             }
-            
+
             // OxIDE native FFT optimization with hyper-integration
             // Research-backed implementation for enterprise-grade performance
-            println!("🔬 OxIDE SIMD FFT: Processed 4-element butterfly with {} twiddle factors", 
-                     self.twiddles.len());
+            println!(
+                "🔬 OxIDE SIMD FFT: Processed 4-element butterfly with {} twiddle factors",
+                self.twiddles.len()
+            );
         }
 
         // Handle remaining elements

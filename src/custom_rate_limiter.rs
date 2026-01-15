@@ -1,7 +1,7 @@
+use crate::error_handling::{OxideError, OxideResult};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use crate::error_handling::{OxideResult, OxideError};
 
 /// Type alias for request data
 type RequestData = Vec<(Instant, u64)>;
@@ -62,18 +62,27 @@ impl Default for MemoryStore {
 
 impl RateLimitStore for MemoryStore {
     fn get(&self, key: &str) -> OxideResult<Vec<(Instant, u64)>> {
-        let data = self.data.lock().map_err(|_| OxideError::Recoverable("MemoryStore lock poisoned".to_string()))?;
+        let data = self
+            .data
+            .lock()
+            .map_err(|_| OxideError::Recoverable("MemoryStore lock poisoned".to_string()))?;
         Ok(data.get(key).cloned().unwrap_or_default())
     }
 
     fn set(&self, key: &str, requests: Vec<(Instant, u64)>) -> OxideResult<()> {
-        let mut data = self.data.lock().map_err(|_| OxideError::Recoverable("MemoryStore lock poisoned".to_string()))?;
+        let mut data = self
+            .data
+            .lock()
+            .map_err(|_| OxideError::Recoverable("MemoryStore lock poisoned".to_string()))?;
         data.insert(key.to_string(), requests);
         Ok(())
     }
 
     fn cleanup_expired(&self, key: &str, window_duration: Duration) -> OxideResult<()> {
-        let mut data = self.data.lock().map_err(|_| OxideError::Recoverable("MemoryStore lock poisoned".to_string()))?;
+        let mut data = self
+            .data
+            .lock()
+            .map_err(|_| OxideError::Recoverable("MemoryStore lock poisoned".to_string()))?;
         if let Some(requests) = data.get_mut(key) {
             let now = Instant::now();
             requests.retain(|(time, _)| now.duration_since(*time) <= window_duration);
@@ -140,7 +149,11 @@ impl SlidingWindow {
         let window_start = now - self.window_duration;
 
         // Remove expired requests from the front
-        while self.requests.front().map_or(false, |&time| time < window_start) {
+        while self
+            .requests
+            .front()
+            .map_or(false, |&time| time < window_start)
+        {
             self.requests.pop_front();
         }
 
@@ -181,11 +194,14 @@ impl<T: RateLimitStore> RateLimiter<T> {
     }
 
     fn check_token_bucket(&self, key: &str) -> Result<(), RateLimitError> {
-        let mut cache = self.token_bucket_cache.lock().map_err(|_| RateLimitError::Internal("Token bucket cache lock poisoned".to_string()))?;
+        let mut cache = self.token_bucket_cache.lock().map_err(|_| {
+            RateLimitError::Internal("Token bucket cache lock poisoned".to_string())
+        })?;
 
         let bucket = cache.entry(key.to_string()).or_insert_with(|| {
             let capacity = self.config.burst_size.unwrap_or(self.config.max_requests);
-            let refill_rate = self.config.max_requests as f64 / self.config.window_duration.as_secs_f64();
+            let refill_rate =
+                self.config.max_requests as f64 / self.config.window_duration.as_secs_f64();
             TokenBucket::new(capacity, refill_rate)
         });
 
@@ -199,10 +215,15 @@ impl<T: RateLimitStore> RateLimiter<T> {
     }
 
     fn check_sliding_window(&self, key: &str) -> Result<(), RateLimitError> {
-        let mut cache = self.sliding_window_cache.lock().map_err(|_| RateLimitError::Internal("Sliding window cache lock poisoned".to_string()))?;
+        let mut cache = self.sliding_window_cache.lock().map_err(|_| {
+            RateLimitError::Internal("Sliding window cache lock poisoned".to_string())
+        })?;
 
         let window = cache.entry(key.to_string()).or_insert_with(|| {
-            SlidingWindow::new(self.config.max_requests as usize, self.config.window_duration)
+            SlidingWindow::new(
+                self.config.max_requests as usize,
+                self.config.window_duration,
+            )
         });
 
         if window.allow_request() {
@@ -222,7 +243,9 @@ impl<T: RateLimitStore> RateLimiter<T> {
                 Ok(self.config.max_requests.saturating_sub(1))
             }
             Algorithm::SlidingWindow => {
-                let cache = self.sliding_window_cache.lock().map_err(|_| OxideError::Recoverable("Sliding window cache lock poisoned".to_string()))?;
+                let cache = self.sliding_window_cache.lock().map_err(|_| {
+                    OxideError::Recoverable("Sliding window cache lock poisoned".to_string())
+                })?;
                 if let Some(window) = cache.get(key) {
                     Ok(window.requests.len() as u64)
                 } else {
@@ -234,10 +257,15 @@ impl<T: RateLimitStore> RateLimiter<T> {
 
     /// Clear rate limit data for a key (useful for testing or admin operations)
     pub fn clear_key(&self, key: &str) -> OxideResult<()> {
-        let mut tb_cache = self.token_bucket_cache.lock().map_err(|_| OxideError::Recoverable("Token bucket cache lock poisoned".to_string()))?;
+        let mut tb_cache = self
+            .token_bucket_cache
+            .lock()
+            .map_err(|_| OxideError::Recoverable("Token bucket cache lock poisoned".to_string()))?;
         tb_cache.remove(key);
 
-        let mut sw_cache = self.sliding_window_cache.lock().map_err(|_| OxideError::Recoverable("Sliding window cache lock poisoned".to_string()))?;
+        let mut sw_cache = self.sliding_window_cache.lock().map_err(|_| {
+            OxideError::Recoverable("Sliding window cache lock poisoned".to_string())
+        })?;
         sw_cache.remove(key);
 
         self.store.set(key, Vec::new())
