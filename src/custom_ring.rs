@@ -555,6 +555,9 @@ pub mod signature {
             ecdsa::EcdsaVerificationAlgorithm::verify(public_key, msg, signature)
         }
     }
+
+    // ECDSA P256 SHA256 fixed signing constant for compatibility
+    pub const ECDSA_P256_SHA256_FIXED_SIGNING: &dyn VerificationAlgorithm = &EcdsaP256Sha256Asn1;
 }
 
 // ============================================================================

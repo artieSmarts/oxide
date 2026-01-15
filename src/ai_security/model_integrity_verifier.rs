@@ -404,54 +404,62 @@ mod tests {
     use super::*;
 
     #[test]
-    async fn test_model_integrity_verifier_creation() {
-        let verifier = ModelIntegrityVerifier::new().await;
-        assert!(verifier.is_ok());
+    fn test_model_integrity_verifier_creation() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let verifier = ModelIntegrityVerifier::new().await;
+            assert!(verifier.is_ok());
+        });
     }
 
     #[test]
-    async fn test_model_registration_and_verification() {
-        let verifier = ModelIntegrityVerifier::new().await.unwrap();
+    fn test_model_registration_and_verification() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let verifier = ModelIntegrityVerifier::new().await.unwrap();
 
-        let model_data = b"test_model_data_for_verification";
-        let metadata = crate::json!({"test": true});
+            let model_data = b"test_model_data_for_verification";
+            let metadata = crate::json!({"test": true});
 
-        // Register model
-        let hash = verifier
-            .register_model("test_model", model_data, metadata)
-            .await;
-        assert!(hash.is_ok());
+            // Register model
+            let hash = verifier
+                .register_model("test_model", model_data, metadata)
+                .await;
+            assert!(hash.is_ok());
 
-        // Verify model
-        let result = verifier.verify_integrity("test_model", model_data).await;
-        assert!(result.is_ok());
+            // Verify model
+            let result = verifier.verify_integrity("test_model", model_data).await;
+            assert!(result.is_ok());
 
-        let verification_result = result.unwrap();
-        assert!(verification_result.is_valid);
+            let verification_result = result.unwrap();
+            assert!(verification_result.is_valid);
+        });
     }
 
     #[test]
-    async fn test_hash_calculation() {
-        let verifier = ModelIntegrityVerifier::new().await.unwrap();
+    fn test_hash_calculation() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let verifier = ModelIntegrityVerifier::new().await.unwrap();
 
-        let data = b"test_data_for_hashing";
-        let hash = verifier.calculate_hash(data);
-        assert!(hash.is_ok());
+            let data = b"test_data_for_hashing";
+            let hash = verifier.calculate_hash(data);
+            assert!(hash.is_ok());
 
-        let hash_value = hash.unwrap();
-        assert_eq!(hash_value.len(), 64); // SHA256 hex length
+            let hash_value = hash.unwrap();
+            assert_eq!(hash_value.len(), 64); // SHA256 hex length
+        });
     }
 
     #[test]
-    async fn test_unknown_model_verification() {
-        let verifier = ModelIntegrityVerifier::new().await.unwrap();
+    fn test_unknown_model_verification() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let verifier = ModelIntegrityVerifier::new().await.unwrap();
 
-        let model_data = b"unknown_model_data";
-        let result = verifier.verify_integrity("unknown_model", model_data).await;
-        assert!(result.is_ok());
+            let model_data = b"unknown_model_data";
+            let result = verifier.verify_integrity("unknown_model", model_data).await;
+            assert!(result.is_ok());
 
-        let verification_result = result.unwrap();
-        assert!(!verification_result.is_valid);
-        assert_eq!(verification_result.severity, ThreatSeverity::High);
+            let verification_result = result.unwrap();
+            assert!(!verification_result.is_valid);
+            assert_eq!(verification_result.severity, ThreatSeverity::High);
+        });
     }
 }
