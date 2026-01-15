@@ -134,7 +134,7 @@ impl EventLoop {
     /// Run the event loop
     pub async fn run(mut self) {
         loop {
-            tokio::select! {
+            select! {
                 event = self.receiver.recv() => {
                     match event {
                         Some(event) => self.handle_event(event).await,
