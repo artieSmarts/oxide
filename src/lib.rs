@@ -98,6 +98,23 @@ pub mod video_player;
 pub mod vision;
 pub mod zero_trust;
 
+// Adaptation and AI modules
+pub mod adaptation_engine;
+pub mod adaptive_segment_placement_engine;
+pub mod adaptive_storytelling;
+pub mod advanced_ai_ml_framework;
+pub mod advanced_ml_pipeline;
+pub mod ai_assistant_integrated;
+pub mod ai_ml;
+pub mod ai_navigation_system;
+pub mod ai_security;
+pub mod ai_ui_bridge;
+pub mod artie_avatar;
+pub mod autonomous_optimization_engine;
+pub mod autonomous_ui_optimizer;
+pub mod autonomy_engine;
+pub mod autonomy_engine_enhanced;
+
 // Additional modules
 pub mod adaptive_video;
 pub mod adaptive_video_processing;
