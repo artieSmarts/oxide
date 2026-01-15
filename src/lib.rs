@@ -237,6 +237,7 @@ pub mod safe_cast;
 pub mod safety_boundaries;
 
 // SIMD
+pub mod simd;
 pub mod simd_mandatory;
 
 // WebAssembly
@@ -368,6 +369,11 @@ pub mod rustfft;
 // Storage features
 #[cfg(feature = "custom_storage")]
 pub mod custom_tokio;
+
+// Memory systems
+pub mod memory_system;
+pub mod memory_system_compilation_test;
+pub mod memory_system_test;
 
 // Comprehensive security
 pub mod comprehensive_security_tests;
