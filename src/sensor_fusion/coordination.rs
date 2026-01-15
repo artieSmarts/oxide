@@ -241,7 +241,7 @@ pub struct UserPreferenceProfile {
 }
 
 /// Sensor priority levels
-#[Debug, Clone, Debug, Clone]
+#[derive(Debug, Clone)]
 pub struct PriorityLevel {
     pub priority: f32,
     pub reliability_requirement: f32,
