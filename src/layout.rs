@@ -2211,9 +2211,7 @@ impl LayoutEngine {
             if let Ok(r) = u8::from_str_radix(&value[1..3], 16) {
                 if let Ok(g) = u8::from_str_radix(&value[3..5], 16) {
                     if let Ok(b) = u8::from_str_radix(&value[5..7], 16) {
-                        return Some(LayoutCssValue::Color(crate::css_parser::ColorValue::Rgb(
-                            r, g, b,
-                        )));
+                        return Some(LayoutCssValue::Color(ColorValue::Rgb(r, g, b)));
                     }
                 }
             }
