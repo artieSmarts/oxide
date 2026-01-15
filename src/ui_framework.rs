@@ -610,4 +610,3 @@ impl Default for TabData {
         }
     }
 }
-}
