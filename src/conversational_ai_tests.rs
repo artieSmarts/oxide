@@ -8,12 +8,7 @@ use crate::nlp_engine::NLPEngine;
 use crate::sensors::ContextData;
 use crate::web_content_integration::WebContentIntegration;
 
-#[derive(Debug, Clone)]
-pub enum OutputType {
-    Text,
-    Structured,
-    Action,
-}
+use std::collections::HashMap;
 
 /// Main testing framework for conversational AI system
 pub struct ConversationalAITestFramework {
