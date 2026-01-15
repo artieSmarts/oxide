@@ -485,8 +485,11 @@ impl ChaosEngineeringOrchestrator {
             let current_chunk_size = chunk_size.min(allocation_size - total_allocated);
             let chunk = vec![0u8; current_chunk_size];
 
+            let mut rng = StdRng::new().unwrap();
             for byte in chunk.iter_mut() {
-                *byte = rand::random::<u8>();
+                let mut buf = [0u8; 1];
+                rng.try_fill_bytes(&mut buf).unwrap();
+                *byte = buf[0];
             }
 
             allocated_memory.push(chunk);
