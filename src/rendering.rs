@@ -6,6 +6,8 @@ use crate::custom_graphics::{
     SurfaceCapabilities, SurfaceConfiguration, TextureFormat, TextureUsages,
 };
 
+pub mod additional_types;
+
 /// OXIDE layout and rendering types
 /// Zero-dependency rendering infrastructure
 
