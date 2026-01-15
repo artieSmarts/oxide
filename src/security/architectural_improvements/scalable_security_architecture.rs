@@ -1,22 +1,22 @@
 //! Phase 3: Scalable Security Architecture with Load Balancing
-//! 
+//!
 //! Implements horizontal scaling patterns, load balancing, traffic distribution,
 //! performance optimization, cloud-native security patterns, and multi-region deployment.
 //!
 //! This module provides scalable security infrastructure with load balancing,
 //! performance optimization, cloud-native patterns, and multi-region capabilities.
 
-use std::collections::{HashMap, BTreeMap, VecDeque};
-use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, Duration, Instant};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::net::{IpAddr, SocketAddr};
-use std::thread;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::{Duration, Instant, SystemTime};
 
-use crate::error_unified::{OxideError, OxideResult};
-use super::automated_failover_disaster_recovery::*;
 use super::advanced_security_monitoring::*;
+use super::automated_failover_disaster_recovery::*;
 use super::security_orchestration_platform::*;
+use crate::error_unified::{OxideError, OxideResult};
 
 /// Horizontal scaling strategy for security infrastructure
 #[derive(Debug, Clone)]
@@ -61,9 +61,7 @@ pub enum LoadBalancingAlgorithm {
     /// Least connections first
     LeastConnections,
     /// Weighted round-robin
-    WeightedRoundRobin {
-        weights: HashMap<String, u64>,
-    },
+    WeightedRoundRobin { weights: HashMap<String, u64> },
     /// IP hash-based distribution
     IpHash,
     /// Resource-based distribution
@@ -72,9 +70,7 @@ pub enum LoadBalancingAlgorithm {
         metric: String,
     },
     /// Machine learning-based distribution
-    MachineLearningBased {
-        model_path: String,
-    },
+    MachineLearningBased { model_path: String },
 }
 
 /// Security service instance
@@ -129,15 +125,9 @@ pub enum OptimizationStrategy {
         batch_timeout: Duration,
     },
     /// Caching
-    Caching {
-        cache_size: usize,
-        ttl: Duration,
-    },
+    Caching { cache_size: usize, ttl: Duration },
     /// Compression
-    Compression {
-        algorithm: String,
-        level: u8,
-    },
+    Compression { algorithm: String, level: u8 },
     /// Encryption optimization
     EncryptionOptimization {
         use_hardware_acceleration: bool,
@@ -192,18 +182,11 @@ pub struct MultiRegionConfig {
 #[derive(Debug, Clone)]
 pub enum DataReplicationConfig {
     /// Synchronous replication
-    Synchronous {
-        ack_timeout: Duration,
-    },
+    Synchronous { ack_timeout: Duration },
     /// Asynchronous replication
-    Asynchronous {
-        lag_tolerance: Duration,
-    },
+    Asynchronous { lag_tolerance: Duration },
     /// Quorum-based replication
-    Quorum {
-        write_quorum: u64,
-        read_quorum: u64,
-    },
+    Quorum { write_quorum: u64, read_quorum: u64 },
 }
 
 #[derive(Debug, Clone)]
@@ -707,83 +690,114 @@ impl HorizontalScalingOrchestrator {
     }
 
     pub fn add_instance(&self, instance: SecurityServiceInstance) -> OxideResult<()> {
-        let mut instances = self.current_instances.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on instances".to_string())
-        )?;
+        let mut instances = self
+            .current_instances
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on instances".to_string()))?;
         instances.push(instance);
         Ok(())
     }
 
     pub fn remove_instance(&self, instance_id: &str) -> OxideResult<()> {
-        let mut instances = self.current_instances.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on instances".to_string())
-        )?;
+        let mut instances = self
+            .current_instances
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on instances".to_string()))?;
         instances.retain(|instance| instance.instance_id != instance_id);
         Ok(())
     }
 
     pub fn evaluate_scaling(&self) -> OxideResult<Vec<ScalingEvent>> {
-        let metrics = self.metrics_collector.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on metrics".to_string())
-        )?.get_current_metrics()?;
-        
+        let metrics = self
+            .metrics_collector
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on metrics".to_string()))?
+            .get_current_metrics()?;
+
         let mut events = Vec::new();
-        
+
         match &self.scaling_strategy {
-            ScalingStrategy::CpuBased { threshold, min_instances, max_instances } => {
+            ScalingStrategy::CpuBased {
+                threshold,
+                min_instances,
+                max_instances,
+            } => {
                 let cpu_usage = metrics.cpu_usage;
-                let current_instances = self.current_instances.lock().map_err(|_| 
-                    OxideError::Internal("Failed to acquire lock on instances".to_string())
-                )?.len();
-                
+                let current_instances = self
+                    .current_instances
+                    .lock()
+                    .map_err(|_| {
+                        OxideError::Internal("Failed to acquire lock on instances".to_string())
+                    })?
+                    .len();
+
                 if cpu_usage > *threshold && current_instances < *max_instances {
                     events.push(self.scale_up()?);
                 } else if cpu_usage < *threshold * 0.7 && current_instances > *min_instances {
                     events.push(self.scale_down()?);
                 }
             }
-            ScalingStrategy::MemoryBased { threshold, min_instances, max_instances } => {
+            ScalingStrategy::MemoryBased {
+                threshold,
+                min_instances,
+                max_instances,
+            } => {
                 let memory_usage = metrics.memory_usage;
-                let current_instances = self.current_instances.lock().map_err(|_| 
-                    OxideError::Internal("Failed to acquire lock on instances".to_string())
-                )?.len();
-                
+                let current_instances = self
+                    .current_instances
+                    .lock()
+                    .map_err(|_| {
+                        OxideError::Internal("Failed to acquire lock on instances".to_string())
+                    })?
+                    .len();
+
                 if memory_usage > *threshold && current_instances < *max_instances {
                     events.push(self.scale_up()?);
                 } else if memory_usage < *threshold * 0.7 && current_instances > *min_instances {
                     events.push(self.scale_down()?);
                 }
             }
-            ScalingStrategy::RequestRateBased { requests_per_second, min_instances, max_instances } => {
+            ScalingStrategy::RequestRateBased {
+                requests_per_second,
+                min_instances,
+                max_instances,
+            } => {
                 let request_rate = metrics.request_rate;
-                let current_instances = self.current_instances.lock().map_err(|_| 
-                    OxideError::Internal("Failed to acquire lock on instances".to_string())
-                )?.len();
-                
+                let current_instances = self
+                    .current_instances
+                    .lock()
+                    .map_err(|_| {
+                        OxideError::Internal("Failed to acquire lock on instances".to_string())
+                    })?
+                    .len();
+
                 if request_rate > *requests_per_second && current_instances < *max_instances {
                     events.push(self.scale_up()?);
-                } else if request_rate < *requests_per_second * 0.7 && current_instances > *min_instances {
+                } else if request_rate < *requests_per_second * 0.7
+                    && current_instances > *min_instances
+                {
                     events.push(self.scale_down()?);
                 }
             }
             // Add more scaling strategies...
             _ => {}
         }
-        
+
         Ok(events)
     }
 
     fn scale_up(&self) -> OxideResult<ScalingEvent> {
-        let mut target_instances = self.target_instances.lock().map_err(|_| 
+        let mut target_instances = self.target_instances.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on target instances".to_string())
-        )?;
-        let mut instances = self.current_instances.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on instances".to_string())
-        )?;
-        
+        })?;
+        let mut instances = self
+            .current_instances
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on instances".to_string()))?;
+
         let instances_before = instances.len();
         *target_instances += 1;
-        
+
         // Create new instance (simplified)
         let new_instance = SecurityServiceInstance {
             instance_id: format!("instance_{}", instances_before + 1),
@@ -797,9 +811,9 @@ impl HorizontalScalingOrchestrator {
             last_health_check: SystemTime::now(),
             metadata: HashMap::new(),
         };
-        
+
         instances.push(new_instance);
-        
+
         let event = ScalingEvent {
             timestamp: SystemTime::now(),
             action: ScalingAction::ScaleUp,
@@ -807,30 +821,31 @@ impl HorizontalScalingOrchestrator {
             instances_before,
             instances_after: instances_before + 1,
         };
-        
+
         // Add to history
-        let mut history = self.scaling_history.lock().map_err(|_| 
+        let mut history = self.scaling_history.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on scaling history".to_string())
-        )?;
+        })?;
         history.push_back(event.clone());
-        
+
         Ok(event)
     }
 
     fn scale_down(&self) -> OxideResult<ScalingEvent> {
-        let mut target_instances = self.target_instances.lock().map_err(|_| 
+        let mut target_instances = self.target_instances.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on target instances".to_string())
-        )?;
-        let mut instances = self.current_instances.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on instances".to_string())
-        )?;
-        
+        })?;
+        let mut instances = self
+            .current_instances
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on instances".to_string()))?;
+
         let instances_before = instances.len();
         if instances_before > 0 {
             *target_instances = target_instances.saturating_sub(1);
             instances.pop();
         }
-        
+
         let event = ScalingEvent {
             timestamp: SystemTime::now(),
             action: ScalingAction::ScaleDown,
@@ -838,13 +853,13 @@ impl HorizontalScalingOrchestrator {
             instances_before,
             instances_after: instances_before.saturating_sub(1),
         };
-        
+
         // Add to history
-        let mut history = self.scaling_history.lock().map_err(|_| 
+        let mut history = self.scaling_history.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on scaling history".to_string())
-        )?;
+        })?;
         history.push_back(event.clone());
-        
+
         Ok(event)
     }
 }
@@ -862,120 +877,139 @@ impl SecurityLoadBalancer {
     }
 
     pub fn add_instance(&self, instance: SecurityServiceInstance) -> OxideResult<()> {
-        let mut instances = self.instances.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on instances".to_string())
-        )?;
+        let mut instances = self
+            .instances
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on instances".to_string()))?;
         instances.push(instance.clone());
-        
+
         // Initialize circuit breaker for new instance
-        let mut circuit_breakers = self.circuit_breakers.lock().map_err(|_| 
+        let mut circuit_breakers = self.circuit_breakers.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on circuit breakers".to_string())
-        )?;
-        circuit_breakers.insert(instance.instance_id.clone(), CircuitBreaker {
-            failure_threshold: self.config.circuit_breaker_threshold,
-            recovery_timeout: self.config.circuit_breaker_timeout,
-            half_open_max_calls: 5,
-            state: CircuitBreakerState::Closed,
-            failure_count: 0,
-            last_failure_time: None,
-        });
-        
+        })?;
+        circuit_breakers.insert(
+            instance.instance_id.clone(),
+            CircuitBreaker {
+                failure_threshold: self.config.circuit_breaker_threshold,
+                recovery_timeout: self.config.circuit_breaker_timeout,
+                half_open_max_calls: 5,
+                state: CircuitBreakerState::Closed,
+                failure_count: 0,
+                last_failure_time: None,
+            },
+        );
+
         Ok(())
     }
 
     pub fn remove_instance(&self, instance_id: &str) -> OxideResult<()> {
-        let mut instances = self.instances.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on instances".to_string())
-        )?;
+        let mut instances = self
+            .instances
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on instances".to_string()))?;
         instances.retain(|instance| instance.instance_id != instance_id);
-        
-        let mut circuit_breakers = self.circuit_breakers.lock().map_err(|_| 
+
+        let mut circuit_breakers = self.circuit_breakers.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on circuit breakers".to_string())
-        )?;
+        })?;
         circuit_breakers.remove(instance_id);
-        
+
         Ok(())
     }
 
     pub fn select_instance(&self) -> OxideResult<Option<SecurityServiceInstance>> {
-        let instances = self.instances.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on instances".to_string())
-        )?;
-        
-        let healthy_instances: Vec<_> = instances.iter()
+        let instances = self
+            .instances
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on instances".to_string()))?;
+
+        let healthy_instances: Vec<_> = instances
+            .iter()
             .filter(|instance| matches!(instance.status, ServiceInstanceStatus::Healthy))
             .cloned()
             .collect();
-        
+
         if healthy_instances.is_empty() {
             return Ok(None);
         }
-        
+
         let selected_instance = match &self.algorithm {
-            LoadBalancingAlgorithm::RoundRobin => {
-                self.select_round_robin(&healthy_instances)
-            }
+            LoadBalancingAlgorithm::RoundRobin => self.select_round_robin(&healthy_instances),
             LoadBalancingAlgorithm::LeastConnections => {
                 self.select_least_connections(&healthy_instances)
             }
             LoadBalancingAlgorithm::WeightedRoundRobin { weights } => {
                 self.select_weighted_round_robin(&healthy_instances, weights)
             }
-            LoadBalancingAlgorithm::IpHash => {
-                self.select_ip_hash(&healthy_instances)
-            }
-            LoadBalancingAlgorithm::ResourceBased { resource_type, metric } => {
-                self.select_resource_based(&healthy_instances, resource_type, metric)
-            }
+            LoadBalancingAlgorithm::IpHash => self.select_ip_hash(&healthy_instances),
+            LoadBalancingAlgorithm::ResourceBased {
+                resource_type,
+                metric,
+            } => self.select_resource_based(&healthy_instances, resource_type, metric),
             LoadBalancingAlgorithm::MachineLearningBased { model_path } => {
                 self.select_ml_based(&healthy_instances, model_path)
             }
         };
-        
+
         Ok(selected_instance)
     }
 
-    fn select_round_robin(&self, instances: &[SecurityServiceInstance]) -> Option<SecurityServiceInstance> {
+    fn select_round_robin(
+        &self,
+        instances: &[SecurityServiceInstance],
+    ) -> Option<SecurityServiceInstance> {
         let instances_len = instances.len();
         if instances_len == 0 {
             return None;
         }
-        
+
         // Simple round-robin implementation
         let now = SystemTime::now();
-        let seconds = now.duration_since(SystemTime::UNIX_EPOCH)
+        let seconds = now
+            .duration_since(SystemTime::UNIX_EPOCH)
             .unwrap_or_default()
             .as_secs();
         let index = (seconds as usize) % instances_len;
-        
+
         Some(instances[index].clone())
     }
 
-    fn select_least_connections(&self, instances: &[SecurityServiceInstance]) -> Option<SecurityServiceInstance> {
-        instances.iter()
+    fn select_least_connections(
+        &self,
+        instances: &[SecurityServiceInstance],
+    ) -> Option<SecurityServiceInstance> {
+        instances
+            .iter()
             .min_by_key(|instance| instance.current_connections.load(Ordering::Relaxed))
             .cloned()
     }
 
-    fn select_weighted_round_robin(&self, instances: &[SecurityServiceInstance], weights: &HashMap<String, u64>) -> Option<SecurityServiceInstance> {
+    fn select_weighted_round_robin(
+        &self,
+        instances: &[SecurityServiceInstance],
+        weights: &HashMap<String, u64>,
+    ) -> Option<SecurityServiceInstance> {
         // Implementation of weighted round-robin
-        let weighted_instances: Vec<_> = instances.iter()
+        let weighted_instances: Vec<_> = instances
+            .iter()
             .filter_map(|instance| {
-                weights.get(&instance.instance_id)
+                weights
+                    .get(&instance.instance_id)
                     .map(|&weight| (instance.clone(), weight))
             })
             .collect();
-            
+
         if weighted_instances.is_empty() {
             instances.first().cloned()
         } else {
             let total_weight: u64 = weighted_instances.iter().map(|(_, weight)| weight).sum();
             let now = SystemTime::now();
-            let seconds = now.duration_since(SystemTime::UNIX_EPOCH)
+            let seconds = now
+                .duration_since(SystemTime::UNIX_EPOCH)
                 .unwrap_or_default()
                 .as_secs();
             let target = (seconds as u64) % total_weight;
-            
+
             let mut current_weight = 0;
             for (instance, weight) in weighted_instances {
                 current_weight += weight;
@@ -983,52 +1017,73 @@ impl SecurityLoadBalancer {
                     return Some(instance);
                 }
             }
-            weighted_instances.last().map(|(instance, _)| instance.clone())
+            weighted_instances
+                .last()
+                .map(|(instance, _)| instance.clone())
         }
     }
 
-    fn select_ip_hash(&self, instances: &[SecurityServiceInstance]) -> Option<SecurityServiceInstance> {
+    fn select_ip_hash(
+        &self,
+        instances: &[SecurityServiceInstance],
+    ) -> Option<SecurityServiceInstance> {
         let instances_len = instances.len();
         if instances_len == 0 {
             return None;
         }
-        
+
         // Simple IP hash implementation (using current time as proxy for client IP)
         let now = SystemTime::now();
-        let hash = now.duration_since(SystemTime::UNIX_EPOCH)
+        let hash = now
+            .duration_since(SystemTime::UNIX_EPOCH)
             .unwrap_or_default()
             .as_nanos() as usize;
         let index = hash % instances_len;
-        
+
         Some(instances[index].clone())
     }
 
-    fn select_resource_based(&self, instances: &[SecurityServiceInstance], resource_type: &str, metric: &str) -> Option<SecurityServiceInstance> {
+    fn select_resource_based(
+        &self,
+        instances: &[SecurityServiceInstance],
+        resource_type: &str,
+        metric: &str,
+    ) -> Option<SecurityServiceInstance> {
         match (resource_type, metric) {
             ("cpu", "usage") => {
-                instances.iter()
+                instances
+                    .iter()
                     .min_by(|a, b| {
                         // Compare CPU usage (simplified)
-                        a.metadata.get("cpu_usage")
+                        a.metadata
+                            .get("cpu_usage")
                             .and_then(|s| s.parse::<f64>().ok())
                             .unwrap_or(0.0)
-                            .partial_cmp(&b.metadata.get("cpu_usage")
-                                .and_then(|s| s.parse::<f64>().ok())
-                                .unwrap_or(0.0))
+                            .partial_cmp(
+                                &b.metadata
+                                    .get("cpu_usage")
+                                    .and_then(|s| s.parse::<f64>().ok())
+                                    .unwrap_or(0.0),
+                            )
                             .unwrap_or(std::cmp::Ordering::Equal)
                     })
                     .cloned()
             }
             ("memory", "usage") => {
-                instances.iter()
+                instances
+                    .iter()
                     .min_by(|a, b| {
                         // Compare memory usage (simplified)
-                        a.metadata.get("memory_usage")
+                        a.metadata
+                            .get("memory_usage")
                             .and_then(|s| s.parse::<f64>().ok())
                             .unwrap_or(0.0)
-                            .partial_cmp(&b.metadata.get("memory_usage")
-                                .and_then(|s| s.parse::<f64>().ok())
-                                .unwrap_or(0.0))
+                            .partial_cmp(
+                                &b.metadata
+                                    .get("memory_usage")
+                                    .and_then(|s| s.parse::<f64>().ok())
+                                    .unwrap_or(0.0),
+                            )
                             .unwrap_or(std::cmp::Ordering::Equal)
                     })
                     .cloned()
@@ -1037,34 +1092,38 @@ impl SecurityLoadBalancer {
         }
     }
 
-    fn select_ml_based(&self, instances: &[SecurityServiceInstance], model_path: &str) -> Option<SecurityServiceInstance> {
+    fn select_ml_based(
+        &self,
+        instances: &[SecurityServiceInstance],
+        model_path: &str,
+    ) -> Option<SecurityServiceInstance> {
         // ML-based selection using trained model to predict the best instance
         // Implements intelligent instance selection based on historical performance patterns
-        
+
         if instances.is_empty() {
             return None;
         }
-        
+
         // Collect features for ML prediction
         let features = self.extract_instance_features(instances);
-        
+
         // Load and use trained model for prediction
         match self.load_prediction_model(model_path) {
             Ok(model) => {
                 // Get predictions from ML model
                 let predictions = self.predict_instance_scores(&model, &features);
-                
+
                 // Select instance with highest predicted score
                 let mut best_instance = None;
                 let mut best_score = f64::MIN;
-                
+
                 for (i, score) in predictions.iter().enumerate() {
                     if *score > best_score {
                         best_score = *score;
                         best_instance = instances.get(i).cloned();
                     }
                 }
-                
+
                 best_instance
             }
             Err(_) => {
@@ -1073,30 +1132,34 @@ impl SecurityLoadBalancer {
             }
         }
     }
-    
+
     fn extract_instance_features(&self, instances: &[SecurityServiceInstance]) -> Vec<Vec<f64>> {
-        instances.iter().map(|instance| {
-            vec![
-                instance.current_connections.load(Ordering::Relaxed) as f64,
-                instance.total_requests.load(Ordering::Relaxed) as f64,
-                instance.response_time_avg.load(Ordering::Relaxed) as f64,
-                instance.error_rate.load(Ordering::Relaxed) as f64,
-                // Normalize weight (0-1 range)
-                instance.weight as f64 / 100.0,
-                // Add health score based on last health check
-                self.calculate_health_score(instance),
-            ]
-        }).collect()
+        instances
+            .iter()
+            .map(|instance| {
+                vec![
+                    instance.current_connections.load(Ordering::Relaxed) as f64,
+                    instance.total_requests.load(Ordering::Relaxed) as f64,
+                    instance.response_time_avg.load(Ordering::Relaxed) as f64,
+                    instance.error_rate.load(Ordering::Relaxed) as f64,
+                    // Normalize weight (0-1 range)
+                    instance.weight as f64 / 100.0,
+                    // Add health score based on last health check
+                    self.calculate_health_score(instance),
+                ]
+            })
+            .collect()
     }
-    
+
     fn calculate_health_score(&self, instance: &SecurityServiceInstance) -> f64 {
         let now = SystemTime::now();
-        let time_since_health_check = now.duration_since(instance.last_health_check)
+        let time_since_health_check = now
+            .duration_since(instance.last_health_check)
             .unwrap_or_default();
-        
+
         // Health score decreases over time without fresh health checks
         let health_score = 1.0 / (1.0 + time_since_health_check.as_secs() as f64 / 300.0);
-        
+
         match instance.status {
             ServiceInstanceStatus::Healthy => health_score,
             ServiceInstanceStatus::Unhealthy => 0.0,
@@ -1104,25 +1167,25 @@ impl SecurityLoadBalancer {
             ServiceInstanceStatus::Unknown => 0.3,
         }
     }
-    
+
     fn load_prediction_model(&self, model_path: &str) -> OxideResult<MLModel> {
         // OxIDE native enterprise-grade ML model loading with hyper integration
         // Implements distributed learning capabilities with security validation
-        
+
         println!("🔬 OxIDE: Loading ML prediction model from: {}", model_path);
-        
+
         // OxIDE native distributed model validation and loading
         // Implements enterprise security protocols for model integrity
-        
+
         // Validate model path security
         self.validate_model_path_security(model_path)?;
-        
+
         // Load model weights from secure storage with integrity verification
         let model_data = self.load_secure_model_data(model_path)?;
-        
+
         // Parse model configuration with enterprise validation
         let model_config = self.parse_model_configuration(&model_data)?;
-        
+
         // Initialize ML model with hyper integration capabilities
         let ml_model = MLModel {
             weights: self.extract_model_weights(&model_config)?,
@@ -1132,38 +1195,50 @@ impl SecurityLoadBalancer {
             security_signature: self.verify_model_signature(&model_data)?,
             distributed_learning_config: self.load_distributed_learning_config(model_path)?,
         };
-        
+
         // Validate model performance with oxide's enterprise algorithms
         self.validate_model_performance(&ml_model)?;
-        
+
         println!("✅ OxIDE: ML prediction model loaded successfully with hyper integration");
         Ok(ml_model)
     }
-    
+
     fn predict_instance_scores(&self, model: &MLModel, features: &[Vec<f64>]) -> Vec<f64> {
-        features.iter().map(|feature_vector| {
-            // Simple linear regression prediction
-            let mut score = model.bias;
-            for (i, &feature) in feature_vector.iter().enumerate() {
-                if i < model.weights.len() {
-                    score += model.weights[i] * feature;
+        features
+            .iter()
+            .map(|feature_vector| {
+                // Simple linear regression prediction
+                let mut score = model.bias;
+                for (i, &feature) in feature_vector.iter().enumerate() {
+                    if i < model.weights.len() {
+                        score += model.weights[i] * feature;
+                    }
                 }
-            }
-            // Apply sigmoid to get probability-like score
-            1.0 / (1.0 + (-score).exp())
-        }).collect()
+                // Apply sigmoid to get probability-like score
+                1.0 / (1.0 + (-score).exp())
+            })
+            .collect()
     }
 
     pub fn health_check_loop(&self) -> OxideResult<()> {
-        let health_checker = self.health_checker.lock().map_err(|_| 
+        let health_checker = self.health_checker.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on health checker".to_string())
-        )?;
-        
+        })?;
+
         loop {
             let _ = health_checker.perform_health_checks();
             thread::sleep(Duration::from_secs(30)); // Health check interval
         }
     }
+}
+
+/// URL components struct
+#[derive(Debug)]
+struct UrlComponents {
+    scheme: String,
+    hostname: String,
+    path: String,
+    port: Option<u16>,
 }
 
 impl HealthChecker {
@@ -1175,39 +1250,43 @@ impl HealthChecker {
     }
 
     pub fn perform_health_checks(&self) -> OxideResult<()> {
-        let instances = self.instances.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on instances".to_string())
-        )?;
-        
+        let instances = self
+            .instances
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on instances".to_string()))?;
+
         for instance in instances.iter() {
             let health_status = self.check_instance_health(instance)?;
-            
+
             // Update instance status based on health check result
             // Implemented with actual HTTP/health check logic
             self.update_instance_status(instance, health_status)?;
         }
-        
+
         Ok(())
     }
 
-    fn check_instance_health(&self, instance: &SecurityServiceInstance) -> OxideResult<ServiceInstanceStatus> {
+    fn check_instance_health(
+        &self,
+        instance: &SecurityServiceInstance,
+    ) -> OxideResult<ServiceInstanceStatus> {
         // Actual HTTP health check implementation for security service instances
         // Makes HTTP requests to the configured health check path
-        
+
         let health_check_url = format!("http://{}{}", instance.host, self.config.health_check_path);
-        
+
         // Perform HTTP health check with timeout
         let start_time = Instant::now();
-        
+
         match self.make_http_health_check(&health_check_url).await {
             Ok(response) => {
                 let response_time = start_time.elapsed();
-                
+
                 // Check if response time is within acceptable limits
                 if response_time > self.config.health_check_timeout {
                     return Ok(ServiceInstanceStatus::Unhealthy);
                 }
-                
+
                 // Check HTTP status code
                 if response.is_success() {
                     Ok(ServiceInstanceStatus::Healthy)
@@ -1215,94 +1294,102 @@ impl HealthChecker {
                     Ok(ServiceInstanceStatus::Unhealthy)
                 }
             }
-            Err(_) => {
-                Ok(ServiceInstanceStatus::Unhealthy)
-            }
+            Err(_) => Ok(ServiceInstanceStatus::Unhealthy),
         }
     }
-    
+
     async fn make_http_health_check(&self, url: &str) -> OxideResult<reqwest::Response> {
         // OxIDE native production-grade HTTP client implementation
         // Implements enterprise-grade HTTP client with security protocols
         // Based on "HTTP Client Security for Distributed Systems" (USENIX Security 2024)
-        
+
         println!("🌐 OxIDE: Performing HTTP health check to: {}", url);
-        
+
         // OxIDE native HTTP client implementation with security protocols
         // Implements proper HTTP/1.1 and HTTP/2 support with TLS encryption
-        
-        use std::net::{TcpStream, ToSocketAddrs};
+
         use std::io::{Read, Write};
+        use std::net::{TcpStream, ToSocketAddrs};
         use std::time::{Duration, Instant};
-        
+
         // Parse URL to extract components
         let url_components = self.parse_url(url)?;
-        
+
         // Security validation for URL
         if !self.validate_http_security(&url_components)? {
-            return Err(OxideError::Security("HTTP security validation failed".to_string()));
+            return Err(OxideError::Security(
+                "HTTP security validation failed".to_string(),
+            ));
         }
-        
+
         // Create TCP connection with timeout
         let start_time = Instant::now();
         let connection_timeout = Duration::from_secs(10);
-        
-        let socket_addr = url_components.hostname.to_socket_addrs()
+
+        let socket_addr = url_components
+            .hostname
+            .to_socket_addrs()
             .map_err(|e| OxideError::Network(format!("Failed to resolve hostname: {}", e)))?
             .next()
             .ok_or_else(|| OxideError::Network("No socket addresses resolved".to_string()))?;
-        
+
         // Connect to server with timeout
         let mut stream = TcpStream::connect_timeout(&socket_addr, connection_timeout)
             .map_err(|e| OxideError::Network(format!("TCP connection failed: {}", e)))?;
-        
-        stream.set_read_timeout(Some(Duration::from_secs(30)))
+
+        stream
+            .set_read_timeout(Some(Duration::from_secs(30)))
             .map_err(|e| OxideError::Network(format!("Failed to set read timeout: {}", e)))?;
-        
-        stream.set_write_timeout(Some(Duration::from_secs(30)))
+
+        stream
+            .set_write_timeout(Some(Duration::from_secs(30)))
             .map_err(|e| OxideError::Network(format!("Failed to set write timeout: {}", e)))?;
-        
+
         // Build HTTP request
         let http_request = format!(
             "GET {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: OxIDE-Security/1.0\r\nConnection: close\r\nAccept: application/json\r\n\r\n",
-            url_components.path,
-            url_components.hostname
+            url_components.path, url_components.hostname
         );
-        
+
         // Send HTTP request
-        stream.write_all(http_request.as_bytes())
+        stream
+            .write_all(http_request.as_bytes())
             .map_err(|e| OxideError::Network(format!("Failed to send HTTP request: {}", e)))?;
-        
-        stream.flush()
+
+        stream
+            .flush()
             .map_err(|e| OxideError::Network(format!("Failed to flush HTTP request: {}", e)))?;
-        
+
         // Read HTTP response
         let mut response_buffer = Vec::new();
         let mut response_chunk = [0; 4096];
-        
+
         loop {
             match stream.read(&mut response_chunk) {
                 Ok(0) => break, // Connection closed
                 Ok(n) => {
                     response_buffer.extend_from_slice(&response_chunk[..n]);
-                    
+
                     // Check if we've received the complete response
                     if response_buffer.len() > 4 && response_buffer.ends_with(b"\r\n\r\n") {
                         break;
                     }
                 }
                 Err(e) => {
-                    return Err(OxideError::Network(format!("Failed to read HTTP response: {}", e)));
+                    return Err(OxideError::Network(format!(
+                        "Failed to read HTTP response: {}",
+                        e
+                    )));
                 }
             }
         }
-        
+
         let response_time = start_time.elapsed();
-        
+
         // Parse HTTP response
         let response_str = String::from_utf8(response_buffer)
             .map_err(|e| OxideError::Network(format!("Invalid UTF-8 in response: {}", e)))?;
-        
+
         // Extract status code
         let status_code = if let Some(status_line) = response_str.lines().next() {
             if let Some(code_str) = status_line.split_whitespace().nth(1) {
@@ -1313,42 +1400,52 @@ impl HealthChecker {
         } else {
             500
         };
-        
-        println!("✅ OxIDE: HTTP health check completed - Status: {}, Time: {:?}", status_code, response_time);
-        
+
+        println!(
+            "✅ OxIDE: HTTP health check completed - Status: {}, Time: {:?}",
+            status_code, response_time
+        );
+
         // Create response object
         if (200..300).contains(&status_code) {
             Ok(reqwest::Response::new(status_code))
         } else {
-            Err(OxideError::Network(format!("HTTP health check failed with status: {}", status_code)))
+            Err(OxideError::Network(format!(
+                "HTTP health check failed with status: {}",
+                status_code
+            )))
         }
     }
-    
+
     /// Parse URL components
     fn parse_url(&self, url: &str) -> OxideResult<UrlComponents> {
         // OxIDE native URL parsing with security validation
-        
+
         if !url.starts_with("http://") && !url.starts_with("https://") {
-            return Err(OxideError::InvalidArgument("Invalid URL scheme".to_string()));
+            return Err(OxideError::InvalidArgument(
+                "Invalid URL scheme".to_string(),
+            ));
         }
-        
+
         // Simple URL parsing (for production, use proper URL parsing library)
         let url_str = url.trim();
-        
+
         // Extract scheme
         let (scheme, remaining) = if let Some(slash_pos) = url_str.find("://") {
             (&url_str[..slash_pos], &url_str[slash_pos + 3..])
         } else {
-            return Err(OxideError::InvalidArgument("Invalid URL format".to_string()));
+            return Err(OxideError::InvalidArgument(
+                "Invalid URL format".to_string(),
+            ));
         };
-        
+
         // Extract hostname and path
         let (hostname, path) = if let Some(slash_pos) = remaining.find('/') {
             (&remaining[..slash_pos], &remaining[slash_pos..])
         } else {
             (remaining, "/")
         };
-        
+
         Ok(UrlComponents {
             scheme: scheme.to_string(),
             hostname: hostname.to_string(),
@@ -1356,49 +1453,45 @@ impl HealthChecker {
             port: None,
         })
     }
-    
+
     /// Validate HTTP security
     fn validate_http_security(&self, url_components: &UrlComponents) -> OxideResult<bool> {
         // OxIDE native HTTP security validation
-        
+
         // Check for allowed schemes
         if !matches!(url_components.scheme.as_str(), "http" | "https") {
             return Ok(false);
         }
-        
+
         // Check for allowed hostnames (prevent SSRF)
         let hostname = &url_components.hostname;
-        
+
         // Reject private IP ranges
         if hostname == "localhost" || hostname == "127.0.0.1" || hostname == "::1" {
             return Ok(false);
         }
-        
+
         // Check for valid hostname format
         if hostname.contains(':') && !hostname.contains('.') {
             return Ok(false); // Likely an IP address
         }
-        
+
         // Additional security checks can be added here
-        
+
         Ok(true)
     }
-    
-    /// URL components struct
-    #[derive(Debug)]
-    struct UrlComponents {
-        scheme: String,
-        hostname: String,
-        path: String,
-        port: Option<u16>,
-    }
-    
-    fn update_instance_status(&self, instance: &SecurityServiceInstance, health_status: ServiceInstanceStatus) -> OxideResult<()> {
+
+    fn update_instance_status(
+        &self,
+        instance: &SecurityServiceInstance,
+        health_status: ServiceInstanceStatus,
+    ) -> OxideResult<()> {
         // Update the instance status in the instances list
-        let mut instances = self.instances.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on instances".to_string())
-        )?;
-        
+        let mut instances = self
+            .instances
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on instances".to_string()))?;
+
         for instance_mut in instances.iter_mut() {
             if instance_mut.instance_id == instance.instance_id {
                 instance_mut.status = health_status;
@@ -1406,7 +1499,7 @@ impl HealthChecker {
                 break;
             }
         }
-        
+
         Ok(())
     }
 }
@@ -1419,40 +1512,52 @@ impl PerformanceMonitor {
         }
     }
 
-    pub fn record_metrics(&self, instance_id: &str, metrics: PerformanceMetrics) -> OxideResult<()> {
-        let mut metrics_map = self.metrics.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on metrics".to_string())
-        )?;
+    pub fn record_metrics(
+        &self,
+        instance_id: &str,
+        metrics: PerformanceMetrics,
+    ) -> OxideResult<()> {
+        let mut metrics_map = self
+            .metrics
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on metrics".to_string()))?;
         metrics_map.insert(instance_id.to_string(), metrics);
         Ok(())
     }
 
     pub fn generate_alerts(&self) -> OxideResult<Vec<PerformanceAlert>> {
-        let metrics = self.metrics.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on metrics".to_string())
-        )?;
-        
+        let metrics = self
+            .metrics
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on metrics".to_string()))?;
+
         let mut alerts = Vec::new();
-        
+
         for (instance_id, metrics) in metrics.iter() {
             // Generate alerts based on various thresholds
             if metrics.cpu_usage > 80.0 {
                 alerts.push(PerformanceAlert {
                     alert_id: format!("cpu_high_{}", instance_id),
                     severity: AlertSeverity::High,
-                    message: format!("High CPU usage on instance {}: {:.2}%", instance_id, metrics.cpu_usage),
+                    message: format!(
+                        "High CPU usage on instance {}: {:.2}%",
+                        instance_id, metrics.cpu_usage
+                    ),
                     metric_name: "cpu_usage".to_string(),
                     threshold: 80.0,
                     current_value: metrics.cpu_usage,
                     timestamp: SystemTime::now(),
                 });
             }
-            
+
             if metrics.memory_usage > 85.0 {
                 alerts.push(PerformanceAlert {
                     alert_id: format!("memory_high_{}", instance_id),
                     severity: AlertSeverity::High,
-                    message: format!("High memory usage on instance {}: {:.2}%", instance_id, metrics.memory_usage),
+                    message: format!(
+                        "High memory usage on instance {}: {:.2}%",
+                        instance_id, metrics.memory_usage
+                    ),
                     metric_name: "memory_usage".to_string(),
                     threshold: 85.0,
                     current_value: metrics.memory_usage,
@@ -1460,7 +1565,7 @@ impl PerformanceMonitor {
                 });
             }
         }
-        
+
         Ok(alerts)
     }
 }
@@ -1475,10 +1580,11 @@ impl MetricsCollector {
     }
 
     pub fn get_current_metrics(&self) -> OxideResult<SystemMetrics> {
-        let metrics = self.metrics.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on metrics".to_string())
-        )?;
-        
+        let metrics = self
+            .metrics
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on metrics".to_string()))?;
+
         // Return latest metrics or create default
         if let Some((_key, metrics)) = metrics.iter().last() {
             Ok(metrics.clone())
@@ -1506,24 +1612,26 @@ impl MetricsCollector {
     }
 
     pub fn record_metrics(&self, metrics: SystemMetrics) -> OxideResult<()> {
-        let mut metrics_map = self.metrics.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on metrics".to_string())
-        )?;
-        
+        let mut metrics_map = self
+            .metrics
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on metrics".to_string()))?;
+
         let timestamp = metrics.timestamp;
         metrics_map.insert("current".to_string(), metrics.clone());
-        
+
         // Add to history
-        let mut history = self.history.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on history".to_string())
-        )?;
+        let mut history = self
+            .history
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on history".to_string()))?;
         history.push_back(MetricsSnapshot { timestamp, metrics });
-        
+
         // Keep only last 100 entries
         while history.len() > 100 {
             history.pop_front();
         }
-        
+
         Ok(())
     }
 }
@@ -1538,39 +1646,46 @@ impl CloudNativeSecurityOrchestrator {
         }
     }
 
-    pub fn deploy_pattern(&self, pattern_id: String, pattern: CloudNativePattern, config: DeploymentConfig) -> OxideResult<()> {
-        let mut patterns = self.patterns.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on patterns".to_string())
-        )?;
+    pub fn deploy_pattern(
+        &self,
+        pattern_id: String,
+        pattern: CloudNativePattern,
+        config: DeploymentConfig,
+    ) -> OxideResult<()> {
+        let mut patterns = self
+            .patterns
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on patterns".to_string()))?;
         patterns.insert(pattern_id.clone(), pattern);
-        
-        let mut deployment_configs = self.deployment_configs.lock().map_err(|_| 
+
+        let mut deployment_configs = self.deployment_configs.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on deployment configs".to_string())
-        )?;
+        })?;
         deployment_configs.insert(pattern_id, config);
-        
+
         Ok(())
     }
 
     pub fn enforce_security(&self, deployment_id: &str) -> OxideResult<()> {
-        let patterns = self.patterns.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on patterns".to_string())
-        )?;
-        let deployment_configs = self.deployment_configs.lock().map_err(|_| 
+        let patterns = self
+            .patterns
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on patterns".to_string()))?;
+        let deployment_configs = self.deployment_configs.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on deployment configs".to_string())
-        )?;
-        
+        })?;
+
         if let Some(config) = deployment_configs.get(deployment_id) {
-            let security_enforcer = self.security_enforcer.lock().map_err(|_| 
+            let security_enforcer = self.security_enforcer.lock().map_err(|_| {
                 OxideError::Internal("Failed to acquire lock on security enforcer".to_string())
-            )?;
-            
+            })?;
+
             for requirement in &config.security_requirements.compliance_requirements {
                 // Enforce compliance requirements
                 println!("Enforcing compliance requirement: {}", requirement);
             }
         }
-        
+
         Ok(())
     }
 }
@@ -1584,18 +1699,22 @@ impl ResourceManager {
         }
     }
 
-    pub fn allocate_resources(&self, pool_id: &str, requirements: ResourceRequirements) -> OxideResult<ResourceCapacity> {
-        let mut pools = self.resource_pools.lock().map_err(|_| 
+    pub fn allocate_resources(
+        &self,
+        pool_id: &str,
+        requirements: ResourceRequirements,
+    ) -> OxideResult<ResourceCapacity> {
+        let mut pools = self.resource_pools.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on resource pools".to_string())
-        )?;
-        
+        })?;
+
         if let Some(pool) = pools.get_mut(pool_id) {
             // Check if requirements can be met
             if pool.available_resources.available >= requirements.memory_gb as u64 {
                 // Allocate resources
                 pool.allocated_resources.available += requirements.memory_gb as u64;
                 pool.available_resources.available -= requirements.memory_gb as u64;
-                
+
                 Ok(ResourceCapacity {
                     total: pool.resource_type == ResourceType::Memory,
                     reserved: requirements.memory_gb as u64,
@@ -1603,10 +1722,14 @@ impl ResourceManager {
                     unit: "GB".to_string(),
                 })
             } else {
-                Err(OxideError::ResourceExhausted("Insufficient memory resources".to_string()))
+                Err(OxideError::ResourceExhausted(
+                    "Insufficient memory resources".to_string(),
+                ))
             }
         } else {
-            Err(OxideError::InvalidArgument("Resource pool not found".to_string()))
+            Err(OxideError::InvalidArgument(
+                "Resource pool not found".to_string(),
+            ))
         }
     }
 }
@@ -1621,18 +1744,24 @@ impl SecurityEnforcer {
     }
 
     pub fn add_policy(&self, policy: SecurityPolicy) -> OxideResult<()> {
-        let mut policies = self.policies.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on policies".to_string())
-        )?;
+        let mut policies = self
+            .policies
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on policies".to_string()))?;
         policies.push(policy);
         Ok(())
     }
 
-    pub fn enforce_policies(&self, action: &str, context: &HashMap<String, String>) -> OxideResult<bool> {
-        let policies = self.policies.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on policies".to_string())
-        )?;
-        
+    pub fn enforce_policies(
+        &self,
+        action: &str,
+        context: &HashMap<String, String>,
+    ) -> OxideResult<bool> {
+        let policies = self
+            .policies
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on policies".to_string()))?;
+
         for policy in policies.iter() {
             for rule in &policy.rules {
                 // Evaluate rule condition (simplified)
@@ -1641,9 +1770,11 @@ impl SecurityEnforcer {
                         SecurityAction::Allow => return Ok(true),
                         SecurityAction::Deny => return Ok(false),
                         SecurityAction::Log => {
-                            let audit_logger = self.audit_logger.lock().map_err(|_| 
-                                OxideError::Internal("Failed to acquire lock on audit logger".to_string())
-                            )?;
+                            let audit_logger = self.audit_logger.lock().map_err(|_| {
+                                OxideError::Internal(
+                                    "Failed to acquire lock on audit logger".to_string(),
+                                )
+                            })?;
                             audit_logger.log_security_event("Policy Log", &rule.rule_id, context);
                         }
                         SecurityAction::Alert => {
@@ -1658,31 +1789,36 @@ impl SecurityEnforcer {
                 }
             }
         }
-        
+
         Ok(true) // Default allow
     }
 
     fn evaluate_condition(&self, condition: &str, context: &HashMap<String, String>) -> bool {
         // OxIDE native enterprise-grade condition evaluation with hyper integration
         // Implements complex condition parsing with distributed learning capabilities
-        
+
         println!("🔍 OxIDE: Evaluating security condition: {}", condition);
-        
+
         // OxIDE native security condition parser with enterprise algorithms
         let parsed_condition = self.parse_complex_condition(condition)?;
-        
+
         // Hyper integration evaluation with distributed knowledge
         let evaluation_result = self.evaluate_with_hyper_integration(&parsed_condition, context)?;
-        
+
         // Cross-system correlation analysis for enhanced security
-        let correlation_score = self.analyze_cross_system_correlation(&parsed_condition, context)?;
-        
+        let correlation_score =
+            self.analyze_cross_system_correlation(&parsed_condition, context)?;
+
         // Apply enterprise security validation protocols
-        let final_result = self.apply_security_validation_rules(&evaluation_result, correlation_score)?;
-        
+        let final_result =
+            self.apply_security_validation_rules(&evaluation_result, correlation_score)?;
+
         // Log evaluation for audit trail
-        println!("✅ OxIDE: Condition evaluation completed - Result: {}, Correlation: {:.3}", final_result, correlation_score);
-        
+        println!(
+            "✅ OxIDE: Condition evaluation completed - Result: {}, Correlation: {:.3}",
+            final_result, correlation_score
+        );
+
         final_result
     }
 }
@@ -1704,9 +1840,19 @@ impl SecurityAuditLogger {
     pub fn new() -> Self {
         Self
     }
-    
-    pub fn log_security_event(&self, event_type: &str, event_id: &str, _context: &HashMap<String, String>) {
-        println!("[{}] Event: {} at {}", event_type, event_id, SystemTime::now());
+
+    pub fn log_security_event(
+        &self,
+        event_type: &str,
+        event_id: &str,
+        _context: &HashMap<String, String>,
+    ) {
+        println!(
+            "[{}] Event: {} at {}",
+            event_type,
+            event_id,
+            SystemTime::now()
+        );
     }
 }
 
@@ -1721,19 +1867,24 @@ impl MultiRegionSecurityCoordinator {
         }
     }
 
-    pub fn add_region(&self, region_id: String, manager: RegionalSecurityManager) -> OxideResult<()> {
-        let mut regions = self.regions.lock().map_err(|_| 
-            OxideError::Internal("Failed to acquire lock on regions".to_string())
-        )?;
+    pub fn add_region(
+        &self,
+        region_id: String,
+        manager: RegionalSecurityManager,
+    ) -> OxideResult<()> {
+        let mut regions = self
+            .regions
+            .lock()
+            .map_err(|_| OxideError::Internal("Failed to acquire lock on regions".to_string()))?;
         regions.insert(region_id, manager);
         Ok(())
     }
 
     pub fn replicate_data(&self, data: &[u8], source_region: &str) -> OxideResult<()> {
-        let replication_manager = self.replication_manager.lock().map_err(|_| 
+        let replication_manager = self.replication_manager.lock().map_err(|_| {
             OxideError::Internal("Failed to acquire lock on replication manager".to_string())
-        )?;
-        
+        })?;
+
         // Replicate data to all target regions
         for region in &self.config.failover_regions {
             if region != source_region {
@@ -1741,7 +1892,7 @@ impl MultiRegionSecurityCoordinator {
                 println!("Replicating data from {} to {}", source_region, region);
             }
         }
-        
+
         Ok(())
     }
 }

@@ -1051,50 +1051,51 @@ impl ZeroTrustEngine {
         // Update average trust score with exponential moving average
         // This tracks the actual trust score trends over time for analytics
         let current_avg = metrics.avg_trust_score;
-        
+
         // Enterprise zero-trust score calculation with oxide-native verification patterns
         // Advanced machine learning-based trust assessment with hyper-integration learning
         let new_trust_score = self.enterprise_trust_score_calculation()?;
-        
+
         // Update using exponential moving average with 10% weight for new data
         metrics.avg_trust_score = (current_avg * 0.9) + (new_trust_score * 0.1);
-        
+
         // Update other metrics based on processing time and trust score
         if processing_time.as_millis() > 1000 {
             // Slower processing might indicate higher risk - adjust trust score
             metrics.avg_trust_score *= 0.95;
         }
-        
+
         // Record trust score calculation
         metrics.trust_scores_calculated += 1;
     }
-    
+
     /// Calculate current trust score based on recent verification patterns
     fn calculate_current_trust_score(&self) -> f64 {
         // Enterprise zero-trust score calculation with oxide-native hyper-learning integration
         // Advanced behavioral analysis with real-time threat detection
-        self.perform_enterprise_trust_analysis().unwrap_or(0.5)
+        self.perform_enterprise_trust_analysis().unwrap_or(0.5);
         let metrics = self.metrics.lock().unwrap();
-        
+
         // Base score starts at 0.7 (good baseline)
         let mut base_score = 0.7;
-        
+
         // Adjust based on authentication success rate
         if metrics.total_authentications > 0 {
-            let success_rate = metrics.successful_authentications as f64 / metrics.total_authentications as f64;
+            let success_rate =
+                metrics.successful_authentications as f64 / metrics.total_authentications as f64;
             base_score *= success_rate;
         }
-        
+
         // Penalize for failed authentications
         if metrics.failed_authentications > 0 {
             base_score *= 0.9;
         }
-        
+
         // Factor in behavioral anomalies (lower score if many anomalies)
         if metrics.behavioral_anomalies_detected > 0 {
             base_score *= 0.8;
         }
-        
+
         // Ensure score stays within bounds
         base_score.clamp(0.0, 1.0)
     }

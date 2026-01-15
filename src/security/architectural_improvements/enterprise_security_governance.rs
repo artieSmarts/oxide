@@ -108,8 +108,8 @@ pub struct RiskAssessmentManagement {
 
 /// Compliance Monitoring
 /// 
-//! Provides comprehensive compliance monitoring, regulatory reporting,
-//! and automated compliance management for enterprise requirements.
+/// Provides comprehensive compliance monitoring, regulatory reporting,
+/// and automated compliance management for enterprise requirements.
 pub struct ComplianceMonitoring {
     /// Compliance frameworks registry
     framework_registry: Arc<ComplianceFrameworkRegistry>,
@@ -130,7 +130,7 @@ pub struct ComplianceMonitoring {
 /// Security Audit and Forensics
 /// 
 /// Provides comprehensive security auditing, forensic capabilities,
-//! audit trail management, and security investigation tools.
+/// audit trail management, and security investigation tools.
 pub struct SecurityAuditForensics {
     /// Audit trail management
     audit_trail_manager: Arc<AuditTrailManager>,
@@ -150,8 +150,8 @@ pub struct SecurityAuditForensics {
 
 /// Security Training and Awareness
 /// 
-//! Provides security training automation, awareness programs,
-//! competency management, and security culture development.
+/// Provides security training automation, awareness programs,
+/// competency management, and security culture development.
 pub struct SecurityTrainingAwareness {
     /// Training program management
     training_programs: Arc<TrainingProgramManager>,

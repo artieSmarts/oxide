@@ -3,32 +3,32 @@
 //! Manages self-healing capabilities for automatic infrastructure recovery.
 //! This module handles healing algorithms, policies, execution, and adaptation.
 
-use std::collections::{HashMap, BTreeMap};
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, RwLock};
-use std::time::{SystemTime, Duration};
+use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
+use super::resilience_types::*;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
-use super::resilience_types::*;
 
 /// Self-Healing Infrastructure Manager
-/// 
+///
 /// Central manager for self-healing capabilities and automatic infrastructure recovery.
 pub struct SelfHealingInfrastructureManager {
     /// Healing policies
     healing_policies: HashMap<String, HealingPolicy>,
-    
+
     /// Healing algorithms
     algorithms: Vec<Box<dyn SelfHealingAlgorithm>>,
-    
+
     /// Infrastructure monitors
     monitors: HashMap<String, Arc<dyn InfrastructureMonitor>>,
-    
+
     /// Healing execution engine
     execution_engine: Arc<HealingExecutionEngine>,
-    
+
     /// Adaptation engine
     adaptation_engine: Arc<HealingAdaptationEngine>,
 }
@@ -176,10 +176,10 @@ pub struct ComponentRecommendation {
 pub struct HealingExecutionEngine {
     /// Execution queue
     execution_queue: Arc<HealingExecutionQueue>,
-    
+
     /// Resource manager
     resource_manager: Arc<HealingResourceManager>,
-    
+
     /// Progress tracker
     progress_tracker: Arc<HealingProgressTracker>,
 }
@@ -188,7 +188,7 @@ pub struct HealingExecutionEngine {
 pub struct HealingExecutionQueue {
     /// Pending executions
     pending_executions: Vec<PendingHealingExecution>,
-    
+
     /// Priority handler
     priority_handler: Arc<HealingPriorityHandler>,
 }
@@ -207,7 +207,7 @@ pub struct PendingHealingExecution {
 pub struct HealingPriorityHandler {
     /// Priority queues
     priority_queues: BTreeMap<HealingPriority, Vec<PendingHealingExecution>>,
-    
+
     /// Scheduling algorithm
     scheduler: Arc<HealingScheduler>,
 }
@@ -216,7 +216,7 @@ pub struct HealingPriorityHandler {
 pub struct HealingScheduler {
     /// Scheduling strategies
     strategies: HashMap<String, HealingSchedulingStrategy>,
-    
+
     /// Conflict resolver
     conflict_resolver: Arc<HealingConflictResolver>,
 }
@@ -234,14 +234,17 @@ pub struct HealingSchedulingStrategy {
 pub struct HealingConflictResolver {
     /// Resolution algorithms
     algorithms: Vec<Box<dyn ConflictResolutionAlgorithm>>,
-    
+
     /// Conflict history
     conflict_history: Vec<ConflictRecord>,
 }
 
 /// Conflict Resolution Algorithm
 pub trait ConflictResolutionAlgorithm: Send + Sync {
-    fn resolve_conflicts(&self, conflicts: &[HealingConflict]) -> OxideResult<Vec<ConflictResolution>>;
+    fn resolve_conflicts(
+        &self,
+        conflicts: &[HealingConflict],
+    ) -> OxideResult<Vec<ConflictResolution>>;
     fn get_algorithm_name(&self) -> &str;
 }
 
@@ -284,7 +287,7 @@ pub struct ConflictRecord {
 pub struct HealingResourceManager {
     /// Resource pools
     resource_pools: HashMap<String, HealingResourcePool>,
-    
+
     /// Allocation policies
     allocation_policies: HashMap<String, HealingAllocationPolicy>,
 }
@@ -330,10 +333,10 @@ pub struct HealingAllocationRule {
 pub struct HealingProgressTracker {
     /// Active healing sessions
     active_sessions: HashMap<String, HealingSession>,
-    
+
     /// Progress metrics
     progress_metrics: HashMap<String, HealingProgressMetric>,
-    
+
     /// Success tracking
     success_tracking: Vec<HealingSuccessRecord>,
 }
@@ -384,12 +387,12 @@ pub struct HealingSuccessRecord {
 pub struct HealingAdaptationEngine {
     /// Adaptation algorithms
     algorithms: Vec<Box<dyn HealingAdaptationAlgorithm>>,
-    
+
     /// Learning data
     learning_data: Vec<HealingLearningData>,
-    
+
     /// Adaptation policies
     policies: HashMap<String, AdaptationPolicy>,
 }
 
-/// Healing Adaptation Algorithm
+// Healing Adaptation Algorithm

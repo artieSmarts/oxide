@@ -96,7 +96,10 @@ pub mod threat_detection;
 pub mod utils;
 pub mod video_player;
 pub mod vision;
+pub mod web_engine;
 pub mod zero_trust;
+
+pub mod physics;
 
 // Adaptation and AI modules
 pub mod adaptation_engine;
@@ -157,9 +160,9 @@ pub mod web_content_integration;
 // Re-export common types
 pub use custom_serde_json::json;
 pub use custom_tokio::Runtime;
+pub use custom_tokio::select;
 pub use custom_tokio::spawn;
 pub use custom_tokio::sync::{Mutex, RwLock};
-pub use custom_tokio::select;
 
 // Environmental
 pub mod ecological_ecosystem_advocacy;
