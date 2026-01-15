@@ -8,7 +8,7 @@ mod macos {
 
     use std::slice;
 
-    #[derive(link(name = "CoreGraphics", kind = "framework")]
+    #[link(name = "CoreGraphics", kind = "framework")]
     unsafe extern "C" {
         fn CGMainDisplayID() -> c_uint;
         fn CGDisplayCreateImage(displayID: u32) -> *mut std::ffi::c_void;
