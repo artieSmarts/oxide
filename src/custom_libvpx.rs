@@ -27,7 +27,7 @@ unsafe fn _mm512_storeu_si512(_ptr: *mut __m512i, _a: __m512i) {}
 
 
 /// Video codec context for VP8/VP9 operations
-#[derive(repr(C)]
+#[derive(repr(C))]
 #[derive(Clone, Debug)]
 pub struct vpx_codec_ctx_t {
     pub name: *const u8,
