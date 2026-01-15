@@ -124,6 +124,18 @@ pub mod memory_system;
 pub mod memory_system_compilation_test;
 pub mod memory_system_test;
 
+// Behavior and context
+pub mod behavior_analyzer;
+pub mod biometric_security_system;
+pub mod browser_detection;
+pub mod connection_discovery;
+pub mod connection_integration;
+pub mod content_clustering;
+pub mod context_memory;
+pub mod conversational_ai;
+pub mod conversational_demo;
+pub mod conversational_navigation;
+
 // Comprehensive security
 pub mod comprehensive_security_tests;
 pub mod connection_engine_tests;
