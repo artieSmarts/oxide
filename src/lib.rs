@@ -81,6 +81,8 @@ pub mod security_integration_standalone;
 pub mod security_monitoring;
 pub mod security_traits;
 pub mod setup;
+pub mod simd;
+pub mod simd_mandatory;
 pub mod storage;
 pub mod threat_detection;
 pub mod ui;
