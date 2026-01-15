@@ -222,7 +222,7 @@ pub enum SchedulerState {
 pub struct RecoveryConflictResolver {
     pub resolver_id: String,
     pub conflict_rules: Vec<ConflictRule>,
-    pub resolution_strategies: HashMap<String, ResolutionStrategy>,
+    pub resolution_strategies: HashMap<String, ConflictResolutionStrategy>,
 }
 
 #[derive(Debug, Clone)]
