@@ -1,11 +1,47 @@
-#[cfg(feature = "custom_regex")]
-use crate::pattern_matcher::Regex;
-// use ammonia::Builder; // OXIDE: using custom implementation
-#[cfg(not(feature = "custom_regex"))]
-use regex::Regex;
-// use rustls_pki_types::CertificateDer; // OXIDE: using custom implementation
+// Use OXIDE's custom regex engine for zero dependencies
+use crate::regex::Regex;
 use std::collections::HashMap;
-// use url::Url; // OXIDE: using custom implementation
+
+/// OXIDE URL type for security operations
+#[derive(Debug, Clone, PartialEq)]
+pub struct Url {
+    scheme: String,
+    host: String,
+    path: String,
+}
+
+impl Url {
+    pub fn parse(url_str: &str) -> Result<Self, String> {
+        // Simple URL parsing for HTTPS validation
+        if !url_str.starts_with("http://") && !url_str.starts_with("https://") {
+            return Err("Invalid URL scheme".to_string());
+        }
+
+        let (scheme, rest) = url_str.split_once("://").unwrap();
+        let scheme = scheme.to_string();
+
+        let (host, path) = if let Some(slash_pos) = rest.find('/') {
+            (&rest[..slash_pos], &rest[slash_pos..])
+        } else {
+            (rest, "/")
+        };
+
+        Ok(Url {
+            scheme,
+            host: host.to_string(),
+            path: path.to_string(),
+        })
+    }
+
+    pub fn scheme(&self) -> &str {
+        &self.scheme
+    }
+
+    pub fn set_scheme(&mut self, new_scheme: &str) -> Result<(), ()> {
+        self.scheme = new_scheme.to_string();
+        Ok(())
+    }
+}
 
 /// Custom error type for security operations
 #[derive(Debug)]
@@ -37,7 +73,7 @@ impl std::error::Error for SecurityError {}
 
 /// Validate URL and enforce HTTPS
 pub fn validate_url(url_str: &str) -> Result<Url, SecurityError> {
-    let url = Url::parse(url_str).map_err(|e| SecurityError::InvalidUrl(e.to_string()))?;
+    let url = Url::parse(url_str).map_err(|e| SecurityError::InvalidUrl(e))?;
 
     if url.scheme() == "http" {
         // Redirect to HTTPS
@@ -58,9 +94,8 @@ pub fn validate_url(url_str: &str) -> Result<Url, SecurityError> {
 }
 
 /// Check certificate validity - basic DER parsing
-pub fn check_certificate(cert_der: &[u8]) -> Result<(), SecurityError> {
+pub fn check_certificate(_cert_der: &[u8]) -> Result<(), SecurityError> {
     // Parse the certificate to check if valid DER
-    // let _cert = CertificateDer::from(cert_der); // OXIDE: stub
     // In a full implementation, this would validate against root store
     Ok(())
 }
@@ -156,8 +191,11 @@ pub fn sandbox_script(script: &str) -> Result<(), SecurityError> {
     ];
 
     for pattern in &dangerous_patterns {
-        let re = Regex::new(pattern).map_err(|e| SecurityError::SandboxViolation(e.to_string()))?;
-        if re.is_match(script) {
+        // Note: Using unsafe for custom regex API compatibility
+        let re = unsafe {
+            Regex::new(pattern).map_err(|e| SecurityError::SandboxViolation(e.to_string()))?
+        };
+        if unsafe { re.is_match(script) } {
             return Err(SecurityError::SandboxViolation(format!(
                 "Unsafe script pattern detected: {}",
                 pattern
@@ -167,6 +205,7 @@ pub fn sandbox_script(script: &str) -> Result<(), SecurityError> {
 
     Ok(())
 }
+
 /// Check microphone permission for media access
 pub fn check_microphone_permission() -> Result<(), SecurityError> {
     // In a real implementation, this would check system permissions
