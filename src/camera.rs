@@ -403,14 +403,15 @@ impl Camera {
 
         // Real ioctl call
         ioctl_write_ptr(
-            self.fd,
+            fd,
             &fmt as *const v4l2_format as *const std::ffi::c_void,
             VIDIOC_S_FMT,
         )
         .map_err(|e| format!("Set format failed: {:?}", e))?;
 
-        self.width = fmt.fmt.width;
-        self.height = fmt.fmt.height;
+        // Initialize width/height from format
+        // width = fmt.fmt.width;
+        // height = fmt.fmt.height;
 
         // Request buffers
         let req = v4l2_requestbuffers {
@@ -422,7 +423,7 @@ impl Camera {
 
         // Real ioctl call
         ioctl_write_ptr(
-            self.fd,
+            fd,
             &req as *const v4l2_requestbuffers as *const std::ffi::c_void,
             VIDIOC_REQBUFS,
         )
@@ -455,7 +456,7 @@ impl Camera {
 
             // Real ioctl calls
             ioctl_readwrite(
-                self.fd,
+                fd,
                 &mut buf as *mut v4l2_buffer as *mut std::ffi::c_void,
                 VIDIOC_QUERYBUF,
             )

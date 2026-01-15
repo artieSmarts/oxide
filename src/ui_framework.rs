@@ -507,15 +507,15 @@ impl Renderer {
     }
 }
 
-pub struct Ui<'a, D: Data> {
+pub struct Ui<D: Data> {
     root: Box<dyn Widget<D>>,
-    renderer: Renderer<'a>,
+    renderer: Renderer,
     ctx: BuildCtx<D>,
     prev_data: Option<D>,
 }
 
-impl<'a, D: Data> Ui<'a, D> {
-    pub fn new(root: impl Widget<D> + 'static, renderer: Renderer<'a>) -> Self {
+impl<D: Data> Ui<D> {
+    pub fn new(root: impl Widget<D> + 'static, renderer: Renderer) -> Self {
         Ui {
             root: Box::new(root),
             renderer,
