@@ -1226,7 +1226,7 @@ pub struct ConflictPolicy {
 }
 
 #[derive(Debug, Clone)]
-pub struct ResolutionStrategy {
+pub struct ConflictResolutionStrategy {
     pub strategy_id: String,
     pub strategy_name: String,
     pub resolution_type: String,

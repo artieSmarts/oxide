@@ -3,8 +3,8 @@
 //! This is the complete implementation of the self-healing infrastructure manager
 //! with all missing implementations added.
 
+use ::std::sync::{Arc, RwLock};
 use std::collections::{BTreeMap, HashMap};
-use std::sync::{Arc, RwLock};
 use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;

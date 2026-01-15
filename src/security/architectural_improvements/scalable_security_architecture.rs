@@ -15,7 +15,12 @@ use std::time::{Duration, Instant, SystemTime};
 
 use super::advanced_security_monitoring::*;
 use super::automated_failover_disaster_recovery::*;
+use super::resilience_types::RegionHealthChecker;
 use super::security_orchestration_platform::*;
+use super::self_healing_complete::{
+    ConflictDetector, ConflictResolver, FailoverManager, ReconciliationEngine,
+    ResourceOptimizationEngine, SecurityAuditLogger, SyncManager,
+};
 use crate::error_unified::{OxideError, OxideResult};
 
 /// Horizontal scaling strategy for security infrastructure

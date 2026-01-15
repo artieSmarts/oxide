@@ -15,7 +15,11 @@
 //! - `self_healing_complete.rs` - Self-healing infrastructure
 //! - `resilience_engine_refactored.rs` - Main orchestrator
 
-// Re-export all the{ modular components
+// Std imports for types defined in this file
+use std::collections::HashMap;
+use std::time::{Duration, SystemTime};
+
+// Re-export all the modular components
 pub use super::automated_failover::*;
 pub use super::chaos_engineering::*;
 pub use super::disaster_recovery::*;
