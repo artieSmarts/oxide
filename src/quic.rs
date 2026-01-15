@@ -170,7 +170,7 @@ impl Default for CongestionControlAlgorithm {
 }
 
 /// Priority levels for HTTP/3 streams
-#[Clone, Copy, PartialEq, Eq, PartialOrd, Ord]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Priority {
     Highest = 0,
     High = 1,
