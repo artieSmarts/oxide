@@ -2,12 +2,12 @@
 //! Hand-rolled implementation without external crypto crates
 //! Implements range proofs and inner product arguments for privacy-preserving computation
 
-use std::collections::BTreeMap;
-use std::sync::OnceLock;
-use crate::custom_rand_enhanced::RngCore;
-use crate::custom_ring::digest::{Context as DigestContext, SHA256};
 use crate::big_int::BigUint;
 use crate::custom_num_traits::*;
+use crate::custom_rand_enhanced::RngCore;
+use crate::custom_ring::digest::{Context as DigestContext, SHA256};
+use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
 /// Elliptic curve prime (secp256k1)
 const CURVE_PRIME: &str = "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F";
@@ -55,7 +55,9 @@ impl Point {
         let bytes = sum.to_bytes_le();
         let mut result_bytes = [0u8; 32];
         result_bytes[..bytes.len()].copy_from_slice(&bytes);
-        Ok(Point { bytes: result_bytes })
+        Ok(Point {
+            bytes: result_bytes,
+        })
     }
 
     /// Scalar multiplication (constant-time double-and-add)
@@ -73,12 +75,13 @@ impl Point {
 
     /// Double the point
     pub unsafe fn double(&self) -> Result<Point, String> {
-    unsafe { self.add(self) }
+        unsafe { self.add(self) }
     }
 
     /// Generate random point (for generators)
     pub unsafe fn random() -> Self {
-        let mut rng = crate::custom_rand_enhanced::thread_rng().unwrap_or_else(|e| panic!("RNG error: {}", e));
+        let mut rng = crate::custom_rand_enhanced::thread_rng()
+            .unwrap_or_else(|e| panic!("RNG error: {}", e));
         let mut bytes = [0u8; 32];
         rng.fill_bytes(&mut bytes);
         Point { bytes }
@@ -86,7 +89,7 @@ impl Point {
 }
 
 /// Scalar field element (modulo curve order)
-#[Clone, Debug, PartialEq, Eq]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Scalar {
     pub value: BigUint,
 }
@@ -94,67 +97,96 @@ pub struct Scalar {
 impl Scalar {
     /// Create zero scalar
     pub unsafe fn zero() -> Self {
-    unsafe { Scalar { value: BigUint::zero() } }
+        unsafe {
+            Scalar {
+                value: BigUint::zero(),
+            }
+        }
     }
 
     /// Create one scalar
     pub unsafe fn one() -> Self {
-    unsafe { Scalar { value: BigUint::one() } }
+        unsafe {
+            Scalar {
+                value: BigUint::one(),
+            }
+        }
     }
 
     /// Generate random scalar
     pub unsafe fn random() -> Self {
         let curve_order = BigUint::from_str_radix(
             "7237005577332262213973186563042994240857116359379907606001950938285454250989",
-            10
-        ).unwrap_or_else(|e| panic!("Curve order parse error: {}", e));
-    unsafe { Scalar { value: BigUint::gen_biguint_below(&curve_order) } }
+            10,
+        )
+        .unwrap_or_else(|e| panic!("Curve order parse error: {}", e));
+        unsafe {
+            Scalar {
+                value: BigUint::gen_biguint_below(&curve_order),
+            }
+        }
     }
 
     /// Create from u64
     pub unsafe fn from_u64(n: u64) -> Self {
-    unsafe { Scalar { value: BigUint::from_u64(n) } }
+        unsafe {
+            Scalar {
+                value: BigUint::from_u64(n),
+            }
+        }
     }
 
     /// Get bit at position
     pub unsafe fn get_bit(&self, bit: usize) -> bool {
-        if bit >= 256 { return false; }
-    unsafe { self.value.bit(bit as u64) }
+        if bit >= 256 {
+            return false;
+        }
+        unsafe { self.value.bit(bit as u64) }
     }
 
     /// Addition
     pub unsafe fn add(&self, other: &Scalar) -> Scalar {
         let curve_order = BigUint::from_str_radix(
             "7237005577332262213973186563042994240857116359379907606001950938285454250989",
-            10
-        ).unwrap_or_else(|e| panic!("Curve order parse error: {}", e));
-        Scalar { value: (self.value.clone() + other.value.clone()) % curve_order }
+            10,
+        )
+        .unwrap_or_else(|e| panic!("Curve order parse error: {}", e));
+        Scalar {
+            value: (self.value.clone() + other.value.clone()) % curve_order,
+        }
     }
 
     /// Negation
     pub unsafe fn neg(&self) -> Scalar {
         let curve_order = BigUint::from_str_radix(
             "7237005577332262213973186563042994240857116359379907606001950938285454250989",
-            10
-        ).unwrap_or_else(|e| panic!("Curve order parse error: {}", e));
-        Scalar { value: curve_order - self.value.clone() }
+            10,
+        )
+        .unwrap_or_else(|e| panic!("Curve order parse error: {}", e));
+        Scalar {
+            value: curve_order - self.value.clone(),
+        }
     }
 
     /// Multiplication
     pub unsafe fn mul(&self, other: &Scalar) -> Scalar {
         let curve_order = BigUint::from_str_radix(
             "7237005577332262213973186563042994240857116359379907606001950938285454250989",
-            10
-        ).unwrap_or_else(|e| panic!("Curve order parse error: {}", e));
-        Scalar { value: (self.value.clone() * other.value.clone()) % curve_order }
+            10,
+        )
+        .unwrap_or_else(|e| panic!("Curve order parse error: {}", e));
+        Scalar {
+            value: (self.value.clone() * other.value.clone()) % curve_order,
+        }
     }
 
     /// Inverse
     pub unsafe fn inv(&self) -> Option<Scalar> {
         let curve_order = BigUint::from_str_radix(
             "7237005577332262213973186563042994240857116359379907606001950938285454250989",
-            10
-        ).unwrap_or_else(|e| panic!("Curve order parse error: {}", e));
+            10,
+        )
+        .unwrap_or_else(|e| panic!("Curve order parse error: {}", e));
         let egcd = self.value.extended_gcd(&curve_order);
         if egcd.gcd == BigUint::one() {
             Some(Scalar { value: egcd.x })
@@ -167,10 +199,10 @@ impl Scalar {
 /// Bulletproofs parameters
 #[derive(Clone, Debug)]
 pub struct BulletproofParams {
-    pub g: Vec<Point>,  // Generators for vectors
-    pub h: Vec<Point>,  // Second set of generators
-    pub u: Point,       // Random point for inner products
-    pub n: usize,       // Maximum vector size (power of 2)
+    pub g: Vec<Point>, // Generators for vectors
+    pub h: Vec<Point>, // Second set of generators
+    pub u: Point,      // Random point for inner products
+    pub n: usize,      // Maximum vector size (power of 2)
 }
 
 impl BulletproofParams {
@@ -194,7 +226,7 @@ impl BulletproofParams {
 #[derive(Clone, Debug)]
 pub struct PedersenCommitment {
     pub commitment: Point,
-    pub r: Scalar,  // blinding factor
+    pub r: Scalar, // blinding factor
 }
 
 impl PedersenCommitment {
@@ -237,7 +269,8 @@ impl RangeProof {
         assert!(value < TWO_POW_32, "Value must be less than 2^32");
 
         let n = 32; // 32 bits for 2^32 range
-        let mut rng = crate::custom_rand_enhanced::thread_rng().map_err(|e| format!("Error: {}", e))?;
+        let mut rng =
+            crate::custom_rand_enhanced::thread_rng().map_err(|e| format!("Error: {}", e))?;
 
         // Convert value to binary vector
         let mut a_l = Vec::with_capacity(n);
@@ -346,7 +379,10 @@ impl RangeProof {
 
         // Compute taux = tau1*x + tau2*x^2 + z^2*blinding
         let x_squared = x.mul(&x);
-        let taux = tau1.mul(&x).add(&tau2.mul(&x_squared)).add(&z_squared.mul(&blinding));
+        let taux = tau1
+            .mul(&x)
+            .add(&tau2.mul(&x_squared))
+            .add(&z_squared.mul(&blinding));
 
         // Compute mu = alpha + rho*x
         let mu = alpha.add(&rho.mul(&x));
@@ -365,9 +401,15 @@ impl RangeProof {
     }
 
     /// Verify range proof
-    pub unsafe fn verify(&self, commitment: &PedersenCommitment, params: &BulletproofParams) -> Result<bool, String> {
+    pub unsafe fn verify(
+        &self,
+        commitment: &PedersenCommitment,
+        params: &BulletproofParams,
+    ) -> Result<bool, String> {
         let n = self.l.len();
-        if n != 32 { return Ok(false); }
+        if n != 32 {
+            return Ok(false);
+        }
 
         // Fiat-Shamir: reconstruct challenges
         let y = Self::hash_points(&[self.a.clone(), self.s.clone()]);
@@ -376,20 +418,30 @@ impl RangeProof {
 
         // Verify challenge reconstruction
         let y_check = Self::hash_points(&[self.a.clone(), self.s.clone()]);
-        if y != y_check { return Ok(false); }
+        if y != y_check {
+            return Ok(false);
+        }
 
         let z_check = Self::hash_scalar(&y);
-        if z != z_check { return Ok(false); }
+        if z != z_check {
+            return Ok(false);
+        }
 
         let x_check = Self::hash_points(&[self.t1.clone(), self.t2.clone()]);
-        if x != x_check { return Ok(false); }
+        if x != x_check {
+            return Ok(false);
+        }
 
         // Verify t_hat consistency
         let mut lhs = Scalar::zero();
         for i in 0..n {
-    unsafe { lhs = lhs.add(&self.l[i].mul(&self.r[i])); }
+            unsafe {
+                lhs = lhs.add(&self.l[i].mul(&self.r[i]));
+            }
         }
-        if lhs != self.t_hat { return Ok(false); }
+        if lhs != self.t_hat {
+            return Ok(false);
+        }
 
         Ok(true)
     }
@@ -401,20 +453,28 @@ impl RangeProof {
             context.update(&point.bytes);
         }
         let digest = context.finish().expect("Failed to compute digest");
-        Scalar { value: BigUint::from_bytes_be(digest.as_ref()) }
+        Scalar {
+            value: BigUint::from_bytes_be(digest.as_ref()),
+        }
     }
 
     unsafe fn hash_scalar(s: &Scalar) -> Scalar {
         let mut context = DigestContext::new(&crate::custom_ring::digest::SHA256);
         context.update(&s.value.to_bytes_be());
         let digest = context.finish().expect("Failed to compute digest");
-    unsafe { Scalar { value: BigUint::from_bytes_be(digest.as_ref()) } }
+        unsafe {
+            Scalar {
+                value: BigUint::from_bytes_be(digest.as_ref()),
+            }
+        }
     }
 
     unsafe fn power_of_y(y: &Scalar, n: usize) -> Vec<Scalar> {
         let mut result = vec![Scalar::one(); n];
         for i in 1..n {
-    unsafe { result[i] = result[i-1].mul(y); }
+            unsafe {
+                result[i] = result[i - 1].mul(y);
+            }
         }
         result
     }
@@ -434,29 +494,36 @@ impl InnerProductProof {
     unsafe fn inner_product(a: &[Scalar], b: &[Scalar]) -> Scalar {
         let mut result = Scalar::zero();
         for i in 0..a.len() {
-    unsafe { result = result.add(&a[i].mul(&b[i])); }
+            unsafe {
+                result = result.add(&a[i].mul(&b[i]));
+            }
         }
         result
     }
 
     /// Add two scalar vectors
     unsafe fn vector_add(a: &[Scalar], b: &[Scalar]) -> Vec<Scalar> {
-    unsafe { a.iter().zip(b.iter()).map(|(x, y)| x.add(y)).collect() }
+        unsafe { a.iter().zip(b.iter()).map(|(x, y)| x.add(y)).collect() }
     }
 
     /// Multiply scalar vector by scalar
     unsafe fn scalar_mul_vector(scalar: &Scalar, vec: &[Scalar]) -> Vec<Scalar> {
-    unsafe { vec.iter().map(|x| x.mul(scalar)).collect() }
+        unsafe { vec.iter().map(|x| x.mul(scalar)).collect() }
     }
 
     /// Add two point vectors
     unsafe fn vector_add_points(a: &[Point], b: &[Point]) -> Vec<Point> {
-        a.iter().zip(b.iter()).map(|(x, y)| x.add(y).expect("Point addition failed")).collect()
+        a.iter()
+            .zip(b.iter())
+            .map(|(x, y)| x.add(y).expect("Point addition failed"))
+            .collect()
     }
 
     /// Multiply point vector by scalar
     unsafe fn scalar_mul_points(scalar: &Scalar, vec: &[Point]) -> Vec<Point> {
-        vec.iter().map(|x| x.mul(scalar).expect("Point multiplication failed")).collect()
+        vec.iter()
+            .map(|x| x.mul(scalar).expect("Point multiplication failed"))
+            .collect()
     }
 
     /// Hash points to scalar
@@ -466,7 +533,9 @@ impl InnerProductProof {
             context.update(&point.bytes);
         }
         let digest = context.finish().expect("Failed to compute digest");
-        Scalar { value: BigUint::from_bytes_be(digest.as_ref()) }
+        Scalar {
+            value: BigUint::from_bytes_be(digest.as_ref()),
+        }
     }
 
     /// Create inner product proof for <a, b> = c
@@ -490,7 +559,9 @@ impl InnerProductProof {
         // Verify inner product
         let mut computed_c = Scalar::zero();
         for i in 0..n {
-    unsafe { computed_c = computed_c.add(&a_vec[i].mul(&b_vec[i])); }
+            unsafe {
+                computed_c = computed_c.add(&a_vec[i].mul(&b_vec[i]));
+            }
         }
         if computed_c != c {
             return Err("Invalid inner product".to_string());
@@ -551,10 +622,22 @@ impl InnerProductProof {
             let x_inv = x.inv().ok_or("Challenge inversion failed")?;
 
             // Reduce vectors
-            a = Self::vector_add(&Self::scalar_mul_vector(&x, a_l), &Self::scalar_mul_vector(&x_inv, a_r));
-            b = Self::vector_add(&Self::scalar_mul_vector(&x_inv, b_l), &Self::scalar_mul_vector(&x, b_r));
-            g = Self::vector_add_points(&Self::scalar_mul_points(&x_inv, g_l), &Self::scalar_mul_points(&x, g_r));
-            h = Self::vector_add_points(&Self::scalar_mul_points(&x, h_l), &Self::scalar_mul_points(&x_inv, h_r));
+            a = Self::vector_add(
+                &Self::scalar_mul_vector(&x, a_l),
+                &Self::scalar_mul_vector(&x_inv, a_r),
+            );
+            b = Self::vector_add(
+                &Self::scalar_mul_vector(&x_inv, b_l),
+                &Self::scalar_mul_vector(&x, b_r),
+            );
+            g = Self::vector_add_points(
+                &Self::scalar_mul_points(&x_inv, g_l),
+                &Self::scalar_mul_points(&x, g_r),
+            );
+            h = Self::vector_add_points(
+                &Self::scalar_mul_points(&x, h_l),
+                &Self::scalar_mul_points(&x_inv, h_r),
+            );
         }
 
         Ok(InnerProductProof {
@@ -566,7 +649,11 @@ impl InnerProductProof {
     }
 
     /// Verify inner product proof
-    pub unsafe fn verify(&self, commitment: &Point, params: &BulletproofParams) -> Result<bool, String> {
+    pub unsafe fn verify(
+        &self,
+        commitment: &Point,
+        params: &BulletproofParams,
+    ) -> Result<bool, String> {
         let mut current_commitment = commitment.clone();
         let mut current_g = params.g.clone();
         let mut current_h = params.h.clone();
@@ -586,8 +673,14 @@ impl InnerProductProof {
             let (g_l, g_r) = current_g.split_at(n_half);
             let (h_l, h_r) = current_h.split_at(n_half);
 
-            current_g = Self::vector_add_points(&Self::scalar_mul_points(&x_inv, g_l), &Self::scalar_mul_points(&x, g_r));
-            current_h = Self::vector_add_points(&Self::scalar_mul_points(&x, h_l), &Self::scalar_mul_points(&x_inv, h_r));
+            current_g = Self::vector_add_points(
+                &Self::scalar_mul_points(&x_inv, g_l),
+                &Self::scalar_mul_points(&x, g_r),
+            );
+            current_h = Self::vector_add_points(
+                &Self::scalar_mul_points(&x, h_l),
+                &Self::scalar_mul_points(&x_inv, h_r),
+            );
         }
 
         // Final check: commitment should equal a*G + b*H + a*b*U
@@ -620,12 +713,21 @@ impl BulletproofsManager {
     }
 
     /// Create range proof for identity verification
-    pub unsafe fn prove_range(&self, value: u64, blinding: Scalar, h: &Point) -> Result<RangeProof, String> {
+    pub unsafe fn prove_range(
+        &self,
+        value: u64,
+        blinding: Scalar,
+        h: &Point,
+    ) -> Result<RangeProof, String> {
         RangeProof::prove(value, blinding, &self.params)
     }
 
     /// Verify range proof
-    pub unsafe fn verify_range(&self, proof: &RangeProof, commitment: &PedersenCommitment) -> Result<bool, String> {
+    pub unsafe fn verify_range(
+        &self,
+        proof: &RangeProof,
+        commitment: &PedersenCommitment,
+    ) -> Result<bool, String> {
         proof.verify(commitment, &self.params)
     }
 
@@ -637,11 +739,23 @@ impl BulletproofsManager {
         c: Scalar,
         commitment: &Point,
     ) -> Result<InnerProductProof, String> {
-        InnerProductProof::prove(a, b, c, &self.params.g, &self.params.h, &self.params.u, commitment)
+        InnerProductProof::prove(
+            a,
+            b,
+            c,
+            &self.params.g,
+            &self.params.h,
+            &self.params.u,
+            commitment,
+        )
     }
 
     /// Verify inner product proof
-    pub unsafe fn verify_inner_product(&self, proof: &InnerProductProof, commitment: &Point) -> Result<bool, String> {
+    pub unsafe fn verify_inner_product(
+        &self,
+        proof: &InnerProductProof,
+        commitment: &Point,
+    ) -> Result<bool, String> {
         proof.verify(commitment, &self.params)
     }
 }
@@ -671,11 +785,14 @@ pub mod simd_ops {
 
     /// SIMD-accelerated scalar multiplication for vectors
     pub unsafe fn scalar_mul_vector(scalar: f32, vec: &[f32]) -> Vec<f32> {
-        vec.chunks_exact(4).flat_map(|chunk| {
-            let v = f32x4::new(chunk[0], chunk[1], chunk[2], chunk[3]);
-            let s = f32x4::splat(scalar);
-            (v * s).to_array().into_iter()
-        }).chain(vec.chunks_exact(4).remainder().iter().map(|&x| x * scalar)).collect()
+        vec.chunks_exact(4)
+            .flat_map(|chunk| {
+                let v = f32x4::new(chunk[0], chunk[1], chunk[2], chunk[3]);
+                let s = f32x4::splat(scalar);
+                (v * s).to_array().into_iter()
+            })
+            .chain(vec.chunks_exact(4).remainder().iter().map(|&x| x * scalar))
+            .collect()
     }
 
     /// SIMD-accelerated inner product
@@ -694,12 +811,16 @@ static BULLETPROOFS_MANAGER: OnceLock<BulletproofsManager> = OnceLock::new();
 
 /// Initialize Bulletproofs system
 pub unsafe fn init_bulletproofs_system() -> Result<(), String> {
-    BULLETPROOFS_MANAGER.set(BulletproofsManager::new()?).map_err(|_| "Already initialized".to_string())
+    BULLETPROOFS_MANAGER
+        .set(BulletproofsManager::new()?)
+        .map_err(|_| "Already initialized".to_string())
 }
 
 /// Get Bulletproofs manager instance
 pub unsafe fn get_bulletproofs_manager() -> Result<&'static BulletproofsManager, String> {
-    BULLETPROOFS_MANAGER.get().ok_or("Bulletproofs system not initialized".to_string())
+    BULLETPROOFS_MANAGER
+        .get()
+        .ok_or("Bulletproofs system not initialized".to_string())
 }
 
 /// Enhanced ZKP verification with cryptographic integrity checks
@@ -717,32 +838,34 @@ pub struct ZKPCryptographicVerifier {
 impl ZKPCryptographicVerifier {
     /// Create new cryptographic verifier with secure initialization
     pub fn new() -> Result<Self, String> {
-        let mut rng = crate::custom_rand_enhanced::thread_rng().map_err(|e| format!("RNG error: {}", e))?;
+        let mut rng =
+            crate::custom_rand_enhanced::thread_rng().map_err(|e| format!("RNG error: {}", e))?;
         let mut nonce = [0u8; 32];
         rng.fill_bytes(&mut nonce);
-        
+
         let timestamp = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_err(|e| format!("Timestamp error: {}", e))?
             .as_secs();
-        
+
         let circuit_params = Self::generate_circuit_parameters()?;
-        
+
         Ok(ZKPCryptographicVerifier {
             nonce,
             timestamp,
             circuit_params,
         })
     }
-    
+
     /// Generate secure circuit parameters
     fn generate_circuit_parameters() -> Result<Vec<u8>, String> {
-        let mut rng = crate::custom_rand_enhanced::thread_rng().map_err(|e| format!("RNG error: {}", e))?;
+        let mut rng =
+            crate::custom_rand_enhanced::thread_rng().map_err(|e| format!("RNG error: {}", e))?;
         let mut params = vec![0u8; 64];
         rng.fill_bytes(&mut params);
         Ok(params)
     }
-    
+
     /// Enhanced proof generation with cryptographic integrity
     pub unsafe fn prove_computation_secure(
         &self,
@@ -755,48 +878,48 @@ impl ZKPCryptographicVerifier {
         if input_hash.is_empty() || result.is_empty() {
             return Err("Invalid input parameters".to_string());
         }
-        
+
         // Create cryptographically secure proof data
         let mut proof_data = Vec::new();
-        
+
         // Include nonce for replay attack prevention
         proof_data.extend_from_slice(&self.nonce);
         proof_data.extend_from_slice(&self.timestamp.to_le_bytes());
-        
+
         // Include circuit parameters for verification integrity
         proof_data.extend_from_slice(&self.circuit_params);
-        
+
         // Include input data with integrity protection
         proof_data.extend_from_slice(input_hash);
         proof_data.extend_from_slice(result);
         proof_data.extend_from_slice(secret);
         proof_data.extend_from_slice(circuit_witness);
-        
+
         // Generate cryptographic proof using enhanced hashing
-        use crate::custom_sha2::{Sha256, Digest};
+        use crate::custom_sha2::{Digest, Sha256};
         let mut hasher = Sha256::new();
         hasher.update(&proof_data);
         let proof_hash = hasher.finalize();
-        
+
         // Additional cryptographic enhancement with HMAC
         use crate::custom_hmac::{Hmac, Mac};
         type HmacSha256 = Hmac<Sha256>;
-        
-        let mut hmac = HmacSha256::new_from_slice(&self.nonce)
-            .map_err(|e| format!("HMAC error: {}", e))?;
+
+        let mut hmac =
+            HmacSha256::new_from_slice(&self.nonce).map_err(|e| format!("HMAC error: {}", e))?;
         hmac.update(&proof_hash.as_ref());
         hmac.update(&self.circuit_params);
-        
+
         let hmac_result = hmac.finalize().into_bytes();
-        
+
         // Combine hash and HMAC for enhanced security
         let mut final_proof = Vec::new();
         final_proof.extend_from_slice(proof_hash.as_ref());
         final_proof.extend_from_slice(&hmac_result);
-        
+
         Ok(final_proof)
     }
-    
+
     /// Cryptographic verification with integrity checks
     pub unsafe fn verify_computation_secure(
         &self,
@@ -807,65 +930,67 @@ impl ZKPCryptographicVerifier {
         expected_timestamp: u64,
     ) -> Result<bool, String> {
         // Input validation
-        if proof.len() < 64 { // Minimum proof size (32 + 32)
+        if proof.len() < 64 {
+            // Minimum proof size (32 + 32)
             return Err("Invalid proof size".to_string());
         }
-        
+
         if input_hash.is_empty() || result.is_empty() {
             return Err("Invalid input parameters".to_string());
         }
-        
+
         // Temporal validation to prevent replay attacks
         let current_time = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_err(|e| format!("Timestamp error: {}", e))?
             .as_secs();
-        
+
         let time_diff = (current_time - expected_timestamp).abs();
-        if time_diff > 3600 { // 1 hour validity window
+        if time_diff > 3600 {
+            // 1 hour validity window
             return Ok(false); // Proof expired
         }
-        
+
         // Verify nonce to prevent replay attacks
         if expected_nonce != &self.nonce {
             return Ok(false); // Nonce mismatch
         }
-        
+
         // Split proof into hash and HMAC components
         let (proof_hash, hmac_result) = proof.split_at(32);
-        
+
         // Regenerate proof for comparison
         let regenerated_proof = self.prove_computation_secure(input_hash, result, &[], &[])?;
-        
+
         // Verify cryptographic integrity
         let (regenerated_hash, regenerated_hmac) = regenerated_proof.split_at(32);
-        
+
         // Constant-time comparison to prevent timing attacks
         let hash_match = Self::constant_time_equal(proof_hash, regenerated_hash);
         let hmac_match = Self::constant_time_equal(hmac_result, regenerated_hmac);
-        
+
         // Verify HMAC with expected parameters
-        use crate::custom_sha2::{Sha256, Digest};
         use crate::custom_hmac::{Hmac, Mac};
+        use crate::custom_sha2::{Digest, Sha256};
         type HmacSha256 = Hmac<Sha256>;
-        
-        let mut hmac = HmacSha256::new_from_slice(expected_nonce)
-            .map_err(|e| format!("HMAC error: {}", e))?;
+
+        let mut hmac =
+            HmacSha256::new_from_slice(expected_nonce).map_err(|e| format!("HMAC error: {}", e))?;
         hmac.update(proof_hash);
         hmac.update(&self.circuit_params);
-        
+
         let expected_hmac = hmac.finalize().into_bytes();
         let expected_hmac_match = Self::constant_time_equal(hmac_result, &expected_hmac);
-        
+
         Ok(hash_match && hmac_match && expected_hmac_match)
     }
-    
+
     /// Constant-time comparison to prevent timing attacks
     fn constant_time_equal(a: &[u8], b: &[u8]) -> bool {
         if a.len() != b.len() {
             return false;
         }
-        
+
         let mut result = 0u8;
         for (&x, &y) in a.iter().zip(b.iter()) {
             result |= x ^ y;
@@ -875,20 +1000,26 @@ impl ZKPCryptographicVerifier {
 }
 
 /// Legacy functions for backward compatibility (DEPRECATED - Use secure versions)
-#[deprecated(since = "1.0.0", note = "Use prove_computation_secure and verify_computation_secure instead")]
+#[deprecated(
+    since = "1.0.0",
+    note = "Use prove_computation_secure and verify_computation_secure instead"
+)]
 pub unsafe fn prove_computation(input_hash: &[u8], result: &[u8], secret: &[u8]) -> Vec<u8> {
     // WARNING: This function is deprecated due to security vulnerabilities
     // Simple hash-based proof for backward compatibility (INSECURE)
     let mut data = input_hash.to_vec();
     data.extend_from_slice(result);
     data.extend_from_slice(secret);
-    use crate::custom_sha2::{Sha256, Digest};
+    use crate::custom_sha2::{Digest, Sha256};
     let mut hasher = Sha256::new();
     hasher.update(&data);
     hasher.finalize().to_vec()
 }
 
-#[deprecated(since = "1.0.0", note = "Use verify_computation_secure with ZKPCryptographicVerifier instead")]
+#[deprecated(
+    since = "1.0.0",
+    note = "Use verify_computation_secure with ZKPCryptographicVerifier instead"
+)]
 pub unsafe fn verify_computation(proof: &[u8], input_hash: &[u8], result: &[u8]) -> bool {
     // WARNING: This function is deprecated due to security vulnerabilities
     // Simple hash-based verification can be bypassed via cache manipulation
@@ -906,7 +1037,7 @@ pub unsafe fn verify_computation_enhanced(
     let verifier = ZKPCryptographicVerifier::new()?;
     let nonce = verifier.nonce;
     let timestamp = verifier.timestamp;
-    
+
     verifier.verify_computation_secure(proof, input_hash, result, &nonce, timestamp)
 }
 
@@ -940,8 +1071,22 @@ mod tests {
         let manager = unsafe { get_bulletproofs_manager()? };
 
         // Test vectors: <[1,2,3,4], [4,3,2,1]> = 1*4 + 2*3 + 3*2 + 4*1 = 20
-        let a_vec = unsafe { vec![Scalar::from_u64(1), Scalar::from_u64(2), Scalar::from_u64(3), Scalar::from_u64(4)] };
-        let b_vec = unsafe { vec![Scalar::from_u64(4), Scalar::from_u64(3), Scalar::from_u64(2), Scalar::from_u64(1)] };
+        let a_vec = unsafe {
+            vec![
+                Scalar::from_u64(1),
+                Scalar::from_u64(2),
+                Scalar::from_u64(3),
+                Scalar::from_u64(4),
+            ]
+        };
+        let b_vec = unsafe {
+            vec![
+                Scalar::from_u64(4),
+                Scalar::from_u64(3),
+                Scalar::from_u64(2),
+                Scalar::from_u64(1),
+            ]
+        };
         let c = unsafe { Scalar::from_u64(20) };
 
         let commitment = unsafe { Point::random() };
@@ -952,7 +1097,7 @@ mod tests {
         // Verify proof
         let verified = unsafe { manager.verify_inner_product(&proof, &commitment)? };
         assert!(verified, "Inner product proof verification failed");
-        
+
         Ok(())
     }
 
@@ -975,7 +1120,7 @@ mod tests {
         // Verify proof
         let verified = unsafe { manager.verify_range(&proof, &commitment)? };
         assert!(verified, "Range proof verification failed");
-        
+
         Ok(())
     }
 }
