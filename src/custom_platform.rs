@@ -10,7 +10,8 @@ pub type CVoid = std::os::raw::c_void;
 pub type c_void = CVoid;
 pub type CChar = std::os::raw::c_char;
 // V4L2 structures for camera support
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_capability {
     pub driver: [std::os::raw::c_char; 16],
     pub card: [std::os::raw::c_char; 32],
@@ -21,7 +22,8 @@ pub struct v4l2_capability {
     pub reserved: [u32; 3],
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_format {
     pub type_: u32,
     pub fmt: v4l2_format_fmt,
@@ -53,7 +55,8 @@ impl Clone for v4l2_format_fmt {
     }
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_pix_format {
     pub width: u32,
     pub height: u32,
@@ -69,7 +72,8 @@ pub struct v4l2_pix_format {
     pub xfer_func: u32,
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_pix_format_mplane {
     pub width: u32,
     pub height: u32,
@@ -84,14 +88,16 @@ pub struct v4l2_pix_format_mplane {
     pub xfer_func: u32,
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_plane_pix_format {
     pub sizeimage: u32,
     pub bytesperline: u32,
     pub reserved: [u16; 6],
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_window {
     pub w: v4l2_rect,
     pub field: u32,
@@ -102,7 +108,8 @@ pub struct v4l2_window {
     pub global_alpha: u8,
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_rect {
     pub left: i32,
     pub top: i32,
@@ -110,13 +117,15 @@ pub struct v4l2_rect {
     pub height: i32,
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_clip {
     pub c: v4l2_rect,
     pub next: *mut v4l2_clip,
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_vbi_format {
     pub sampling_rate: u32,
     pub offset: u32,
@@ -128,7 +137,8 @@ pub struct v4l2_vbi_format {
     pub reserved: [u32; 2],
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_sliced_vbi_format {
     pub service_set: u16,
     pub service_lines: [[u16; 24]; 2],
@@ -136,20 +146,23 @@ pub struct v4l2_sliced_vbi_format {
     pub reserved: [u32; 2],
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_sdr_format {
     pub pixelformat: u32,
     pub buffersize: u32,
     pub reserved: [u32; 24],
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_meta_format {
     pub dataformat: u32,
     pub buffersize: u32,
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_requestbuffers {
     pub count: u32,
     pub type_: u32,
@@ -159,7 +172,8 @@ pub struct v4l2_requestbuffers {
     pub reserved: [u32; 1],
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_buffer {
     pub index: u32,
     pub type_: u32,
@@ -197,7 +211,8 @@ impl std::fmt::Debug for v4l2_buffer_m {
     }
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_plane {
     pub bytesused: u32,
     pub length: u32,
@@ -226,13 +241,15 @@ impl std::fmt::Debug for v4l2_plane_m {
     }
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_timeval {
     pub tv_sec: i64,
     pub tv_usec: i64,
 }
 
-#[derive(repr(C), Debug, Clone, Copy)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
 pub struct v4l2_timecode {
     pub type_: u32,
     pub flags: u32,
