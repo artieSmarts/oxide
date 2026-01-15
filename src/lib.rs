@@ -72,6 +72,7 @@ pub mod missing_types;
 pub mod ml;
 pub mod ml_consolidated;
 pub mod networking;
+pub mod regex;
 pub mod rendering;
 pub mod security;
 pub mod security_automation;
