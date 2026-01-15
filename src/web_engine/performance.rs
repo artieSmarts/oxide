@@ -1,6 +1,7 @@
 //! Performance optimization module
 //! Contains performance optimization structs, caching, resource management, and scheduling
 
+use crate::dom::css::CssRule;
 use std::collections::HashMap;
 use std::time::Duration;
 
