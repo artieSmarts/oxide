@@ -1800,7 +1800,7 @@ impl SecurityAnalyticsEngine {
                     let mut tree_score = 0.0;
                     for feature_name in model_features {
                         if let Some(&feature_value) = features.get(feature_name) {
-                            tree_score += feature_value * (rand::random::<f64>() - 0.5) * 0.2;
+                            tree_score += feature_value * (random::<f64>() - 0.5) * 0.2;
                         }
                     }
                     score += tree_score;
