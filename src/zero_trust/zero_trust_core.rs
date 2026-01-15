@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 #[macro_use]
 use crate::custom_log;
 
+use crate::security_monitoring::comprehensive_security_monitor::SecurityEventSource;
 use crate::security_monitoring::comprehensive_security_monitor::{
     ComprehensiveSecurityMonitor, SecurityEvent, SecurityEventCategory, SecuritySeverity,
 };
@@ -763,7 +764,17 @@ impl ZeroTrustArchitecture {
         };
 
         // Check resource classification and required trust level
-        if resource_context.required_trust_level > identity_context.trust_score {
+        // Check resource classification and required trust level
+        let required_score = match resource_context.required_trust_level {
+            TrustLevel::High => 0.8,
+            TrustLevel::Medium => 0.6,
+            TrustLevel::Low => 0.4,
+            TrustLevel::Untrusted => 0.0,
+            TrustLevel::Trusted => 0.9,
+            TrustLevel::Privileged => 1.0,
+        };
+
+        if required_score > identity_context.trust_score {
             result.decision_factors.push(DecisionFactor {
                 factor_id: "trust_level".to_string(),
                 factor_type: DecisionFactorType::Trust,
@@ -1215,13 +1226,20 @@ impl ZeroTrustArchitecture {
                 result.resource_id,
                 risk_score
             ),
-            details: crate::custom_serde_json::crate::json!({
-                "verification_id": result.verification_id,
-                "confidence_score": result.confidence_score,
-                "trust_level": format!("{:?}", result.trust_level),
-                "decision_factors": result.decision_factors.len(),
-                "policies_applied": result.policies_applied.len(),
-            }),
+            details: {
+                let verification_id = &result.verification_id;
+                let confidence_score = result.confidence_score;
+                let trust_level = format!("{:?}", result.trust_level);
+                let decision_factors_len = result.decision_factors.len();
+                let policies_applied_len = result.policies_applied.len();
+                crate::json!({
+                    "verification_id": verification_id,
+                    "confidence_score": confidence_score,
+                    "trust_level": trust_level,
+                    "decision_factors": decision_factors_len,
+                    "policies_applied": policies_applied_len
+                })
+            },
             correlation_id: Some(result.verification_id.clone()),
             affected_assets: vec![result.resource_id.clone()],
             indicators: vec![],
@@ -1263,7 +1281,7 @@ impl ZeroTrustArchitecture {
                 actions: vec![PolicyAction {
                     action_id: "allow_action".to_string(),
                     action_type: PolicyActionType::AllowAccess,
-                    parameters: crate::crate::json!({}),
+                    parameters: crate::json!({}),
                 }],
                 priority: 100,
                 enabled: true,
@@ -1283,7 +1301,7 @@ impl ZeroTrustArchitecture {
                 actions: vec![PolicyAction {
                     action_id: "deny_action".to_string(),
                     action_type: PolicyActionType::DenyAccess,
-                    parameters: crate::crate::json!({}),
+                    parameters: crate::json!({}),
                 }],
                 priority: 200,
                 enabled: true,
@@ -1359,7 +1377,7 @@ impl ZeroTrustArchitecture {
             }],
             actions: vec![MonitoringAction {
                 action_type: MonitoringActionType::Alert,
-                parameters: serde_json::crate::json!({"priority": "high"}),
+                parameters: crate::json!({"priority": "high"}),
             }],
             severity: MonitoringSeverity::High,
             enabled: true,

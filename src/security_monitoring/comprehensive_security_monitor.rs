@@ -1384,75 +1384,91 @@ mod tests {
     use super::*;
 
     #[test]
-    async fn test_security_monitor_initialization() {
-        let monitor = ComprehensiveSecurityMonitor::new(None, None).await;
-        assert!(monitor.is_ok());
+    fn test_security_monitor_initialization() {
+        crate::custom_tokio::Runtime::new()
+            .unwrap()
+            .block_on(async {
+                let monitor = ComprehensiveSecurityMonitor::new(None, None).await;
+                assert!(monitor.is_ok());
+            });
     }
 
     #[test]
-    async fn test_security_event_processing() {
-        let monitor = ComprehensiveSecurityMonitor::new(None, None).await.unwrap();
+    fn test_security_event_processing() {
+        crate::custom_tokio::Runtime::new()
+            .unwrap()
+            .block_on(async {
+                let monitor = ComprehensiveSecurityMonitor::new(None, None).await.unwrap();
 
-        let event = SecurityEvent {
-            event_id: "test_event_1".to_string(),
-            timestamp: Instant::now(),
-            category: SecurityEventCategory::Authentication,
-            source: SecurityEventSource::AuthenticationSystem,
-            severity: SecuritySeverity::Medium,
-            description: "Test security event".to_string(),
-            details: crate::json!({"test" => true}),
-            correlation_id: None,
-            affected_assets: vec!["test_system".to_string()],
-            indicators: vec![],
-            context: EventContext {
-                user_id: Some("test_user".to_string()),
-                session_id: None,
-                source_ip: Some("192.168.1.1".to_string()),
-                user_agent: None,
-                resource_accessed: None,
-                business_impact: BusinessImpactLevel::Low,
-            },
-        };
+                let event = SecurityEvent {
+                    event_id: "test_event_1".to_string(),
+                    timestamp: Instant::now(),
+                    category: SecurityEventCategory::Authentication,
+                    source: SecurityEventSource::AuthenticationSystem,
+                    severity: SecuritySeverity::Medium,
+                    description: "Test security event".to_string(),
+                    details: crate::json!({"test" => true}),
+                    correlation_id: None,
+                    affected_assets: vec!["test_system".to_string()],
+                    indicators: vec![],
+                    context: EventContext {
+                        user_id: Some("test_user".to_string()),
+                        session_id: None,
+                        source_ip: Some("192.168.1.1".to_string()),
+                        user_agent: None,
+                        resource_accessed: None,
+                        business_impact: BusinessImpactLevel::Low,
+                    },
+                };
 
-        let result = monitor.process_security_event(event).await;
-        assert!(result.is_ok());
+                let result = monitor.process_security_event(event).await;
+                assert!(result.is_ok());
+            });
     }
 
     #[test]
-    async fn test_dashboard_metrics() {
-        let monitor = ComprehensiveSecurityMonitor::new(None, None).await.unwrap();
+    fn test_dashboard_metrics() {
+        crate::custom_tokio::Runtime::new()
+            .unwrap()
+            .block_on(async {
+                let monitor = ComprehensiveSecurityMonitor::new(None, None).await.unwrap();
 
-        let dashboard = monitor.get_dashboard().await;
-        assert!(dashboard.is_ok());
+                let dashboard = monitor.get_dashboard().await;
+                assert!(dashboard.is_ok());
 
-        let dashboard_data = dashboard.unwrap();
-        assert!(dashboard_data.system_health_score >= 0.0);
-        assert!(dashboard_data.system_health_score <= 100.0);
+                let dashboard_data = dashboard.unwrap();
+                assert!(dashboard_data.system_health_score >= 0.0);
+                assert!(dashboard_data.system_health_score <= 100.0);
+            });
     }
 
     #[test]
-    async fn test_incident_creation() {
-        let monitor = ComprehensiveSecurityMonitor::new(None, None).await.unwrap();
+    fn test_incident_creation() {
+        crate::custom_tokio::Runtime::new()
+            .unwrap()
+            .block_on(async {
+                let monitor = ComprehensiveSecurityMonitor::new(None, None).await.unwrap();
 
-        let incident = SecurityIncident {
-            incident_id: "test_incident_1".to_string(),
-            title: "Test Incident".to_string(),
-            description: "Test security incident".to_string(),
-            severity: SecuritySeverity::High,
-            category: SecurityEventCategory::Authentication,
-            status: IncidentStatus::Open,
-            affected_assets: vec!["test_system".to_string()],
-            source_events: vec![],
-            assigned_to: None,
-            created_at: Instant::now(),
-            last_updated: Instant::now(),
-            estimated_resolution: Some(Duration::from_secs(3600)),
-            mitigation_actions: vec![],
-            timeline: vec![],
-        };
+                let incident = SecurityIncident {
+                    incident_id: "test_incident_1".to_string(),
+                    title: "Test Incident".to_string(),
+                    description: "Test security incident".to_string(),
+                    severity: SecuritySeverity::High,
+                    category: SecurityEventCategory::Authentication,
+                    status: IncidentStatus::Open,
+                    affected_assets: vec!["test_system".to_string()],
+                    source_events: vec![],
+                    assigned_to: None,
+                    created_at: Instant::now(),
+                    last_updated: Instant::now(),
+                    estimated_resolution: Some(Duration::from_secs(3600)),
+                    mitigation_actions: vec![],
+                    timeline: vec![],
+                };
 
-        let result = monitor.create_incident(incident).await;
-        assert!(result.is_ok());
+                let result = monitor.create_incident(incident).await;
+                assert!(result.is_ok());
+            });
     }
 
     #[test]

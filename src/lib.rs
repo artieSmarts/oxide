@@ -188,7 +188,9 @@ pub mod urlencoding;
 
 // Memory systems
 pub mod memory_system;
+#[cfg(test)]
 pub mod memory_system_compilation_test;
+#[cfg(test)]
 pub mod memory_system_test;
 
 // Behavior and context

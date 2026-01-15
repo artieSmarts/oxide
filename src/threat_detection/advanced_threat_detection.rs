@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use crate::custom_log;
 
 use crate::ai_security::ai_security_framework::AISecurityFramework;
+use crate::security_monitoring::comprehensive_security_monitor::SecurityEventSource;
 use crate::security_monitoring::comprehensive_security_monitor::{
     ComprehensiveSecurityMonitor, SecurityEvent, SecurityEventCategory, SecuritySeverity,
 };

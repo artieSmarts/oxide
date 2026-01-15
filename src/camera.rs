@@ -321,7 +321,7 @@ fn ioctl_readwrite(
 
 fn ioctl_write_ptr(
     fd: RawFd,
-    arg: *const std::ffi::c_void,
+    arg: *const crate::libc::c_void,
     request: u32,
 ) -> Result<i32, std::io::Error> {
     unsafe {
@@ -334,7 +334,11 @@ fn ioctl_write_ptr(
     }
 }
 
-fn ioctl_read(fd: RawFd, arg: *mut std::ffi::c_void, request: u32) -> Result<i32, std::io::Error> {
+fn ioctl_read(
+    fd: RawFd,
+    arg: *mut crate::libc::c_void,
+    request: u32,
+) -> Result<i32, std::io::Error> {
     ioctl_readwrite(fd, arg, request)
 }
 
@@ -450,7 +454,7 @@ impl Camera {
             // Real ioctl calls
             ioctl_readwrite(
                 fd,
-                &mut buf as *mut v4l2_buffer as *mut std::ffi::c_void,
+                &mut buf as *mut v4l2_buffer as *mut crate::libc::c_void,
                 VIDIOC_QUERYBUF,
             )
             .map_err(|e| format!("Querybuf failed: {:?}", e))?;
@@ -475,7 +479,7 @@ impl Camera {
 
             ioctl_write_ptr(
                 fd,
-                &buf as *const v4l2_buffer as *const std::ffi::c_void,
+                &buf as *const v4l2_buffer as *const crate::libc::c_void,
                 VIDIOC_QBUF,
             )
             .map_err(|e| format!("Qbuf failed: {:?}", e))?;
@@ -529,7 +533,7 @@ impl Camera {
         // Real ioctl call
         ioctl_readwrite(
             self.fd,
-            &mut buf as *mut v4l2_buffer as *mut std::ffi::c_void,
+            &mut buf as *mut v4l2_buffer as *mut crate::libc::c_void,
             VIDIOC_DQBUF,
         )
         .map_err(|e| format!("Dqbuf failed: {:?}", e))?;
@@ -539,8 +543,8 @@ impl Camera {
 
         // Requeue buffer
         ioctl_write_ptr(
-            fd,
-            &buf as *const v4l2_buffer as *const std::ffi::c_void,
+            self.fd,
+            &buf as *const v4l2_buffer as *const crate::libc::c_void,
             VIDIOC_QBUF,
         )
         .map_err(|e| format!("Re-Qbuf failed: {:?}", e))?;

@@ -1638,25 +1638,27 @@ mod tests {
         assert_eq!(summary.core_interests.len(), 1);
     }
 
-    /// Get engagement recommendations based on user patterns
-    pub fn get_engagement_recommendations(&self, user_id: &str) -> Vec<String> {
-        vec![]
+    impl ContextMemory {
+        /// Get engagement recommendations based on user patterns
+        pub fn get_engagement_recommendations(&self, user_id: &str) -> Vec<String> {
+            vec![]
+        }
+
+        /// Store pupil state for emotion-aware interactions
+        pub fn store_pupil_state(&mut self, _user_id: &str, _state: &str) {}
+
+        /// Store emotion pattern for learning user emotional responses
+        pub fn store_emotion_pattern(&mut self, _user_id: &str, _pattern: &str) {}
+
+        /// Analyze emotion trends over time
+        pub fn analyze_emotion_trends(&mut self, _user_id: &str) {}
+
+        /// Store emotion trend analysis results
+        pub fn store_emotion_trend_analysis(&mut self, _user_id: &str, _analysis: &str) {}
+
+        /// Store emotion trigger associations
+        pub fn store_emotion_trigger_association(&mut self, _user_id: &str, _association: &str) {}
     }
-
-    /// Store pupil state for emotion-aware interactions
-    pub fn store_pupil_state(&mut self, _user_id: &str, _state: &str) {}
-
-    /// Store emotion pattern for learning user emotional responses
-    pub fn store_emotion_pattern(&mut self, _user_id: &str, _pattern: &str) {}
-
-    /// Analyze emotion trends over time
-    pub fn analyze_emotion_trends(&mut self, _user_id: &str) {}
-
-    /// Store emotion trend analysis results
-    pub fn store_emotion_trend_analysis(&mut self, _user_id: &str, _analysis: &str) {}
-
-    /// Store emotion trigger associations
-    pub fn store_emotion_trigger_association(&mut self, _user_id: &str, _association: &str) {}
 }
 
 /// Pattern detected in emotional analysis
