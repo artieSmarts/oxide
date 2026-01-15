@@ -148,6 +148,7 @@ pub mod rendering;
 pub mod safety_boundaries;
 pub mod sandbox;
 pub mod security;
+pub mod secure_compute_sharing;
 pub mod security_integration_enhanced;
 pub mod security_monitoring;
 pub mod task_orchestrator;
