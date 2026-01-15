@@ -383,6 +383,9 @@ impl Camera {
         Ok(())
     }
 
+    pub fn capture_frame(&mut self) -> Result<Frame, String> {
+        let mut buf = v4l2_buffer {
+            index: 0,
             type_: 1,
             bytesused: 0,
             flags: 0,
@@ -395,9 +398,13 @@ impl Camera {
                 type_: 0,
                 flags: 0,
                 frames: 0,
-            length: 0,
-            reserved2: 0,
-            reserved: 0,
+                length: 0,
+                reserved2: 0,
+                reserved: 0,
+            },
+            sequence: 0,
+            memory: 1,
+            m: v4l2_buffer_union { offset: 0 },
         };
 
         // Real ioctl call
