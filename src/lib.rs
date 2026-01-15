@@ -84,9 +84,12 @@ pub mod tls_revocation;
 pub mod ui;
 pub mod ui_framework;
 pub mod unified;
+pub mod universal_model_concept_id_gen;
+pub mod universal_model_concept_template;
+pub mod universal_model_evolution;
 pub mod universal_model_sciences_knowledge_graph;
+pub mod universal_model_triangle_example;
 pub mod utils;
-pub mod video_player;
 pub mod vision;
 
 // Re-export tokio types
