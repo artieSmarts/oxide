@@ -11,6 +11,7 @@ use crate::custom_log;
 use crate::{info, warn};
 
 use super::resilience_types::*;
+use crate::custom_rand::{RngCore, StdRng};
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
 
