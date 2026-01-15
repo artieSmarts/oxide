@@ -2,7 +2,7 @@ use crate::rendering::RenderCommand;
 use crate::ui_framework::*;
 
 /// Homepage data structure
-#[Clone, PartialEq]
+#[derive(Clone, PartialEq)]
 pub struct HomepageData {
     pub ai_assistant_active: bool,
     pub social_feed_items: Vec<String>,

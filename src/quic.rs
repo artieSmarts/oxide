@@ -155,7 +155,7 @@ impl Clone for QuicConfig {
 }
 
 /// Congestion control algorithms for optimized performance
-#[Clone, Copy]
+#[derive(Clone, Copy)]
 pub enum CongestionControlAlgorithm {
     Reno,
     Cubic,

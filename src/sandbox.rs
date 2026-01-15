@@ -123,7 +123,7 @@ struct MemoryRegion {
 }
 
 /// Memory permissions
-#[Clone, Copy]
+#[derive(Clone, Copy)]
 struct MemoryPermissions {
     read: bool,
     write: bool,
