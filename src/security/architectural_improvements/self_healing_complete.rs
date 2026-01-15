@@ -323,7 +323,7 @@ impl SelfHealingInfrastructureManager {
 
     async fn calculate_performance_score(&self, component_id: &str) -> OxideResult<f64> {
         let base_score = 0.8;
-        let variation = (rand::random::<f64>() - 0.5) * 0.4;
+        let variation = (random::<f64>() - 0.5) * 0.4;
         let score = (base_score + variation).max(0.0).min(1.0);
         info!("Performance score for {}: {:.2}", component_id, score);
         Ok(score)
