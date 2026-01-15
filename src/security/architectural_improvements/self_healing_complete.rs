@@ -55,6 +55,48 @@ pub enum ComparisonOperator {
     Matches,
 }
 
+#[derive(Debug, Clone)]
+pub struct SystemState {
+    pub state_id: String,
+    pub timestamp: SystemTime,
+    pub component_states: HashMap<String, ComponentState>,
+    pub overall_health: HealthStatus,
+    pub performance_metrics: HashMap<String, f64>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ComponentState {
+    pub component_id: String,
+    pub health_status: HealthStatus,
+    pub is_operational: bool,
+    pub last_check: SystemTime,
+    pub metrics: HashMap<String, f64>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SystemHealthReport {
+    pub report_id: String,
+    pub timestamp: SystemTime,
+    pub overall_health: HealthStatus,
+    pub component_reports: HashMap<String, ComponentState>,
+    pub recommendations: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SecurityAuditLogger {
+    pub logger_id: String,
+    pub logs: Vec<SecurityLogEntry>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SecurityLogEntry {
+    pub entry_id: String,
+    pub timestamp: SystemTime,
+    pub event_type: String,
+    pub severity: Severity,
+    pub details: String,
+}
+
 /// Self-Healing Infrastructure Manager
 pub struct SelfHealingInfrastructureManager {
     pub healing_policies: HashMap<String, HealingPolicy>,
