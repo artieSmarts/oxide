@@ -8,6 +8,7 @@ use std::sync::{Arc, RwLock};
 use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
+use crate::{info, warn};
 
 use super::resilience_types::*;
 use crate::custom_serde::{Deserialize, Serialize};

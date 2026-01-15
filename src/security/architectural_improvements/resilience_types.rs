@@ -3,10 +3,10 @@
 //! This module contains all the common types, enums, and structs
 //! used across the various resilience components.
 
+use crate::custom_serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, Duration, Instant};
-use crate::custom_serde::{Deserialize, Serialize};
+use std::time::{Duration, Instant, SystemTime};
 
 /// Health Status Levels
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -798,6 +798,42 @@ pub enum OutcomeResult {
     Failure,
     Unexpected,
 }
+
+#[derive(Debug, Clone)]
+pub struct HealingAction {
+    pub action_id: String,
+    pub action_type: HealingActionType,
+    pub target_component: String,
+    pub parameters: HashMap<String, String>,
+    pub priority: HealingPriority,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingRecommendation {
+    pub recommendation_id: String,
+    pub recommended_actions: Vec<HealingAction>,
+    pub confidence_score: f64,
+    pub estimated_recovery_time: Duration,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingResult {
+    pub result_id: String,
+    pub component_id: String,
+    pub healing_actions: Vec<HealingAction>,
+    pub success: bool,
+    pub completion_time: SystemTime,
+    pub effectiveness_score: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingValidationResult {
+    pub score: f64,
+    pub success: bool,
+    pub details: String,
+}
+
+pub type HealingPriority = Priority;
 
 /// Anomaly Types
 #[derive(Debug, Clone)]
