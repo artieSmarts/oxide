@@ -339,7 +339,7 @@ impl SelfHealingInfrastructureManager {
     }
 
     async fn get_error_count(&self, component_id: &str) -> OxideResult<u64> {
-        let base_errors = rand::random::<u64>() % 10;
+        let base_errors = random::<u64>() % 10;
         info!("Error count for {}: {}", component_id, base_errors);
         Ok(base_errors)
     }
