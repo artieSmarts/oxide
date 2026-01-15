@@ -248,7 +248,6 @@ pub mod conversational_ai_tests;
 pub mod critical_security_tests;
 pub mod crypto_validation_test;
 pub mod crypto_validation_test_standalone;
-pub mod custom_rustls;
 pub mod gui_tests;
 pub mod import_tests;
 pub mod integration_test_suite;
