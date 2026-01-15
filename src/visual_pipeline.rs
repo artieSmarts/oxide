@@ -23,21 +23,21 @@ use std::time::{Duration, Instant};
 
 /// Core Graphics types for macOS desktop capture
 #[cfg(target_os = "macos")]
-#[derive(repr(C))]
+#[repr(C)]
 pub struct CGRect {
     pub origin: CGPoint,
     pub size: CGSize,
 }
 
 #[cfg(target_os = "macos")]
-#[derive(repr(C))]
+#[repr(C)]
 pub struct CGPoint {
     pub x: f64,
     pub y: f64,
 }
 
 #[cfg(target_os = "macos")]
-#[derive(repr(C))]
+#[repr(C)]
 pub struct CGSize {
     pub width: f64,
     pub height: f64,
