@@ -1056,3 +1056,227 @@ pub struct HealthCheck {
     pub check_type: String,
     pub check_parameters: HashMap<String, String>,
 }
+
+#[derive(Debug, Clone)]
+pub struct ResourceUtilization {
+    pub cpu_percent: f64,
+    pub memory_percent: f64,
+    pub storage_percent: f64,
+    pub network_percent: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct ResourceOptimizationEngine {
+    pub engine_id: String,
+    pub optimization_strategies: HashMap<String, OptimizationStrategy>,
+    pub utilization_history: Vec<ResourceUtilization>,
+}
+
+#[derive(Debug, Clone)]
+pub struct OptimizationStrategy {
+    pub strategy_id: String,
+    pub strategy_name: String,
+    pub target_resource: String,
+    pub optimization_type: String,
+    pub parameters: HashMap<String, String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryOrchestrator {
+    pub orchestrator_id: String,
+    pub recovery_plans: HashMap<String, RecoveryPlan>,
+    pub execution_queue: Vec<RecoveryTask>,
+    pub state: OrchestratorState,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryPlan {
+    pub plan_id: String,
+    pub plan_name: String,
+    pub recovery_steps: Vec<RecoveryStep>,
+    pub prerequisites: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryStep {
+    pub step_order: u32,
+    pub step_type: String,
+    pub step_parameters: HashMap<String, String>,
+    pub timeout: Duration,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryTask {
+    pub task_id: String,
+    pub recovery_plan_id: String,
+    pub status: RecoveryTaskStatus,
+    pub created_at: SystemTime,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RecoveryTaskStatus {
+    Pending,
+    InProgress,
+    Completed,
+    Failed,
+    Cancelled,
+}
+
+#[derive(Debug, Clone)]
+pub enum OrchestratorState {
+    Idle,
+    Active,
+    Paused,
+    Error,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReconciliationEngine {
+    pub engine_id: String,
+    pub reconciliation_policies: Vec<ReconciliationPolicy>,
+    pub state_reconciliation: StateReconciliation,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReconciliationPolicy {
+    pub policy_id: String,
+    pub target_system: String,
+    pub reconciliation_type: String,
+    pub interval: Duration,
+}
+
+#[derive(Debug, Clone)]
+pub struct StateReconciliation {
+    pub source_state: HashMap<String, String>,
+    pub target_state: HashMap<String, String>,
+    pub differences: Vec<StateDifference>,
+}
+
+#[derive(Debug, Clone)]
+pub struct StateDifference {
+    pub key: String,
+    pub expected_value: String,
+    pub actual_value: String,
+    pub severity: Severity,
+}
+
+#[derive(Debug, Clone)]
+pub struct FailoverManager {
+    pub manager_id: String,
+    pub failover_strategies: HashMap<String, FailoverStrategy>,
+    pub failover_state: FailoverState,
+    pub health_checks: Vec<HealthCheck>,
+}
+
+#[derive(Debug, Clone)]
+pub struct FailoverStrategy {
+    pub strategy_id: String,
+    pub strategy_name: String,
+    pub failover_type: FailoverType,
+    pub target_systems: Vec<String>,
+    pub conditions: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FailoverType {
+    Automatic,
+    Manual,
+    SemiAutomatic,
+}
+
+#[derive(Debug, Clone)]
+pub enum FailoverState {
+    Normal,
+    FailoverInProgress,
+    FailoverComplete,
+    RollbackInProgress,
+    Error,
+}
+
+#[derive(Debug, Clone)]
+pub struct EnforcementLevel {
+    pub level: u32,
+    pub level_name: String,
+    pub actions: Vec<EnforcementAction>,
+    pub threshold: f64,
+}
+
+#[derive(Debug, Clone)]
+pub enum EnforcementAction {
+    Warning,
+    Notification,
+    Suspension,
+    Termination,
+    Escalation,
+}
+
+#[derive(Debug, Clone)]
+pub struct ConflictResolver {
+    pub resolver_id: String,
+    pub conflict_policies: Vec<ConflictPolicy>,
+    pub resolution_strategies: HashMap<String, ResolutionStrategy>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ConflictPolicy {
+    pub policy_id: String,
+    pub conflict_type: String,
+    pub priority: Priority,
+    pub resolution_strategy: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct ResolutionStrategy {
+    pub strategy_id: String,
+    pub strategy_name: String,
+    pub resolution_type: String,
+    pub parameters: HashMap<String, String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ViolationAction {
+    pub action_id: String,
+    pub action_type: String,
+    pub severity: Severity,
+    pub description: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct ValidationCriteria {
+    pub criteria_id: String,
+    pub criteria_type: String,
+    pub expected_value: String,
+    pub tolerance: f64,
+    pub comparison_operator: ComparisonOperator,
+}
+
+#[derive(Debug, Clone)]
+pub struct SizeThreshold {
+    pub threshold_id: String,
+    pub threshold_type: String,
+    pub max_size: u64,
+    pub unit: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct SyncManager {
+    pub manager_id: String,
+    pub sync_strategies: Vec<SyncStrategy>,
+    pub sync_state: SyncState,
+}
+
+#[derive(Debug, Clone)]
+pub struct SyncStrategy {
+    pub strategy_id: String,
+    pub sync_type: String,
+    pub target_systems: Vec<String>,
+    pub interval: Duration,
+}
+
+#[derive(Debug, Clone)]
+pub enum SyncState {
+    Synced,
+    Syncing,
+    OutOfSync,
+    Error,
+}
