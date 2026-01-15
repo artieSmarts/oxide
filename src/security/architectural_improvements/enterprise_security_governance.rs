@@ -881,7 +881,7 @@ pub struct SecurityCultureMetrics {
 }
 
 #[derive(Debug, Clone)]
-pub struct TrainingAnalyticsEngine {
+pub struct TrainingAnalyticsEngineImpl {
     pub effectiveness_models: HashMap<String, EffectivenessModel>,
     pub optimization_algorithms: Vec<OptimizationAlgorithm>,
     pub predictive_analytics: Arc<TrainingPredictiveAnalytics>,
