@@ -556,7 +556,7 @@ pub unsafe extern "C" fn vpx_codec_enc_init(ctx: *mut Encoder, cfg: *const Confi
     }
 }
 
-#[derive(unsafe(no_mangle)]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn vpx_codec_dec_init(ctx: *mut Decoder, cfg: *const Config) -> i32 {
     if ctx.is_null() || cfg.is_null() {
         return -1;
