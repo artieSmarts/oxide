@@ -420,13 +420,13 @@ impl CssParser {
 
     /// Parses a CSS string and returns a Stylesheet
     pub fn parse(&mut self, css: &str) -> Result<Stylesheet, ParseError> {
-        self.stylesheet = parse_stylesheet(css)?;
+        self.stylesheet = parse_css(css)?;
         Ok(self.stylesheet.clone())
     }
 
     /// Parses a CSS file from a string slice
     pub fn parse_str(css: &str) -> Result<Stylesheet, ParseError> {
-        parse_stylesheet(css)
+        parse_css(css)
     }
 }
 
