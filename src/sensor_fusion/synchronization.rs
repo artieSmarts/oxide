@@ -143,6 +143,33 @@ pub enum ResourceManagementStrategy {
     Adaptive,
 }
 
+/// Context pattern structure for knowledge graph integration
+#[derive(Debug, Clone)]
+pub struct ContextPattern {
+    pub source_identifier: String,
+    pub temporal_signature: String,
+    pub confidence_weights: Vec<f32>,
+    pub learning_enhancements: bool,
+}
+
+/// Latency trend analysis results
+#[derive(Debug, Clone)]
+pub struct LatencyTrendAnalysis {
+    pub trend_direction: f32,
+    pub trend_strength: f32,
+    pub predicted_latency: Duration,
+    pub confidence: f32,
+}
+
+/// Sensor trend enumeration for trend tracking
+#[derive(Debug, Clone)]
+pub enum SensorTrend {
+    Increasing,
+    Decreasing,
+    Stable,
+    Volatile,
+}
+
 /// Synchronized sensor data structure
 #[derive(Debug, Clone)]
 pub struct SynchronizedData {
