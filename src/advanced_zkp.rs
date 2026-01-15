@@ -16,7 +16,7 @@ const TWO_POW_32: u64 = 4294967296;
 
 /// Elliptic curve point using Ristretto encoding for Curve25519
 /// Compatible with ring's elliptic curve operations
-#[Clone, Debug, PartialEq, Eq]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Point {
     pub bytes: [u8; 32],
 }
