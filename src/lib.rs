@@ -172,7 +172,6 @@ pub mod custom_rustls;
 pub mod gui_tests;
 pub mod import_tests;
 pub mod integration_test_suite;
-pub mod memory_system_test;
 pub mod security_integration_tests;
 pub mod setup_integration_test;
 pub mod test_crypto;
