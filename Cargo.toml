@@ -20,7 +20,7 @@ exclude = [
 # Only standard library - 0 external dependencies for platform APIs
 
 [features]
-default = ["std"]
+default = ["std", "custom_js"]
 custom_rscam = []
 custom_ml = []
 custom_ocr = []
