@@ -942,31 +942,33 @@ pub mod host_functions {
                     "🔧 Memory efficiency below threshold: {:.2}",
                     result.memory_efficiency
                 );
-                // Trigger memory optimization
-                if let Ok(opt_result) = crate::memory_management::optimize_physics_memory() {
-                    println!(
-                        "✅ Memory optimization: {} strategies, ~{} bytes saved",
-                        opt_result.optimizations_applied.len(),
-                        opt_result.estimated_memory_saved_bytes
-                    );
-                }
+                // TODO: Uncomment when memory_management module is available
+                // if let Ok(opt_result) = crate::memory_management::optimize_physics_memory() {
+                //     println!(
+                //         "✅ Memory optimization: {} strategies, ~{} bytes saved",
+                //         opt_result.optimizations_applied.len(),
+                //         opt_result.estimated_memory_saved_bytes
+                //     );
+                // }
+                println!("⚠️ Memory optimization module not yet available");
             }
         }
 
-        /// Optimize GPU utilization for physics computations
         fn optimize_gpu_utilization(
             &self,
             result: &crate::universal_model_evolution::OptimizationResult,
         ) {
-            // Integrate with modeling studio GPU acceleration
-            if let Ok(gpu_optimization) =
-                crate::modeling_studio::hardware_acceleration::optimize_physics_gpu_usage(result)
-            {
-                println!(
-                    "🚀 GPU optimization applied: {:.2} efficiency",
-                    gpu_optimization.gpu_efficiency
-                );
-            }
+            // TODO: Uncomment when modeling_studio module is available
+            // if let Ok(gpu_optimization) =
+            //     crate::modeling_studio::hardware_acceleration::optimize_physics_gpu_usage(result)
+            // {
+            //     println!(
+            //         "🚀 GPU optimization applied: {:.2} efficiency",
+            //         gpu_optimization.gpu_efficiency
+            //     );
+            // }
+            let _ = result; // Suppress unused warning
+            println!("⚠️ GPU optimization module not yet available");
         }
 
         /// Optimize network distribution for distributed physics
@@ -979,7 +981,6 @@ pub mod host_functions {
                 .unwrap_or_else(|e| println!("⚠️ Network optimization failed: {}", e));
         }
 
-        /// Optimize security posture based on performance metrics
         fn optimize_security_posture(
             &self,
             result: &crate::universal_model_evolution::OptimizationResult,
@@ -987,17 +988,19 @@ pub mod host_functions {
             // Update security constraints based on performance analysis
             if result.performance_improvement > 0.2 {
                 println!("🔒 High performance improvement detected, adjusting security posture");
-                if let Ok(posture_result) =
-                    crate::fact_checking::security_integration::adjust_physics_security_posture(
-                        result,
-                    )
-                {
-                    println!(
-                        "   Security posture: level={:?}, {} changes applied",
-                        posture_result.new_security_level,
-                        posture_result.changes_applied.len()
-                    );
-                }
+                // TODO: Uncomment when fact_checking module is available
+                // if let Ok(posture_result) =
+                //     crate::fact_checking::security_integration::adjust_physics_security_posture(
+                //         result,
+                //     )
+                // {
+                //     println!(
+                //         "   Security posture: level={:?}, {} changes applied",
+                //         posture_result.new_security_level,
+                //         posture_result.changes_applied.len()
+                //     );
+                // }
+                println!("⚠️ Security posture module not yet available");
             }
         }
 
