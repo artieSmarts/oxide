@@ -846,6 +846,8 @@ pub struct ForensicAnalysisEngineImpl {
     pub workflow_managers: Vec<WorkflowManager>,
 }
 
+pub type ForensicAnalysisEngine = ForensicAnalysisEngineImpl;
+
 #[derive(Debug, Clone)]
 pub struct EvidenceCollectionSystem {
     pub collection_methods: Vec<CollectionMethod>,
@@ -909,6 +911,8 @@ pub struct TrainingAnalyticsEngineImpl {
     pub predictive_analytics: Arc<TrainingPredictiveAnalytics>,
     pub roi_calculators: Vec<ROICalculator>,
 }
+
+pub type TrainingAnalyticsEngine = TrainingAnalyticsEngineImpl;
 
 // Placeholder implementations for compilation
 #[derive(Debug, Clone)]

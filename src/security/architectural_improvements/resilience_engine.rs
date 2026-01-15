@@ -19,16 +19,75 @@
 use std::collections::HashMap;
 use std::time::{Duration, SystemTime};
 
-// Re-export all the modular components
-pub use super::automated_failover::*;
-pub use super::chaos_engineering::*;
-pub use super::disaster_recovery::*;
-pub use super::resilience_engine_refactored::*;
-pub use super::resilience_types::*;
-pub use super::self_healing_complete::*;
+// Re-export specific types from modular components (avoiding glob imports)
+// The canonical source for shared types is resilience_types.rs
 
-// Legacy compatibility re-exports
+// Re-export types from resilience_types (canonical source)
+pub use super::resilience_types::{
+    HealthStatus, ImpactLevel, Priority, Severity, CertaintyLevel,
+    ExperimentType, ExperimentIntensity, ExperimentFrequency, TargetScope,
+    SafetyAction, ConstraintType, SafetyConstraint, BlastRadius, ExperimentParameters,
+    RollbackAction, VerificationType, DisasterType, RecoveryActionType, BackoffStrategy,
+    ValidationCriteriaType, CommunicationType, CommunicationFrequency, StorageLocationType,
+    DeletionPolicy, ScriptType, SafetyCheckType, EnforcementMode, RecoveryIssueType,
+    ValidationDetailResult, CoordinationType, DependencyType, RecoveryCommunicationType,
+    CommunicationStatus, RecoveryPhase, StepStatus, RecoverySessionStatus, LessonCategory,
+    HealingActionType, HealingTriggerType, HealingStepType, InfrastructureHealthStatus,
+    ComponentIssueType, RecommendationActionType, ConflictType, FailurePatternType,
+    AdaptationTriggerType, AdaptationActionType, RedundancyType, RedundancyLevel,
+    SwitchingMechanism, AnomalyType, AnomalySeverity, HealthIssueType, HealthIssueSeverity,
+    MessageType, VariableType, IsolationLevel,
+    // Explicitly alias duplicate types to canonical versions
+    ResilienceConfig,
+    ResourceRequirements,
+    ValidationStep,
+    RollbackProcedure,
+    RollbackStep,
+    ResourceAllocation,
+    RecoveryIssueSeverity,
+    RecommendationPriority,
+    ValidationRuleType,
+    RuleCondition,
+    RuleAction,
+    CommunicationPriority,
+    SystemHealthMonitor,
+    HealthCheck,
+    ResourceUtilization,
+    ResourceOptimizationEngine,
+    OptimizationStrategy,
+    RecoveryOrchestrator,
+    RecoveryPlan,
+    RecoveryStep,
+    RecoveryTask,
+    RecoveryTaskStatus,
+    OrchestratorState,
+    ReconciliationEngine,
+    ReconciliationPolicy,
+    StateReconciliation,
+    StateDifference,
+    FailoverManager,
+    FailoverStrategy,
+    FailoverType,
+    FailoverState,
+    EnforcementLevel,
+    EnforcementAction,
+    ConflictResolver,
+    ConflictPolicy,
+    ConflictResolutionStrategy,
+    ViolationAction,
+    ValidationCriteria,
+    SizeThreshold,
+    SyncManager,
+    SyncStrategy,
+    SyncState,
+};
+
+// Re-export key structs (not types)
 pub use super::resilience_engine_refactored::ResilienceEngine;
+pub use super::chaos_engineering::ChaosEngineeringOrchestrator;
+pub use super::disaster_recovery::DisasterRecoveryCoordinator;
+pub use super::automated_failover::AutomatedFailoverManager;
+pub use super::self_healing_complete::SelfHealingInfrastructureManager;
 
 // Additional result types that may be used by other modules
 #[derive(Debug, Clone)]

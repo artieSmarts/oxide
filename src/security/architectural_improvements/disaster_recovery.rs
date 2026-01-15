@@ -9,8 +9,12 @@ use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
-use super::resilience_engine::{ResilienceConfig, ResourceAllocation, RollbackProcedure};
-use super::resilience_types::*;
+use super::resilience_types::{
+    ResilienceConfig, ResourceAllocation, RollbackProcedure, RecoveryProcedure, RecoveryPlan,
+    RecoveryStep, RecoveryTask, RecoveryOrchestrator, RollbackStep, RollbackAction,
+    BackoffStrategy, ValidationCriteria, ValidationStep, RecoveryIssueSeverity, RecommendationPriority,
+    ValidationRuleType, RuleCondition, RuleAction, CommunicationPriority,
+};
 use crate::custom_rand::random;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};

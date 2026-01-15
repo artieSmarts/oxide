@@ -10,11 +10,12 @@ use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
-use super::automated_failover::*;
-use super::chaos_engineering::*;
-use super::disaster_recovery::*;
+// Use explicit imports to avoid ambiguity
+use super::chaos_engineering::{ChaosEngineeringOrchestrator, ResilienceConfig, ResourceRequirements, ChaosExperiment};
+use super::disaster_recovery::{DisasterRecoveryCoordinator, RecoveryOrchestrator, RecoveryPlan};
 use super::resilience_types::*;
-use super::self_healing_complete::*;
+use super::automated_failover::{AutomatedFailoverManager, FailoverStrategy, FailoverType};
+use super::self_healing_complete::{SelfHealingInfrastructureManager, HealingPolicy};
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult}; // Using the complete self-healing implementation
 

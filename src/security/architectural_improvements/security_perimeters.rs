@@ -15,6 +15,7 @@ use std::time::{Duration, Instant, SystemTime};
 use crate::custom_log;
 
 use super::defense_in_depth_core::*;
+use super::resilience_types::{EnforcementLevel, ViolationAction, AuditRequirement, ComparisonOperator};
 use crate::error_unified::{OxideError, OxideResult};
 
 /// Security Perimeters and Micro-Segmentation Manager

@@ -144,7 +144,9 @@ impl std::error::Error for ParseError {}
 
 /// Simple getrandom implementation using std::collections::hash_map::RandomState
 mod getrandom {
-    pub fn getrandom(dest: &mut [u8]) -> Result<(), getrandom::Error> {
+    use std::io;
+
+    pub fn getrandom(dest: &mut [u8]) -> Result<(), io::Error> {
         // Use std's random state for entropy
         use std::collections::hash_map::RandomState;
         use std::hash::{BuildHasher, Hasher};

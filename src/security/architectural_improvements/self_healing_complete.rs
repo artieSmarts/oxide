@@ -11,6 +11,15 @@ use crate::custom_log;
 use crate::{info, warn};
 
 use super::resilience_types::*;
+use super::self_healing::{
+    SelfHealingAlgorithm,
+    InfrastructureMonitor,
+    HealingPolicy,
+    HealingExecutionQueue,
+    HealingPriorityHandler,
+    HealingConflictResolver,
+    HealingProgressTracker,
+};
 use crate::custom_rand::random;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};

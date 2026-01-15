@@ -2,6 +2,7 @@ use crate::custom_sha2::Sha256;
 use crate::data_pattern_analysis::DataIdPattern;
 use crate::error_unified::OxideError;
 use crate::privacy_enforcement_unified::{PrivacyContext, PrivacyEnforcementLayer, PrivacyLevel};
+use crate::secure_compute_sharing::SecurityClassification;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -1450,7 +1451,7 @@ pub struct GuiAdaptationUpdate {
     pub adaptation_parameters: AdaptationParameters,
     pub cross_system_correlations: CrossSystemCorrelations,
     pub implementation_timestamp: u64,
-    pub security_classification: crate::security::SecurityClassification,
+    pub security_classification: SecurityClassification,
 }
 
 /// Types of GUI adaptations
