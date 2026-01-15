@@ -41,6 +41,15 @@ impl std::fmt::Display for SecurityError {
 
 impl std::error::Error for SecurityError {}
 
+/// Cryptographic learning data for distributed storage
+#[derive(Debug, Clone)]
+pub struct CryptographicLearningData {
+    pub learning_type: String,
+    pub data: Vec<u8>,
+    pub timestamp: u64,
+    pub metadata: HashMap<String, String>,
+}
+
 /// Validate URL and enforce HTTPS
 pub fn validate_url(url_str: &str) -> Result<Url, SecurityError> {
     let url = unsafe { Url::parse(url_str).map_err(|e| SecurityError::InvalidUrl(e.to_string()))? };
