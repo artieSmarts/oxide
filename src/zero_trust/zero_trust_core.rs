@@ -1213,7 +1213,7 @@ impl ZeroTrustArchitecture {
                 result.resource_id,
                 risk_score
             ),
-            details: serde_json::json!({
+            details: crate::custom_serde_json::json!({
                 "verification_id": result.verification_id,
                 "confidence_score": result.confidence_score,
                 "trust_level": format!("{:?}", result.trust_level),
