@@ -47,7 +47,7 @@ pub struct FlowIssue {
 }
 
 /// Issue severity levels
-#[Debug, Clone], PartialEq, Eq, PartialOrd, Ord]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum IssueSeverity {
     Info = 0,
     Low = 1,

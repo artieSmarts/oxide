@@ -56,7 +56,7 @@ pub struct SecurityValidationResult {
 }
 
 /// Security level classification
-#[Debug, Clone, PartialEq, Copy]
+#[derive(Debug, Clone, PartialEq, Copy)]
 pub enum SecurityLevel {
     /// No security, unsafe
     None,

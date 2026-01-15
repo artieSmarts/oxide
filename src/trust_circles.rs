@@ -94,7 +94,7 @@ pub struct RelationshipData {
 
 /// Trust circle levels representing social contexts
 /// Users can be in multiple circles simultaneously
-#[Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum TrustCircle {
     /// Alone - unrestricted, full functionality
     Alone = 0,
