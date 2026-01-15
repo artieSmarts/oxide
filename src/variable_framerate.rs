@@ -4,17 +4,15 @@
 use crate::custom_bytemuck::*;
 
 // GPU pixel deviation types
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct DeviationParams {
     pub width: u32,
     pub height: u32,
-    pub alpha: f32, // Exponential moving average coefficient
+    pub alpha: f32,     // Exponential moving average coefficient
     pub threshold: f32, // Minimum deviation threshold
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct RegionEntry {
     pub x: u32,
     pub y: u32,
@@ -50,9 +48,33 @@ impl FrameBuffers {
     pub unsafe fn new(width: u32, height: u32) -> Self {
         let buffer_size = (width as usize * height as usize) as usize;
         let buffers = [
-            vec![crate::safe_cast::PixelRGBA { r: 0, g: 0, b: 0, a: 255 }; buffer_size],
-            vec![crate::safe_cast::PixelRGBA { r: 0, g: 0, b: 0, a: 255 }; buffer_size],
-            vec![crate::safe_cast::PixelRGBA { r: 0, g: 0, b: 0, a: 255 }; buffer_size],
+            vec![
+                crate::safe_cast::PixelRGBA {
+                    r: 0,
+                    g: 0,
+                    b: 0,
+                    a: 255
+                };
+                buffer_size
+            ],
+            vec![
+                crate::safe_cast::PixelRGBA {
+                    r: 0,
+                    g: 0,
+                    b: 0,
+                    a: 255
+                };
+                buffer_size
+            ],
+            vec![
+                crate::safe_cast::PixelRGBA {
+                    r: 0,
+                    g: 0,
+                    b: 0,
+                    a: 255
+                };
+                buffer_size
+            ],
         ];
 
         Self {
@@ -109,7 +131,12 @@ pub struct PixelDeviationTracker {
 
 impl PixelDeviationTracker {
     /// Create new GPU-accelerated pixel deviation tracker
-    pub unsafe fn new(device: Box<dyn crate::graphics::device::GraphicsDevice>, width: u32, height: u32, max_regions: usize) -> Result<Self, Box<dyn std::error::Error>> {
+    pub unsafe fn new(
+        device: Box<dyn crate::graphics::device::GraphicsDevice>,
+        width: u32,
+        height: u32,
+        max_regions: usize,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
         // Initialize frame buffers
         let frame_buffers = FrameBuffers::new(width, height);
 
@@ -118,35 +145,42 @@ impl PixelDeviationTracker {
         // Create GPU buffers
         let previous_frame_buffer = device.create_buffer(&crate::graphics::types::BufferDesc {
             size: (buffer_size * std::mem::size_of::<[f32; 4]>()) as u64,
-            usage: crate::graphics::types::BufferUsages::STORAGE | crate::graphics::types::BufferUsages::COPY_DST,
+            usage: crate::graphics::types::BufferUsages::STORAGE
+                | crate::graphics::types::BufferUsages::COPY_DST,
             mapped_at_creation: false,
             label: Some("previous_frame".to_string()),
         })?;
 
         let current_frame_buffer = device.create_buffer(&crate::graphics::types::BufferDesc {
             size: (buffer_size * std::mem::size_of::<[f32; 4]>()) as u64,
-            usage: crate::graphics::types::BufferUsages::STORAGE | crate::graphics::types::BufferUsages::COPY_DST,
+            usage: crate::graphics::types::BufferUsages::STORAGE
+                | crate::graphics::types::BufferUsages::COPY_DST,
             mapped_at_creation: false,
             label: Some("current_frame".to_string()),
         })?;
 
         let deviation_buffer = device.create_buffer(&crate::graphics::types::BufferDesc {
             size: (buffer_size * std::mem::size_of::<f32>()) as u64,
-            usage: crate::graphics::types::BufferUsages::STORAGE | crate::graphics::types::BufferUsages::COPY_SRC,
+            usage: crate::graphics::types::BufferUsages::STORAGE
+                | crate::graphics::types::BufferUsages::COPY_SRC,
             mapped_at_creation: false,
             label: Some("deviations".to_string()),
         })?;
 
-        let filtered_deviation_buffer = device.create_buffer(&crate::graphics::types::BufferDesc {
-            size: (buffer_size * std::mem::size_of::<f32>()) as u64,
-            usage: crate::graphics::types::BufferUsages::STORAGE | crate::graphics::types::BufferUsages::COPY_DST | crate::graphics::types::BufferUsages::COPY_SRC,
-            mapped_at_creation: false,
-            label: Some("filtered_deviations".to_string()),
-        })?;
+        let filtered_deviation_buffer =
+            device.create_buffer(&crate::graphics::types::BufferDesc {
+                size: (buffer_size * std::mem::size_of::<f32>()) as u64,
+                usage: crate::graphics::types::BufferUsages::STORAGE
+                    | crate::graphics::types::BufferUsages::COPY_DST
+                    | crate::graphics::types::BufferUsages::COPY_SRC,
+                mapped_at_creation: false,
+                label: Some("filtered_deviations".to_string()),
+            })?;
 
         let params_buffer = device.create_buffer(&crate::graphics::types::BufferDesc {
             size: std::mem::size_of::<DeviationParams>() as u64,
-            usage: crate::graphics::types::BufferUsages::UNIFORM | crate::graphics::types::BufferUsages::COPY_DST,
+            usage: crate::graphics::types::BufferUsages::UNIFORM
+                | crate::graphics::types::BufferUsages::COPY_DST,
             mapped_at_creation: false,
             label: Some("deviation_params".to_string()),
         })?;
@@ -159,23 +193,24 @@ impl PixelDeviationTracker {
         })?;
 
         // Create compute pipeline
-        let compute_pipeline = device.create_compute_pipeline(&crate::graphics::types::PipelineDesc {
-            vertex: crate::graphics::types::ShaderDesc {
-                source: crate::graphics::types::ShaderSource::Wgsl("".to_string()),
-                label: None,
-            },
-            fragment: None,
-            compute: Some(crate::graphics::types::ShaderDesc {
-                source: crate::graphics::types::ShaderSource::Wgsl(shader_source.to_string()),
-                label: Some("deviation_compute".to_string()),
-            }),
-            layout: None,
-            vertex_layouts: Vec::new(),
-            primitive: crate::graphics::types::PrimitiveState::default(),
-            depth_stencil: None,
-            multisample: crate::graphics::types::MultisampleState::default(),
-            label: Some("deviation_pipeline".to_string()),
-        })?;
+        let compute_pipeline =
+            device.create_compute_pipeline(&crate::graphics::types::PipelineDesc {
+                vertex: crate::graphics::types::ShaderDesc {
+                    source: crate::graphics::types::ShaderSource::Wgsl("".to_string()),
+                    label: None,
+                },
+                fragment: None,
+                compute: Some(crate::graphics::types::ShaderDesc {
+                    source: crate::graphics::types::ShaderSource::Wgsl(shader_source.to_string()),
+                    label: Some("deviation_compute".to_string()),
+                }),
+                layout: None,
+                vertex_layouts: Vec::new(),
+                primitive: crate::graphics::types::PrimitiveState::default(),
+                depth_stencil: None,
+                multisample: crate::graphics::types::MultisampleState::default(),
+                label: Some("deviation_pipeline".to_string()),
+            })?;
 
         let deviations = vec![0.0f32; buffer_size];
         let filtered_deviations = vec![0.0f32; buffer_size];
@@ -183,7 +218,7 @@ impl PixelDeviationTracker {
         let params = DeviationParams {
             width,
             height,
-            alpha: 0.3, // Exponential moving average coefficient
+            alpha: 0.3,      // Exponential moving average coefficient
             threshold: 0.01, // Minimum deviation threshold
         };
 
@@ -212,89 +247,164 @@ impl PixelDeviationTracker {
     }
 
     /// Update with new frame data and compute deviations on GPU
-    pub unsafe fn update_frame(&mut self, frame_data: &[crate::safe_cast::PixelRGBA]) -> Result<(), Box<dyn std::error::Error>> {
+    pub unsafe fn update_frame(
+        &mut self,
+        frame_data: &[crate::safe_cast::PixelRGBA],
+    ) -> Result<(), Box<dyn std::error::Error>> {
         // Write to current frame buffer
         self.frame_buffers.write_frame(frame_data);
 
         // Convert RGBA frames to GPU format (vec4<f32>)
-        let current_rgba: Vec<[f32; 4]> = self.frame_buffers.current().iter().map(|p| [p.r as f32 / 255.0, p.g as f32 / 255.0, p.b as f32 / 255.0, p.a as f32 / 255.0]).collect();
+        let current_rgba: Vec<[f32; 4]> = self
+            .frame_buffers
+            .current()
+            .iter()
+            .map(|p| {
+                [
+                    p.r as f32 / 255.0,
+                    p.g as f32 / 255.0,
+                    p.b as f32 / 255.0,
+                    p.a as f32 / 255.0,
+                ]
+            })
+            .collect();
 
-        let previous_rgba: Vec<[f32; 4]> = self.frame_buffers.previous().iter().map(|p| [p.r as f32 / 255.0, p.g as f32 / 255.0, p.b as f32 / 255.0, p.a as f32 / 255.0]).collect();
+        let previous_rgba: Vec<[f32; 4]> = self
+            .frame_buffers
+            .previous()
+            .iter()
+            .map(|p| {
+                [
+                    p.r as f32 / 255.0,
+                    p.g as f32 / 255.0,
+                    p.b as f32 / 255.0,
+                    p.a as f32 / 255.0,
+                ]
+            })
+            .collect();
 
         // Upload frame data to GPU
-        self.device.write_buffer(&self.previous_frame_buffer, 0, crate::custom_bytemuck::cast_slice(&previous_rgba));
-        self.device.write_buffer(&self.current_frame_buffer, 0, crate::custom_bytemuck::cast_slice(&current_rgba));
+        self.device.write_buffer(
+            &self.previous_frame_buffer,
+            0,
+            crate::custom_bytemuck::cast_slice(&previous_rgba),
+        );
+        self.device.write_buffer(
+            &self.current_frame_buffer,
+            0,
+            crate::custom_bytemuck::cast_slice(&current_rgba),
+        );
 
         // Execute compute shader
-        let command_buffer = self.device.create_command_buffer(&crate::graphics::types::CommandEncoderDescriptor {
-            label: Some("deviation_compute".to_string()),
-        })?;
+        let command_buffer = self.device.create_command_buffer(
+            &crate::graphics::types::CommandEncoderDescriptor {
+                label: Some("deviation_compute".to_string()),
+            },
+        )?;
 
         {
-            let mut compute_pass = self.device.begin_compute_pass(&crate::graphics::types::ComputePassDesc {
-                label: Some("deviation_pass".to_string()),
-                timestamp_writes: None,
-            })?;
+            let mut compute_pass =
+                self.device
+                    .begin_compute_pass(&crate::graphics::types::ComputePassDesc {
+                        label: Some("deviation_pass".to_string()),
+                        timestamp_writes: None,
+                    })?;
 
             compute_pass.set_pipeline(&self.compute_pipeline);
 
             // Create bind group
-            let bind_group = self.device.create_bind_group(&crate::graphics::types::BindGroupDescriptor {
-                label: Some("deviation_bind_group".to_string()),
-                layout: self.compute_pipeline.get_bind_group_layout(0)?,
-                entries: vec![
-                    crate::graphics::types::BindGroupEntry {
-                        binding: 0,
-                        resource: crate::graphics::types::BindingResource::Buffer(
-                            crate::graphics::types::BufferBinding {
-                                buffer: self.previous_frame_buffer.clone(),
-                                offset: 0,
-                                size: Some(std::num::NonZeroU64::new((previous_rgba.len() * std::mem::size_of::<[f32; 4]>()) as u64).unwrap()),
-                            }
-                        ),
-                    },
-                    crate::graphics::types::BindGroupEntry {
-                        binding: 1,
-                        resource: crate::graphics::types::BindingResource::Buffer(
-                            crate::graphics::types::BufferBinding {
-                                buffer: self.current_frame_buffer.clone(),
-                                offset: 0,
-                                size: Some(std::num::NonZeroU64::new((current_rgba.len() * std::mem::size_of::<[f32; 4]>()) as u64).unwrap()),
-                            }
-                        ),
-                    },
-                    crate::graphics::types::BindGroupEntry {
-                        binding: 2,
-                        resource: crate::graphics::types::BindingResource::Buffer(
-                            crate::graphics::types::BufferBinding {
-                                buffer: self.deviation_buffer.clone(),
-                                offset: 0,
-                                size: Some(std::num::NonZeroU64::new((self.deviations.len() * std::mem::size_of::<f32>()) as u64).unwrap()),
-                            }
-                        ),
-                    },
-                    crate::graphics::types::BindGroupEntry {
-                        binding: 3,
-                        resource: crate::graphics::types::BindingResource::Buffer(
-                            crate::graphics::types::BufferBinding {
-                                buffer: self.filtered_deviation_buffer.clone(),
-                                offset: 0,
-                                size: Some(std::num::NonZeroU64::new((self.filtered_deviations.len() * std::mem::size_of::<f32>()) as u64).unwrap()),
-                            }
-                        ),
-                    },
-                    crate::graphics::types::BindGroupEntry {
-                        binding: 4,
-                        resource: crate::graphics::types::BindingResource::Buffer(
-                            crate::graphics::types::BufferBinding {
-                                buffer: self.params_buffer.clone(),
-                                offset: 0,
-                                size: Some(std::num::NonZeroU64::new(std::mem::size_of::<DeviationParams>() as u64).unwrap()),
-                            }
-                        ),
-                    },
-                ],
-            })?;
+            let bind_group =
+                self.device
+                    .create_bind_group(&crate::graphics::types::BindGroupDescriptor {
+                        label: Some("deviation_bind_group".to_string()),
+                        layout: self.compute_pipeline.get_bind_group_layout(0)?,
+                        entries: vec![
+                            crate::graphics::types::BindGroupEntry {
+                                binding: 0,
+                                resource: crate::graphics::types::BindingResource::Buffer(
+                                    crate::graphics::types::BufferBinding {
+                                        buffer: self.previous_frame_buffer.clone(),
+                                        offset: 0,
+                                        size: Some(
+                                            std::num::NonZeroU64::new(
+                                                (previous_rgba.len()
+                                                    * std::mem::size_of::<[f32; 4]>())
+                                                    as u64,
+                                            )
+                                            .unwrap(),
+                                        ),
+                                    },
+                                ),
+                            },
+                            crate::graphics::types::BindGroupEntry {
+                                binding: 1,
+                                resource: crate::graphics::types::BindingResource::Buffer(
+                                    crate::graphics::types::BufferBinding {
+                                        buffer: self.current_frame_buffer.clone(),
+                                        offset: 0,
+                                        size: Some(
+                                            std::num::NonZeroU64::new(
+                                                (current_rgba.len()
+                                                    * std::mem::size_of::<[f32; 4]>())
+                                                    as u64,
+                                            )
+                                            .unwrap(),
+                                        ),
+                                    },
+                                ),
+                            },
+                            crate::graphics::types::BindGroupEntry {
+                                binding: 2,
+                                resource: crate::graphics::types::BindingResource::Buffer(
+                                    crate::graphics::types::BufferBinding {
+                                        buffer: self.deviation_buffer.clone(),
+                                        offset: 0,
+                                        size: Some(
+                                            std::num::NonZeroU64::new(
+                                                (self.deviations.len() * std::mem::size_of::<f32>())
+                                                    as u64,
+                                            )
+                                            .unwrap(),
+                                        ),
+                                    },
+                                ),
+                            },
+                            crate::graphics::types::BindGroupEntry {
+                                binding: 3,
+                                resource: crate::graphics::types::BindingResource::Buffer(
+                                    crate::graphics::types::BufferBinding {
+                                        buffer: self.filtered_deviation_buffer.clone(),
+                                        offset: 0,
+                                        size: Some(
+                                            std::num::NonZeroU64::new(
+                                                (self.filtered_deviations.len()
+                                                    * std::mem::size_of::<f32>())
+                                                    as u64,
+                                            )
+                                            .unwrap(),
+                                        ),
+                                    },
+                                ),
+                            },
+                            crate::graphics::types::BindGroupEntry {
+                                binding: 4,
+                                resource: crate::graphics::types::BindingResource::Buffer(
+                                    crate::graphics::types::BufferBinding {
+                                        buffer: self.params_buffer.clone(),
+                                        offset: 0,
+                                        size: Some(
+                                            std::num::NonZeroU64::new(std::mem::size_of::<
+                                                DeviationParams,
+                                            >(
+                                            )
+                                                as u64)
+                                            .unwrap(),
+                                        ),
+                                    },
+                                ),
+                            },
+                        ],
+                    })?;
 
             compute_pass.set_bind_group(0, &bind_group, &[]);
 
@@ -305,8 +415,16 @@ impl PixelDeviationTracker {
         }
 
         // Read back results
-        self.device.read_buffer(&self.deviation_buffer, 0, crate::custom_bytemuck::cast_slice_mut(&mut self.deviations));
-        self.device.read_buffer(&self.filtered_deviation_buffer, 0, crate::custom_bytemuck::cast_slice_mut(&mut self.filtered_deviations));
+        self.device.read_buffer(
+            &self.deviation_buffer,
+            0,
+            crate::custom_bytemuck::cast_slice_mut(&mut self.deviations),
+        );
+        self.device.read_buffer(
+            &self.filtered_deviation_buffer,
+            0,
+            crate::custom_bytemuck::cast_slice_mut(&mut self.filtered_deviations),
+        );
 
         // Advance frame buffer
         self.frame_buffers.advance();
@@ -342,8 +460,11 @@ impl PixelDeviationTracker {
                 while let Some((cx, cy)) = stack.pop() {
                     let cidx = cy * self.params.width as usize + cx;
 
-                    if cx >= self.params.width as usize || cy >= self.params.height as usize ||
-                       visited[cidx] || self.filtered_deviations[cidx] < self.params.threshold {
+                    if cx >= self.params.width as usize
+                        || cy >= self.params.height as usize
+                        || visited[cidx]
+                        || self.filtered_deviations[cidx] < self.params.threshold
+                    {
                         continue;
                     }
 
@@ -352,13 +473,22 @@ impl PixelDeviationTracker {
                     max_dev = max_dev.max(self.filtered_deviations[cidx]);
 
                     // Add neighbors
-                    if cx > 0 { stack.push((cx - 1, cy)); }
-                    if cx + 1 < self.params.width as usize { stack.push((cx + 1, cy)); }
-                    if cy > 0 { stack.push((cx, cy - 1)); }
-                    if cy + 1 < self.params.height as usize { stack.push((cx, cy + 1)); }
+                    if cx > 0 {
+                        stack.push((cx - 1, cy));
+                    }
+                    if cx + 1 < self.params.width as usize {
+                        stack.push((cx + 1, cy));
+                    }
+                    if cy > 0 {
+                        stack.push((cx, cy - 1));
+                    }
+                    if cy + 1 < self.params.height as usize {
+                        stack.push((cx, cy + 1));
+                    }
                 }
 
-                if region_pixels.len() > 10 { // Minimum region size
+                if region_pixels.len() > 10 {
+                    // Minimum region size
                     let min_x = region_pixels.iter().map(|(x, _)| *x).min().unwrap();
                     let max_x = region_pixels.iter().map(|(x, _)| *x).max().unwrap();
                     let min_y = region_pixels.iter().map(|(_, y)| *y).min().unwrap();
@@ -389,6 +519,10 @@ impl PixelDeviationTracker {
 
     /// Get total number of changed pixels
     pub unsafe fn get_changed_pixel_count(&self) -> Result<usize, Box<dyn std::error::Error>> {
-        Ok(self.filtered_deviations.iter().filter(|&&d| d >= self.params.threshold).count())
+        Ok(self
+            .filtered_deviations
+            .iter()
+            .filter(|&&d| d >= self.params.threshold)
+            .count())
     }
 }
