@@ -282,7 +282,8 @@ impl Camera {
             sizeimage: 0,
             colorspace: 0,
             priv_: 0,
-        };
+        });
+
         let fmt = v4l2_format {
             type_: 1, // V4L2_BUF_TYPE_VIDEO_CAPTURE
             fmt: pix,
