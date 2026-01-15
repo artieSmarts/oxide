@@ -29,7 +29,8 @@ pub struct v4l2_format {
     pub fmt: v4l2_format_fmt,
 }
 
-#[derive(repr(C))]
+#[repr(C)]
+#[derive()]
 pub union v4l2_format_fmt {
     pub pix: v4l2_pix_format,
     pub pix_mp: v4l2_pix_format_mplane,
@@ -190,7 +191,8 @@ pub struct v4l2_buffer {
     pub request_fd: i32,
 }
 
-#[derive(repr(C))]
+#[repr(C)]
+#[derive()]
 pub union v4l2_buffer_m {
     pub offset: u32,
     pub userptr: *mut std::os::raw::c_ulong,
@@ -221,7 +223,8 @@ pub struct v4l2_plane {
     pub reserved: [u32; 11],
 }
 
-#[derive(repr(C))]
+#[repr(C)]
+#[derive()]
 pub union v4l2_plane_m {
     pub mem_offset: u32,
     pub userptr: *mut std::os::raw::c_ulong,
