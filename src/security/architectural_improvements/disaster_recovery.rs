@@ -826,7 +826,7 @@ impl DisasterRecoveryCoordinator {
                 info!("Executing recovery step: {}", step.step_name);
 
                 // Simulate step execution
-                let step_success = rand::random::<f64>() > 0.1; // 90% success rate
+                let step_success = random::<f64>() > 0.1; // 90% success rate
 
                 if step_success {
                     completed_steps.push(StepCompletion {
