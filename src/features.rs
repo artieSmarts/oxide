@@ -447,7 +447,7 @@ macro_rules! feature_gated_struct {
         }
 
         #[cfg(not(feature = $feature))]
-        #[derive(repr(transparent)]
+        #[derive(repr(transparent))]
         pub struct $struct_name {
             _phantom: std::marker::PhantomData<()>,
         }

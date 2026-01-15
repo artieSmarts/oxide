@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Ecological scale levels
-#[Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum EcologicalScale {
     Microscopic, // Individual organisms, ant hills, insect colonies
     Individual,  // Single plants/animals
