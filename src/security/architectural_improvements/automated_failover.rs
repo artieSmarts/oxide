@@ -589,7 +589,7 @@ impl FailoverResourceCoordinator {
 impl ResourceAllocationManager {
     pub fn new() -> Self {
         Self {
-            allocation_algorithms: Vec::new(),
+            algorithms: Vec::new(),
             allocation_history: Vec::new(),
         }
     }

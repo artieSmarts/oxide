@@ -219,14 +219,14 @@ pub trait RiskCalculationEngine: Send + Sync {
 }
 
 /// Forensic Analysis Engine
-pub trait ForensicAnalysisEngine: Send + Sync {
+pub trait ForensicEngine: Send + Sync {
     fn analyze_evidence(&self, evidence: &SecurityEvidence) -> OxideResult<ForensicAnalysisResult>;
     fn get_engine_name(&self) -> &str;
     fn get_analysis_capabilities(&self) -> Vec<String>;
 }
 
 /// Training Analytics Engine
-pub trait TrainingAnalyticsEngine: Send + Sync {
+pub trait TrainingEngine: Send + Sync {
     fn analyze_training_effectiveness(
         &self,
         training_data: &TrainingData,

@@ -1,8 +1,8 @@
 // Re-export commonly used types from submodules
 pub use crate::ai_security::ai_security_framework::ThreatSeverity;
 pub use crate::security::architectural_improvements::advanced_security_monitoring::ThreatDetectionResult;
-pub use crate::security::architectural_improvements::scalable_security_architecture::ZeroTrustSecurityEngine;
 pub use crate::security::architectural_improvements::security_intelligence_analytics::ThreatType;
+pub use crate::zero_trust::ZeroTrustArchitecture as ZeroTrustSecurityEngine;
 pub use crate::zero_trust::zero_trust_core::ZeroTrustVerificationResult;
 
 // Submodule declarations

@@ -1202,40 +1202,44 @@ mod tests {
 
     #[test]
     async fn test_defense_in_depth_initialization() {
-        let core = DefenseInDepthCore::new();
-        assert!(core.is_ok());
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let core = DefenseInDepthCore::new();
+            assert!(core.is_ok());
 
-        let core = core.unwrap();
-        let health_check = core.health_check().await;
-        assert!(health_check.is_ok());
+            let core = core.unwrap();
+            let health_check = core.health_check().await;
+            assert!(health_check.is_ok());
+        });
     }
 
     #[test]
     async fn test_security_request_processing() {
-        let core = DefenseInDepthCore::new().unwrap();
+        crate::test_framework_compat::TokioRuntime::new().block_on(async {
+            let core = DefenseInDepthCore::new().unwrap();
 
-        let request = SecurityRequest {
-            request_id: "test-123".to_string(),
-            source_ip: "192.168.1.100".to_string(),
-            source_zone: Some("guest".to_string()),
-            target_zone: "internal".to_string(),
-            resource: "/api/data".to_string(),
-            action: SecurityAction::Read,
-            user_context: UserContext {
-                user_id: Some("user123".to_string()),
-                session_id: Some("session456".to_string()),
-                device_id: Some("device789".to_string()),
-                authentication_factors: vec!["password".to_string(), "token".to_string()],
-                behavioral_profile: None,
-            },
-            timestamp: SystemTime::now(),
-        };
+            let request = SecurityRequest {
+                request_id: "test-123".to_string(),
+                source_ip: "192.168.1.100".to_string(),
+                source_zone: Some("guest".to_string()),
+                target_zone: "internal".to_string(),
+                resource: "/api/data".to_string(),
+                action: SecurityAction::Read,
+                user_context: UserContext {
+                    user_id: Some("user123".to_string()),
+                    session_id: Some("session456".to_string()),
+                    device_id: Some("device789".to_string()),
+                    authentication_factors: vec!["password".to_string(), "token".to_string()],
+                    behavioral_profile: None,
+                },
+                timestamp: SystemTime::now(),
+            };
 
-        let result = core.process_security_request(request).await;
-        assert!(result.is_ok());
+            let result = core.process_security_request(request).await;
+            assert!(result.is_ok());
 
-        let response = result.unwrap();
-        assert!(response.allowed);
-        assert!(response.trust_score > 0.0);
+            let response = result.unwrap();
+            assert!(response.allowed);
+            assert!(response.trust_score > 0.0);
+        });
     }
 }
