@@ -372,15 +372,6 @@ impl Camera {
         )
         .map_err(|e| format!("Query cap failed: {:?}", e))?;
 
-        Ok(Self {
-            fd,
-            buffers: Vec::new(),
-            width: 0,
-            sizeimage: 0,
-            colorspace: 0,
-            priv_: 0,
-        });
-
         let fmt = v4l2_format {
             type_: 1, // V4L2_BUF_TYPE_VIDEO_CAPTURE
             fmt: v4l2_format_union {
@@ -408,10 +399,9 @@ impl Camera {
             VIDIOC_S_FMT,
         )
         .map_err(|e| format!("Set format failed: {:?}", e))?;
-
         // Initialize width/height from format
-        // width = fmt.fmt.width;
-        // height = fmt.fmt.height;
+        let width = fmt.fmt.width;
+        let height = fmt.fmt.height;
 
         // Request buffers
         let req = v4l2_requestbuffers {
@@ -497,7 +487,15 @@ impl Camera {
         )
         .map_err(|e| format!("Streamon failed: {:?}", e))?;
 
-        Ok(())
+        Ok(Self {
+            fd,
+            buffers,
+            width,
+            height,
+            sizeimage: 0,
+            colorspace: 0,
+            priv_: 0,
+        })
     }
 
     pub fn capture_frame(&mut self) -> Result<Frame, String> {
@@ -515,9 +513,10 @@ impl Camera {
                 type_: 0,
                 flags: 0,
                 frames: 0,
-                length: 0,
-                reserved2: 0,
-                reserved: 0,
+                seconds: 0,
+                minutes: 0,
+                hours: 0,
+                userbits: [0; 4],
             },
             sequence: 0,
             memory: 1,

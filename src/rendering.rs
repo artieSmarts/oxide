@@ -1,10 +1,9 @@
 use std::collections::HashSet;
 
 use crate::custom_graphics::{
-    Adapter, BufferUsages, CompositeAlphaMode, Device, DeviceDescriptor, DirtyRegion, Features,
-    Instance, InstanceDescriptor, Limits, PowerPreference, PresentMode, Queue, RenderCommand,
-    Renderer as GraphicsRenderer, RequestAdapterOptions, Surface, SurfaceCapabilities,
-    SurfaceConfiguration, TextureFormat, TextureUsages,
+    Adapter, BufferUsages, CompositeAlphaMode, Device, DeviceDescriptor, Features, Instance,
+    Limits, PowerPreference, PresentMode, Queue, RequestAdapterOptions, Surface,
+    SurfaceCapabilities, SurfaceConfiguration, TextureFormat, TextureUsages,
 };
 
 /// OXIDE layout and rendering types
