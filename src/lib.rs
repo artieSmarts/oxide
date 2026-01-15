@@ -101,13 +101,10 @@ pub mod zero_trust;
 // Additional modules
 pub mod async_gats;
 pub mod data_import_engine;
-pub mod decentralized_omni_modal;
-pub mod distributed_consensus;
 pub mod distributed_storage;
 pub mod dom;
 pub mod enhanced_ml;
 pub mod error_handling;
-pub mod error_unified;
 pub mod event_loop;
 pub mod facial_recognition;
 pub mod graphics;
