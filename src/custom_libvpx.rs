@@ -634,7 +634,7 @@ pub unsafe extern "C" fn vpx_codec_dec_destroy(ctx: *mut Decoder) {
     }
 }
 // Additional FFI functions for vpx_sys compatibility
-#[derive(unsafe(no_mangle)]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn vpx_codec_dec_init_ver(ctx: *mut vpx_codec_ctx_t, iface: *const u8, cfg: *const vpx_codec_dec_cfg_t, flags: u32, ver: u32) -> u32 {
     // VPX_DECODER_ABI_VERSION constant (simplified)
     const VPX_DECODER_ABI_VERSION: u32 = 3;
