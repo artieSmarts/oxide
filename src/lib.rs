@@ -137,7 +137,6 @@ pub mod p2p_cloud;
 pub mod p2p_cloud_system;
 
 // Privacy
-pub mod biometric_security_system;
 pub mod privacy_enforcement;
 pub mod privacy_enforcement_unified;
 pub mod privacy_safe_import;
