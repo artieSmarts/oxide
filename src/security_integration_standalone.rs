@@ -379,8 +379,8 @@ impl SecurityIntegrationTestFramework {
             resource_enforcement: resource_limits.active_limits.len(),
             filesystem_isolation: filesystem_isolation.enforced,
             security_level: sandbox_config.security_level,
-        })
-        
+        });
+
         // Implement proper sandbox execution with namespace isolation
         let sandbox_execution_result = self.test_sandbox_execution_with_namespaces().await;
         match sandbox_execution_result {
