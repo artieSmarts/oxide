@@ -15,6 +15,46 @@ use crate::custom_rand::random;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
 
+#[derive(Debug, Clone)]
+pub struct LearningPatternAnalysis {
+    pub significance_score: f64,
+    pub pattern_trends: HashMap<String, Vec<f64>>,
+    pub recommendations: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingLearningData {
+    pub learning_context: HealingContext,
+    pub outcomes: HealingOutcome,
+    pub timestamp: SystemTime,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingContext {
+    pub component_type: String,
+    pub failure_mode: String,
+    pub healing_strategy: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingOutcome {
+    pub success: bool,
+    pub effectiveness_score: f64,
+    pub recovery_time_ms: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ComparisonOperator {
+    Equal,
+    NotEqual,
+    GreaterThan,
+    LessThan,
+    GreaterThanOrEqual,
+    LessThanOrEqual,
+    Contains,
+    Matches,
+}
+
 /// Self-Healing Infrastructure Manager
 pub struct SelfHealingInfrastructureManager {
     pub healing_policies: HashMap<String, HealingPolicy>,
