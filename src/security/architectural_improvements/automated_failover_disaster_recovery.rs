@@ -1452,23 +1452,91 @@ pub trait CrossRegionConflictResolver: Send + Sync {
     fn resolve_conflict(&self, conflict: &DataConflict) -> OxideResult<ConflictResolution>;
     fn get_resolver_name(&self) -> &str;
 }
-#[derive(Debug, Clone)]
-pub struct RegionalHealthChecker {
-    checker_id: String,
-    region: String,
-    health_metrics: Vec<String>,
+
+pub trait RegionalHealthChecker: Send + Sync {
+    fn check_health(&self, region: &str) -> HealthCheckResult;
+    fn get_checker_id(&self) -> &str;
+    fn get_region(&self) -> &str;
 }
+
 #[derive(Debug, Clone)]
-pub struct RegionalPerformanceMonitor {
-    monitor_id: String,
-    region: String,
-    performance_metrics: Vec<String>,
+pub struct RegionalHealthCheckerImpl {
+    pub checker_id: String,
+    pub region: String,
+    pub health_metrics: Vec<String>,
 }
+
+impl RegionalHealthChecker for RegionalHealthCheckerImpl {
+    fn check_health(&self, region: &str) -> HealthCheckResult {
+        HealthCheckResult {
+            region: region.to_string(),
+            is_healthy: true,
+            latency_ms: 10.0,
+            timestamp: 0,
+        }
+    }
+    fn get_checker_id(&self) -> &str {
+        &self.checker_id
+    }
+    fn get_region(&self) -> &str {
+        &self.region
+    }
+}
+
+pub trait RegionalPerformanceMonitor: Send + Sync {
+    fn monitor_performance(&self, region: &str) -> PerformanceMetrics;
+    fn get_monitor_id(&self) -> &str;
+    fn get_region(&self) -> &str;
+}
+
 #[derive(Debug, Clone)]
-pub struct RegionalAlertSystem {
-    system_id: String,
-    region: String,
-    alert_channels: Vec<String>,
+pub struct RegionalPerformanceMonitorImpl {
+    pub monitor_id: String,
+    pub region: String,
+    pub performance_metrics: Vec<String>,
+}
+
+impl RegionalPerformanceMonitor for RegionalPerformanceMonitorImpl {
+    fn monitor_performance(&self, region: &str) -> PerformanceMetrics {
+        PerformanceMetrics {
+            cpu_usage: 50.0,
+            memory_usage: 60.0,
+        }
+    }
+    fn get_monitor_id(&self) -> &str {
+        &self.monitor_id
+    }
+    fn get_region(&self) -> &str {
+        &self.region
+    }
+}
+
+pub trait RegionalAlertSystem: Send + Sync {
+    fn send_alert(&self, alert: &str) -> AlertResult;
+    fn get_system_id(&self) -> &str;
+    fn get_region(&self) -> &str;
+}
+
+#[derive(Debug, Clone)]
+pub struct RegionalAlertSystemImpl {
+    pub system_id: String,
+    pub region: String,
+    pub alert_channels: Vec<String>,
+}
+
+impl RegionalAlertSystem for RegionalAlertSystemImpl {
+    fn send_alert(&self, alert: &str) -> AlertResult {
+        AlertResult {
+            sent: true,
+            timestamp: 0,
+        }
+    }
+    fn get_system_id(&self) -> &str {
+        &self.system_id
+    }
+    fn get_region(&self) -> &str {
+        &self.region
+    }
 }
 #[derive(Debug, Clone)]
 pub struct InterRegionCommunicationChannel {
