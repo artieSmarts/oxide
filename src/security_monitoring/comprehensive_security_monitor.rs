@@ -1472,7 +1472,7 @@ mod tests {
     }
 
     #[test]
-    async fn test_threat_intelligence() {
+    fn test_threat_intelligence() {
         let monitor = ComprehensiveSecurityMonitor::new(None, None).await.unwrap();
 
         let indicator = ThreatIntelligence {

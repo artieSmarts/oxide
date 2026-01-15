@@ -1453,7 +1453,7 @@ mod tests {
     use super::*;
 
     #[test]
-    async fn test_zero_trust_engine_initialization() {
+    fn test_zero_trust_engine_initialization() {
         let config = ZeroTrustConfig::default();
         let engine = ZeroTrustEngine::new(config);
         assert!(engine.is_ok());

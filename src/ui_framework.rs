@@ -601,7 +601,7 @@ pub struct TabData {
 impl Default for TabData {
     fn default() -> Self {
         TabData {
-            id: uuid::Uuid::new_v4().to_string(),
+            id: crate::custom_uuid::Uuid::new_v4().to_string(),
             title: String::from("New Tab"),
             url: String::from("about:blank"),
             favicon: None,

@@ -2542,7 +2542,7 @@ mod tests {
     use super::*;
 
     #[test]
-    async fn test_perimeters_manager_initialization() {
+    fn test_perimeters_manager_initialization() {
         let config = PerimeterConfig::default();
         let manager = SecurityPerimetersManager::new(config);
         assert!(manager.is_ok());
@@ -2553,7 +2553,7 @@ mod tests {
     }
 
     #[test]
-    async fn test_security_request_processing() {
+    fn test_security_request_processing() {
         let config = PerimeterConfig::default();
         let manager = SecurityPerimetersManager::new(config).unwrap();
 
@@ -2582,7 +2582,7 @@ mod tests {
     }
 
     #[test]
-    async fn test_perimeter_creation() {
+    fn test_perimeter_creation() {
         let config = PerimeterConfig::default();
         let manager = SecurityPerimetersManager::new(config).unwrap();
 
@@ -2608,7 +2608,7 @@ mod tests {
     }
 
     #[test]
-    async fn test_metrics_collection() {
+    fn test_metrics_collection() {
         let config = PerimeterConfig::default();
         let manager = SecurityPerimetersManager::new(config).unwrap();
 
