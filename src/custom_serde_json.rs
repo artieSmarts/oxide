@@ -70,8 +70,8 @@ impl Number {
         Number { value }
     }
 
-    pub fn as_f64(&self) -> f64 {
-        self.value
+    pub fn as_f64(&self) -> Option<f64> {
+        Some(self.value)
     }
 
     pub fn is_nan(&self) -> bool {
@@ -255,7 +255,7 @@ impl Value {
     }
 
     pub fn as_f64(&self) -> Option<f64> {
-        self.as_number().map(|n| n.as_f64())
+        self.as_number().and_then(|n| n.as_f64())
     }
 
     pub fn as_i64(&self) -> Option<i64> {

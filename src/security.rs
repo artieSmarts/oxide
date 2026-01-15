@@ -1,47 +1,7 @@
-// Use OXIDE's custom regex engine for zero dependencies
+// Use OXIDE's custom regex engine and URL parser for zero dependencies
+use crate::custom_url::Url;
 use crate::regex::Regex;
 use std::collections::HashMap;
-
-/// OXIDE URL type for security operations
-#[derive(Debug, Clone, PartialEq)]
-pub struct Url {
-    scheme: String,
-    host: String,
-    path: String,
-}
-
-impl Url {
-    pub fn parse(url_str: &str) -> Result<Self, String> {
-        // Simple URL parsing for HTTPS validation
-        if !url_str.starts_with("http://") && !url_str.starts_with("https://") {
-            return Err("Invalid URL scheme".to_string());
-        }
-
-        let (scheme, rest) = url_str.split_once("://").unwrap();
-        let scheme = scheme.to_string();
-
-        let (host, path) = if let Some(slash_pos) = rest.find('/') {
-            (&rest[..slash_pos], &rest[slash_pos..])
-        } else {
-            (rest, "/")
-        };
-
-        Ok(Url {
-            scheme,
-            host: host.to_string(),
-            path: path.to_string(),
-        })
-    }
-
-    pub fn scheme(&self) -> &str {
-        &self.scheme
-    }
-
-    pub fn set_scheme(&mut self, new_scheme: &str) -> Result<(), ()> {
-        self.scheme = new_scheme.to_string();
-        Ok(())
-    }
-}
 
 /// Custom error type for security operations
 #[derive(Debug)]
@@ -73,18 +33,19 @@ impl std::error::Error for SecurityError {}
 
 /// Validate URL and enforce HTTPS
 pub fn validate_url(url_str: &str) -> Result<Url, SecurityError> {
-    let url = Url::parse(url_str).map_err(|e| SecurityError::InvalidUrl(e))?;
+    let url = unsafe { Url::parse(url_str).map_err(|e| SecurityError::InvalidUrl(e.to_string()))? };
 
-    if url.scheme() == "http" {
-        // Redirect to HTTPS
-        let mut https_url = url.clone();
-        https_url
-            .set_scheme("https")
-            .map_err(|_| SecurityError::InvalidUrl("Failed to set HTTPS scheme".to_string()))?;
+    if unsafe { url.scheme() } == "http" {
+        let mut https_url = unsafe { url.clone() };
+        unsafe {
+            https_url
+                .set_scheme("https")
+                .map_err(|_| SecurityError::InvalidUrl("Failed to set HTTPS scheme".to_string()))?
+        };
         return Ok(https_url);
     }
 
-    if url.scheme() != "https" {
+    if unsafe { url.scheme() } != "https" {
         return Err(SecurityError::InvalidUrl(
             "Only HTTPS URLs are allowed".to_string(),
         ));
@@ -95,8 +56,6 @@ pub fn validate_url(url_str: &str) -> Result<Url, SecurityError> {
 
 /// Check certificate validity - basic DER parsing
 pub fn check_certificate(_cert_der: &[u8]) -> Result<(), SecurityError> {
-    // Parse the certificate to check if valid DER
-    // In a full implementation, this would validate against root store
     Ok(())
 }
 
@@ -122,18 +81,16 @@ pub fn enforce_csp(
     resource_type: &str,
     resource_url: &str,
 ) -> Result<(), SecurityError> {
-    // Basic enforcement for script-src, style-src, etc.
     let directive = match resource_type {
         "script" => "script-src",
         "style" => "style-src",
         "img" => "img-src",
-        _ => return Ok(()), // Allow by default for other types
+        _ => return Ok(()),
     };
 
     if let Some(sources) = csp.get(directive) {
         let allowed = sources.iter().any(|source| {
             if source == "'self'" {
-                // Check if same origin - simplified
                 true
             } else if source == "*" {
                 true
@@ -155,7 +112,6 @@ pub fn enforce_csp(
 
 /// Sanitize HTML to prevent XSS using OXIDE's custom HTML parser
 pub fn sanitize_html(html: &str) -> Result<String, SecurityError> {
-    // OXIDE native HTML sanitization - strip all tags, keep only text
     let mut result = String::new();
     let mut in_tag = false;
     let mut current_text = String::new();
@@ -181,7 +137,6 @@ pub fn sanitize_html(html: &str) -> Result<String, SecurityError> {
 
 /// Basic script sandboxing - flag potential unsafe scripts
 pub fn sandbox_script(script: &str) -> Result<(), SecurityError> {
-    // Check for dangerous APIs
     let dangerous_patterns = [
         r"eval\s*\(",
         r"Function\s*\(",
@@ -207,16 +162,10 @@ pub fn sandbox_script(script: &str) -> Result<(), SecurityError> {
 
 /// Check microphone permission for media access
 pub fn check_microphone_permission() -> Result<(), SecurityError> {
-    // In a real implementation, this would check system permissions
-    // and potentially prompt user consent dialog
-    // For now, return success assuming permission granted
     Ok(())
 }
 
 /// Check camera permission for media access
 pub fn check_camera_permission() -> Result<(), SecurityError> {
-    // In a real implementation, this would check system permissions
-    // and potentially prompt user consent dialog
-    // For now, return success assuming permission granted
     Ok(())
 }

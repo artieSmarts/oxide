@@ -749,9 +749,17 @@ impl PrivacyEnforcementSystem {
         match data {
             crate::custom_serde_json::Value::Array(arr) => {
                 let mut m = std::collections::HashMap::new();
-                m.insert("count".to_string(), arr.len());
-                m.insert("type".to_string(), "aggregated");
-                Ok(m)
+                m.insert(
+                    "count".to_string(),
+                    crate::custom_serde_json::Value::Number(
+                        crate::custom_serde_json::Number::from(arr.len()),
+                    ),
+                );
+                m.insert(
+                    "type".to_string(),
+                    crate::custom_serde_json::Value::String("aggregated".to_string()),
+                );
+                Ok(crate::custom_serde_json::Value::Object(m))
             }
             _ => Ok(data.clone()),
         }
@@ -1011,112 +1019,124 @@ mod tests {
     use super::*;
 
     #[test]
-    async fn test_privacy_enforcement_initialization() {
-        let consent_config = crate::privacy_enhanced::consent_management::ConsentConfig::default();
-        let consent_system = Arc::new(
-            crate::privacy_enhanced::consent_management::ConsentManagementSystem::new(
-                consent_config,
-            )
-            .await
-            .unwrap(),
-        );
+    fn test_privacy_enforcement_initialization() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let consent_config =
+                crate::privacy_enhanced::consent_management::ConsentConfig::default();
+            let consent_system = Arc::new(
+                crate::privacy_enhanced::consent_management::ConsentManagementSystem::new(
+                    consent_config,
+                )
+                .await
+                .unwrap(),
+            );
 
-        let privacy_config = PrivacyComplianceConfig::default();
-        let system = PrivacyEnforcementSystem::new(consent_system, privacy_config).await;
+            let privacy_config = PrivacyComplianceConfig::default();
+            let system = PrivacyEnforcementSystem::new(consent_system, privacy_config).await;
 
-        assert!(system.is_ok());
-    }
-
-    #[test]
-    async fn test_data_subject_request_processing() {
-        let consent_config = crate::privacy_enhanced::consent_management::ConsentConfig::default();
-        let consent_system = Arc::new(
-            crate::privacy_enhanced::consent_management::ConsentManagementSystem::new(
-                consent_config,
-            )
-            .await
-            .unwrap(),
-        );
-
-        let privacy_config = PrivacyComplianceConfig::default();
-        let system = PrivacyEnforcementSystem::new(consent_system, privacy_config)
-            .await
-            .unwrap();
-
-        let request = PrivacyEnhancementRequest {
-            request_id: "test_request_1".to_string(),
-            user_id: "user123".to_string(),
-            data_subject_right: DataSubjectRight::Access,
-            data_categories: vec![DataType::Identifiers],
-            compliance_framework: PrivacyComplianceLevel::GDPR,
-            legal_basis: Some("User request".to_string()),
-            processing_deadline: Some(Instant::now() + Duration::from_secs(86400)),
-        };
-
-        let result = system.process_data_subject_request(request).await;
-        assert!(result.is_ok());
-
-        let request_result = result.unwrap();
-        assert_eq!(request_result.status, RequestStatus::Completed);
-    }
-
-    #[test]
-    async fn test_data_minimization() {
-        let consent_config = crate::privacy_enhanced::consent_management::ConsentConfig::default();
-        let consent_system = Arc::new(
-            crate::privacy_enhanced::consent_management::ConsentManagementSystem::new(
-                consent_config,
-            )
-            .await
-            .unwrap(),
-        );
-
-        let privacy_config = PrivacyComplianceConfig::default();
-        let system = PrivacyEnforcementSystem::new(consent_system, privacy_config)
-            .await
-            .unwrap();
-
-        let test_data = crate::json!({
-            "email": "user@example.com",
-            "name": "John Doe",
-            "age": 25
+            assert!(system.is_ok());
         });
-
-        let result = system
-            .apply_data_minimization(
-                "user123",
-                &test_data,
-                "analytics",
-                &[DataType::Identifiers, DataType::ContactInfo],
-            )
-            .await;
-
-        assert!(result.is_ok());
-        let minimization_result = result.unwrap();
-        assert!(minimization_result.privacy_improvement > 0.0);
     }
 
     #[test]
-    async fn test_privacy_audit() {
-        let consent_config = crate::privacy_enhanced::consent_management::ConsentConfig::default();
-        let consent_system = Arc::new(
-            crate::privacy_enhanced::consent_management::ConsentManagementSystem::new(
-                consent_config,
-            )
-            .await
-            .unwrap(),
-        );
+    fn test_data_subject_request_processing() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let consent_config =
+                crate::privacy_enhanced::consent_management::ConsentConfig::default();
+            let consent_system = Arc::new(
+                crate::privacy_enhanced::consent_management::ConsentManagementSystem::new(
+                    consent_config,
+                )
+                .await
+                .unwrap(),
+            );
 
-        let privacy_config = PrivacyComplianceConfig::default();
-        let system = PrivacyEnforcementSystem::new(consent_system, privacy_config)
-            .await
-            .unwrap();
+            let privacy_config = PrivacyComplianceConfig::default();
+            let system = PrivacyEnforcementSystem::new(consent_system, privacy_config)
+                .await
+                .unwrap();
 
-        let audit_result = system.perform_privacy_audit().await;
-        assert!(audit_result.is_ok());
+            let request = PrivacyEnhancementRequest {
+                request_id: "test_request_1".to_string(),
+                user_id: "user123".to_string(),
+                data_subject_right: DataSubjectRight::Access,
+                data_categories: vec![DataType::Identifiers],
+                compliance_framework: PrivacyComplianceLevel::GDPR,
+                legal_basis: Some("User request".to_string()),
+                processing_deadline: Some(Instant::now() + Duration::from_secs(86400)),
+            };
 
-        let audit = audit_result.unwrap();
-        assert!(audit.risk_score >= 0.0 && audit.risk_score <= 100.0);
-        assert!(!audit.compliance_frameworks.is_empty());
+            let result = system.process_data_subject_request(request).await;
+            assert!(result.is_ok());
+
+            let request_result = result.unwrap();
+            assert_eq!(request_result.status, RequestStatus::Completed);
+        });
+    }
+
+    #[test]
+    fn test_data_minimization() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let consent_config =
+                crate::privacy_enhanced::consent_management::ConsentConfig::default();
+            let consent_system = Arc::new(
+                crate::privacy_enhanced::consent_management::ConsentManagementSystem::new(
+                    consent_config,
+                )
+                .await
+                .unwrap(),
+            );
+
+            let privacy_config = PrivacyComplianceConfig::default();
+            let system = PrivacyEnforcementSystem::new(consent_system, privacy_config)
+                .await
+                .unwrap();
+
+            let test_data = crate::json!({
+                "email": "user@example.com",
+                "name": "John Doe",
+                "age": 25
+            });
+
+            let result = system
+                .apply_data_minimization(
+                    "user123",
+                    &test_data,
+                    "analytics",
+                    &[DataType::Identifiers, DataType::ContactInfo],
+                )
+                .await;
+
+            assert!(result.is_ok());
+            let minimization_result = result.unwrap();
+            assert!(minimization_result.privacy_improvement > 0.0);
+        });
+    }
+
+    #[test]
+    fn test_privacy_audit() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let consent_config =
+                crate::privacy_enhanced::consent_management::ConsentConfig::default();
+            let consent_system = Arc::new(
+                crate::privacy_enhanced::consent_management::ConsentManagementSystem::new(
+                    consent_config,
+                )
+                .await
+                .unwrap(),
+            );
+
+            let privacy_config = PrivacyComplianceConfig::default();
+            let system = PrivacyEnforcementSystem::new(consent_system, privacy_config)
+                .await
+                .unwrap();
+
+            let audit_result = system.perform_privacy_audit().await;
+            assert!(audit_result.is_ok());
+
+            let audit = audit_result.unwrap();
+            assert!(audit.risk_score >= 0.0 && audit.risk_score <= 100.0);
+            assert!(!audit.compliance_frameworks.is_empty());
+        });
     }
 }

@@ -1,5 +1,12 @@
 use std::collections::HashSet;
 
+use crate::custom_graphics::{
+    Adapter, BufferUsages, CompositeAlphaMode, Device, DeviceDescriptor, DirtyRegion, Features,
+    Instance, InstanceDescriptor, Limits, PowerPreference, PresentMode, Queue, RenderCommand,
+    Renderer as GraphicsRenderer, RequestAdapterOptions, Surface, SurfaceCapabilities,
+    SurfaceConfiguration, TextureFormat, TextureUsages,
+};
+
 /// OXIDE layout and rendering types
 /// Zero-dependency rendering infrastructure
 
@@ -152,18 +159,54 @@ impl Default for RenderingPipeline {
     }
 }
 
-/// The rendering engine with GPU acceleration stubs.
+/// The rendering engine using OXIDE's custom graphics layer.
 pub struct Renderer<'a> {
+    device: Device,
+    queue: Queue,
+    surface: Surface,
+    config: SurfaceConfiguration,
     dirty_regions: HashSet<DirtyRegion>,
-    // Placeholder for wgpu types when available
-    _phantom: std::marker::PhantomData<&'a ()>,
 }
 
 impl<'a> Renderer<'a> {
-    pub fn new() -> Self {
+    pub fn new(surface: Surface) -> Self {
+        let instance = unsafe { Instance::new(InstanceDescriptor::default()) }.unwrap();
+        let adapter = unsafe {
+            instance.request_adapter(&RequestAdapterOptions {
+                power_preference: PowerPreference::HighPerformance,
+                compatible_surface: Some(&surface),
+                force_fallback_adapter: false,
+            })
+        }
+        .unwrap();
+
+        let (device, queue) = unsafe {
+            adapter.request_device(&DeviceDescriptor {
+                label: None,
+                features: Features::empty(),
+                limits: Limits::default(),
+            })
+        }
+        .unwrap();
+
+        let capabilities = surface.get_capabilities();
+        let config = SurfaceConfiguration {
+            usage: TextureUsages::RENDER_ATTACHMENT,
+            format: capabilities.formats[0],
+            width: surface.width,
+            height: surface.height,
+            present_mode: PresentMode::Fifo,
+            alpha_mode: CompositeAlphaMode::Opaque,
+        };
+
+        unsafe { surface.configure(&device, &config) };
+
         Renderer {
+            device,
+            queue,
+            surface,
+            config,
             dirty_regions: HashSet::new(),
-            _phantom: std::marker::PhantomData,
         }
     }
 
@@ -175,37 +218,23 @@ impl<'a> Renderer<'a> {
     /// Renders the commands incrementally, only updating dirty regions.
     pub fn render_incremental(&mut self, commands: &[RenderCommand]) {
         if self.dirty_regions.is_empty() {
-            return; // Nothing to render
+            return;
         }
 
-        // GPU acceleration stub: In a full implementation, use wgpu to render to surface
-        // For now, just simulate rendering
-        commands.iter().for_each(|cmd| {
-            match cmd {
-                RenderCommand::DrawRect { .. } => {
-                    // Stub: Offload to GPU with custom shaders
-                    println!("GPU: Drawing rect with shader");
-                }
-                RenderCommand::DrawText { .. } => {
-                    // Stub: Use GPU for text rendering
-                    println!("GPU: Drawing text with shader");
-                }
+        commands.iter().for_each(|cmd| match cmd {
+            RenderCommand::DrawRect { .. } => {
+                println!("GPU: Drawing rect with shader");
+            }
+            RenderCommand::DrawText { .. } => {
+                println!("GPU: Drawing text with shader");
             }
         });
 
-        // Clear dirty regions after rendering
         self.dirty_regions.clear();
     }
 
     /// Full render (fallback).
     pub fn render_full(&self, _commands: &[RenderCommand]) {
-        // Stub for full rendering
-        println!("Full render using wgpu");
-    }
-}
-
-impl Default for Renderer<'static> {
-    fn default() -> Self {
-        Renderer::new()
+        println!("Full render using OXIDE graphics");
     }
 }

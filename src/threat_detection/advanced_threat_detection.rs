@@ -1765,69 +1765,75 @@ mod tests {
     use super::*;
 
     #[test]
-    async fn test_advanced_threat_detection_initialization() {
-        let security_monitor = Arc::new(
-            crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
-                .await
-                .unwrap()
-        );
+    fn test_advanced_threat_detection_initialization() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let security_monitor = Arc::new(
+                crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
+                    .await
+                    .unwrap()
+            );
 
-        let system = AdvancedThreatDetectionSystem::new(security_monitor, None, None).await;
-        assert!(system.is_ok());
+            let system = AdvancedThreatDetectionSystem::new(security_monitor, None, None).await;
+            assert!(system.is_ok());
+        });
     }
 
     #[test]
-    async fn test_behavioral_baseline_creation() {
-        let security_monitor = Arc::new(
-            crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
+    fn test_behavioral_baseline_creation() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let security_monitor = Arc::new(
+                crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
+                    .await
+                    .unwrap()
+            );
+
+            let system = AdvancedThreatDetectionSystem::new(security_monitor, None, None)
                 .await
-                .unwrap()
-        );
+                .unwrap();
 
-        let system = AdvancedThreatDetectionSystem::new(security_monitor, None, None)
-            .await
-            .unwrap();
-
-        let baseline = system
-            .build_behavioral_baseline("test_user", EntityType::User)
-            .await;
-        assert!(baseline.is_ok());
+            let baseline = system
+                .build_behavioral_baseline("test_user", EntityType::User)
+                .await;
+            assert!(baseline.is_ok());
+        });
     }
 
     #[test]
-    async fn test_security_event_analysis() {
-        let security_monitor = Arc::new(
-            crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
+    fn test_security_event_analysis() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let security_monitor = Arc::new(
+                crate::security_monitoring::comprehensive_security_monitor::ComprehensiveSecurityMonitor::new(None, None)
+                    .await
+                    .unwrap()
+            );
+
+            let system = AdvancedThreatDetectionSystem::new(security_monitor, None, None)
                 .await
-                .unwrap()
-        );
+                .unwrap();
 
-        let system = AdvancedThreatDetectionSystem::new(security_monitor, None, None)
-            .await
-            .unwrap();
+            let event = SecurityEvent {
+                event_id: "test_event".to_string(),
+                timestamp: Instant::now(),
+                category: SecurityEventCategory::Authentication,
+                source: SecurityEventSource::UserBehavior,
+                severity: SecuritySeverity::Medium,
+                description: "Unusual login pattern detected".to_string(),
+                details: crate::json!({"test" => true}),
+                correlation_id: None,
+                affected_assets: vec!["user_account".to_string()],
+                indicators: vec![],
+                context: crate::security_monitoring::comprehensive_security_monitor::EventContext {
+                    user_id: Some("test_user".to_string()),
+                    session_id: None,
+                    source_ip: Some("192.168.1.100".to_string()),
+                    user_agent: None,
+                    resource_accessed: None,
+                    business_impact: crate::security_monitoring::comprehensive_security_monitor::BusinessImpactLevel::Low,
+                },
+            };
 
-        let event = SecurityEvent {
-            event_id: "test_event".to_string(),
-            timestamp: Instant::now(),
-            category: SecurityEventCategory::Authentication,
-            source: SecurityEventSource::UserBehavior,
-            severity: SecuritySeverity::Medium,
-            description: "Unusual login pattern detected".to_string(),
-            details: crate::json!({"test": true}),
-            correlation_id: None,
-            affected_assets: vec!["user_account".to_string()],
-            indicators: vec![],
-            context: crate::security_monitoring::comprehensive_security_monitor::EventContext {
-                user_id: Some("test_user".to_string()),
-                session_id: None,
-                source_ip: Some("192.168.1.100".to_string()),
-                user_agent: None,
-                resource_accessed: None,
-                business_impact: crate::security_monitoring::comprehensive_security_monitor::BusinessImpactLevel::Low,
-            },
-        };
-
-        let detections = system.analyze_security_event(event).await;
-        assert!(detections.is_ok());
+            let detections = system.analyze_security_event(event).await;
+            assert!(detections.is_ok());
+        });
     }
 }

@@ -1,6 +1,5 @@
 //! Minimal OCMS build script - No types, just direct operations
 
-use std::env;
 use std::fs;
 use std::path::PathBuf;
 
@@ -106,7 +105,6 @@ fn parse_rust_file(path: &std::path::Path) -> Option<Vec<Symbol>> {
                     name: name.trim().to_string(),
                     symbol_type: "Function",
                     line_number: line_idx + 1,
-                    signature: None,
                 });
             }
         } else if trimmed.starts_with("pub struct ") {
@@ -115,7 +113,6 @@ fn parse_rust_file(path: &std::path::Path) -> Option<Vec<Symbol>> {
                     name: name.trim().to_string(),
                     symbol_type: "Struct",
                     line_number: line_idx + 1,
-                    signature: None,
                 });
             }
         }
@@ -132,5 +129,4 @@ struct Symbol {
     name: String,
     symbol_type: &'static str,
     line_number: usize,
-    signature: Option<String>,
 }

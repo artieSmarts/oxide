@@ -8,7 +8,7 @@ use std::marker::PhantomData;
 use std::sync::Arc;
 
 // wgpu types - using placeholder for cross-platform graphics
-use crate::custom_graphics::wgpu::{Device, Queue, Surface, SurfaceConfiguration};
+use crate::custom_graphics::{Device, Queue, Surface, SurfaceConfiguration};
 
 pub trait Data: Clone + PartialEq {}
 
