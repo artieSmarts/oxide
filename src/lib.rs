@@ -102,12 +102,6 @@ pub mod zero_trust;
 pub mod async_gats;
 pub mod data_import_engine;
 pub mod distributed_storage;
-pub mod dom;
-pub mod enhanced_ml;
-pub mod error_handling;
-pub mod event_loop;
-pub mod facial_recognition;
-pub mod graphics;
 pub mod gui_launcher;
 
 // Environmental
