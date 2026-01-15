@@ -20,6 +20,7 @@ use super::zero_trust_engine::ConditionType;
 use super::enterprise_security_governance::EscalationRule;
 use super::defense_in_depth_core::EncryptionLevel;
 use crate::error_unified::{OxideError, OxideResult};
+use crate::security_integration_enhanced::AuditRequirement;
 
 /// Security Perimeters and Micro-Segmentation Manager
 ///
