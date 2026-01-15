@@ -13,7 +13,7 @@ enum CharCategory {
 }
 
 /// Font metrics structure
-#[Clone, Debug, Default]
+#[derive(Clone, Debug, Default)]
 pub struct Metrics {
     pub xmin: i32,
     pub ymin: i32,
@@ -25,7 +25,7 @@ pub struct Metrics {
 }
 
 /// Outline bounds for glyph rendering
-#[Clone, Debug, Default]
+#[derive(Clone, Debug, Default)]
 pub struct OutlineBounds {
     pub xmin: f32,
     pub ymin: f32,

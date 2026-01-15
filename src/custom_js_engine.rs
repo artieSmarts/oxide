@@ -16,7 +16,7 @@ use std::fmt;
 // Property Attributes
 // =============================================================================
 
-#[Clone, Debug, PartialEq, Eq]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Attribute(u8);
 
 impl Attribute {
