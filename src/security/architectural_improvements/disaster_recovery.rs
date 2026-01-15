@@ -10,10 +10,16 @@ use std::time::{Duration, SystemTime};
 use crate::custom_log;
 
 use super::resilience_types::{
-    ResilienceConfig, ResourceAllocation, RollbackProcedure, RecoveryProcedure, RecoveryPlan,
-    RecoveryStep, RecoveryTask, RecoveryOrchestrator, RollbackStep, RollbackAction,
-    BackoffStrategy, ValidationCriteria, ValidationStep, RecoveryIssueSeverity, RecommendationPriority,
+    ResilienceConfig, ResourceAllocation, RollbackProcedure,
+    BackoffStrategy, ValidationStep, RecoveryIssueSeverity, RecommendationPriority,
     ValidationRuleType, RuleCondition, RuleAction, CommunicationPriority,
+    ValidationCriteriaType, CommunicationType, CommunicationFrequency,
+    AlertChannelType, AlertSeverity, DisasterType, RecoveryActionType,
+    BackupType, BackupFrequency, DeletionPolicy, StorageLocationType, ScriptType,
+    SafetyCheckType, EnforcementMode, IsolationLevel, VariableType,
+    CoordinationType, DependencyType, RecoveryCommunicationType, CommunicationStatus,
+    RecoveryPhase, StepStatus, RecoverySessionStatus, LessonCategory,
+    ImpactLevel, RecoveryPlan, RecoveryTask, RecoveryOrchestrator, RollbackStep, RollbackAction,
 };
 use crate::custom_rand::random;
 use crate::custom_serde::{Deserialize, Serialize};
