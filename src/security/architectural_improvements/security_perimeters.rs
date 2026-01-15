@@ -1615,9 +1615,9 @@ pub struct AutoScalingManager {
     execution_engine: Arc<ScalingExecutionEngine>,
 }
 
-/// Scaling Policy
+/// Scaling Policy Config
 #[derive(Debug, Clone)]
-pub struct ScalingPolicy {
+pub struct ScalingPolicyConfig {
     pub policy_id: String,
     pub policy_name: String,
     pub scaling_type: ScalingType,
