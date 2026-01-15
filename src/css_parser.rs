@@ -292,7 +292,7 @@ pub fn parse_css(css: &str) -> Result<Stylesheet, ParseError> {
 fn parse_rules(css: &str) -> Result<Vec<Rule>, ParseError> {
     let rule_blocks: Vec<&str> = css.split('}').collect();
     let rules: Result<Vec<_>, _> = rule_blocks
-        .par_iter()
+        .iter()
         .filter_map(|block| {
             if block.trim().is_empty() {
                 return None;

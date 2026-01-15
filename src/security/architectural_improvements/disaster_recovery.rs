@@ -6,7 +6,8 @@
 use std::collections::{HashMap, BTreeMap};
 use std::sync::{Arc, RwLock};
 use std::time::{SystemTime, Duration};
-use crate::custom_log::trace as tracing_{info, warn, error, debug};
+#[macro_use]
+use crate::custom_log;
 
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
