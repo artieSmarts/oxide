@@ -18,6 +18,26 @@ use crate::{info, warn};
 use super::resilience_engine::*;
 use crate::error_unified::{OxideError, OxideResult};
 
+#[derive(Debug, Clone)]
+pub struct HealthCheckResult {
+    pub region: String,
+    pub is_healthy: bool,
+    pub latency_ms: f64,
+    pub timestamp: u64,
+}
+
+#[derive(Debug, Clone)]
+pub struct PerformanceMetrics {
+    pub cpu_usage: f64,
+    pub memory_usage: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct AlertResult {
+    pub sent: bool,
+    pub timestamp: u64,
+}
+
 /// Automated Failover and Disaster Recovery Engine
 ///
 /// Central orchestrator for comprehensive failover and disaster recovery capabilities,
