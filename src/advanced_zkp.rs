@@ -888,7 +888,7 @@ pub unsafe fn prove_computation(input_hash: &[u8], result: &[u8], secret: &[u8])
     hasher.finalize().to_vec()
 }
 
-#[derive(deprecated(since = "1.0.0", note = "Use verify_computation_secure with ZKPCryptographicVerifier instead")]
+#[deprecated(since = "1.0.0", note = "Use verify_computation_secure with ZKPCryptographicVerifier instead")]
 pub unsafe fn verify_computation(proof: &[u8], input_hash: &[u8], result: &[u8]) -> bool {
     // WARNING: This function is deprecated due to security vulnerabilities
     // Simple hash-based verification can be bypassed via cache manipulation
