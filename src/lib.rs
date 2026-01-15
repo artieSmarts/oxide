@@ -177,9 +177,10 @@ pub mod omni_modal_inference;
 pub mod omni_modal_inference_optimized;
 
 // P2P and distributed
-pub mod distributed_storage;
 pub mod p2p_cloud;
 pub mod p2p_cloud_system;
+pub mod decentralized_omni_modal;
+pub mod distributed_consensus;
 
 // Privacy
 pub mod privacy_enforcement;
@@ -206,7 +207,6 @@ pub mod user_profile_store;
 pub mod monitoring;
 
 // System resources
-pub mod missing_types;
 pub mod research_grade_data_structures;
 pub mod system_resource_scoring;
 
