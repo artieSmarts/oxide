@@ -92,6 +92,8 @@ impl Drop for Buffer {
     }
 }
 
+#[repr(C)]
+struct Resolution {
     width: u32,
     height: u32,
 }
