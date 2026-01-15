@@ -627,7 +627,7 @@ pub unsafe extern "C" fn vpx_codec_destroy(ctx: *mut Encoder) {
     }
 }
 
-#[derive(unsafe(no_mangle)]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn vpx_codec_dec_destroy(ctx: *mut Decoder) {
     if !ctx.is_null() {
         ptr::drop_in_place(ctx);
