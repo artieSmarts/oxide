@@ -1380,14 +1380,14 @@ impl AdvancedThreatDetectionSystem {
                 detector_id: "statistical_anomaly".to_string(),
                 detection_type: AnomalyDetectionType::Statistical,
                 algorithm: "z_score".to_string(),
-                parameters: crate::json!({"threshold": 3.0}),
+                parameters: serde_json::json!({"threshold": 3.0}),
                 sensitivity: 0.8,
             },
             AnomalyDetector {
                 detector_id: "ml_anomaly".to_string(),
                 detection_type: AnomalyDetectionType::MachineLearning,
                 algorithm: "isolation_forest".to_string(),
-                parameters: crate::json!({"contamination": 0.1}),
+                parameters: serde_json::json!({"contamination": 0.1}),
                 sensitivity: 0.7,
             },
         ];
