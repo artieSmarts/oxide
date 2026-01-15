@@ -809,36 +809,40 @@ mod tests {
     use super::*;
 
     #[test]
-    async fn test_ai_security_framework_creation() {
-        let config = AISecurityConfig {
-            model_integrity_checking: true,
-            adversarial_detection: true,
-            secure_model_versioning: true,
-            behavior_monitoring: true,
-            threat_intelligence: true,
-            auto_quarantine: true,
-            verification_interval: Duration::from_secs(60),
-            behavior_baseline_duration: Duration::from_secs(3600),
-        };
+    fn test_ai_security_framework_creation() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let config = AISecurityConfig {
+                model_integrity_checking: true,
+                adversarial_detection: true,
+                secure_model_versioning: true,
+                behavior_monitoring: true,
+                threat_intelligence: true,
+                auto_quarantine: true,
+                verification_interval: Duration::from_secs(60),
+                behavior_baseline_duration: Duration::from_secs(3600),
+            };
 
-        let framework = AISecurityFramework::new(config).await;
-        assert!(framework.is_ok());
+            let framework = AISecurityFramework::new(config).await;
+            assert!(framework.is_ok());
+        });
     }
 
     #[test]
-    async fn test_security_score_calculation() {
-        let config = AISecurityConfig::default();
-        let framework = AISecurityFramework::new(config).await.unwrap();
+    fn test_security_score_calculation() {
+        crate::custom_tokio::Runtime::new().block_on(async {
+            let config = AISecurityConfig::default();
+            let framework = AISecurityFramework::new(config).await.unwrap();
 
-        let adversarial_detections = vec![AdversarialDetection {
-            is_adversarial: false,
-            attack_type: AdversarialAttackType::FastGradientSign,
-            confidence: 0.5,
-            affected_inputs: vec![],
-            detection_method: "gradient_analysis".to_string(),
-        }];
+            let adversarial_detections = vec![AdversarialDetection {
+                is_adversarial: false,
+                attack_type: AdversarialAttackType::FastGradientSign,
+                confidence: 0.5,
+                affected_inputs: vec![],
+                detection_method: "gradient_analysis".to_string(),
+            }];
 
-        let score = framework.calculate_security_score(&true, &adversarial_detections, true);
-        assert!(score >= 0.0 && score <= 100.0);
+            let score = framework.calculate_security_score(&true, &adversarial_detections, true);
+            assert!(score >= 0.0 && score <= 100.0);
+        });
     }
 }

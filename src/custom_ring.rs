@@ -591,3 +591,29 @@ mod getrandom_support {
 fn getrandom(dest: &mut [u8]) -> Result<(), getrandom_support::Error> {
     getrandom_support::getrandom(dest).map_err(|_| getrandom_support::Error)
 }
+
+// ============================================================================
+// Missing exports for compatibility
+// ============================================================================
+
+// CryptoError and CryptoResult aliases
+pub type CryptoError = Error;
+pub type CryptoResult<T> = Result<T, Error>;
+
+// SECURE_RANDOM constant
+pub static SECURE_RANDOM: rand::SystemRandom = rand::SystemRandom;
+
+// constant_time module placeholder
+pub mod constant_time {
+    /// Constant-time comparison
+    pub fn eq(a: &[u8], b: &[u8]) -> bool {
+        if a.len() != b.len() {
+            return false;
+        }
+        let mut result = 0u8;
+        for (x, y) in a.iter().zip(b.iter()) {
+            result |= x ^ y;
+        }
+        result == 0
+    }
+}
