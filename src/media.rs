@@ -269,6 +269,8 @@ impl MediaManager {
         });
 
         Ok(())
+    }
+
     /// Stop video capture
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     pub async fn stop_video_capture(&mut self) {
