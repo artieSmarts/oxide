@@ -13,6 +13,7 @@ pub mod custom_argon2;
 pub mod custom_blake3;
 pub mod custom_bytemuck;
 pub mod custom_bytes;
+pub mod custom_cpal;
 pub mod custom_crossbeam;
 pub mod custom_ecc;
 pub mod custom_futures;
