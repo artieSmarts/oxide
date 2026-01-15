@@ -1,0 +1,103 @@
+{
+  "version": "1.0.0",
+  "generated_at": "1767992303",
+  "files": [
+    {
+      "path": "src/code_mapping/toon.rs",
+      "module": "code_mapping::toon",
+      "symbols": [
+        {"name": "ToonError", "type": "Enum", "line": 16},
+        {"name": "ToonValue", "type": "Enum", "line": 84},
+        {"name": "ToonEncoder", "type": "Struct", "line": 95},
+        {"name": "new", "type": "Function", "line": 102},
+        {"name": "with_indent", "type": "Function", "line": 110},
+        {"name": "encode", "type": "Function", "line": 118},
+        {"name": "encode_to<W: Write>", "type": "Function", "line": 124},
+        {"name": "ToonDecoder", "type": "Struct", "line": 264},
+        {"name": "new", "type": "Function", "line": 272},
+        {"name": "decode", "type": "Function", "line": 281},
+        {"name": "helpers", "type": "Module", "line": 492},
+        {"name": "hashmap_to_toon", "type": "Function", "line": 495},
+        {"name": "vec_to_toon", "type": "Function", "line": 501},
+        {"name": "key_value", "type": "Function", "line": 507},
+        {"name": "toon_to_hashmap", "type": "Function", "line": 513},
+        {"name": "toon_to_vec", "type": "Function", "line": 525}
+      ]
+    },
+    {
+      "path": "src/code_mapping/mod.rs",
+      "module": "code_mapping::mod",
+      "symbols": [
+        {"name": "change_tracker", "type": "Module", "line": 43},
+        {"name": "format_selector", "type": "Module", "line": 44},
+        {"name": "parser", "type": "Module", "line": 45},
+        {"name": "toon", "type": "Module", "line": 46},
+        {"name": "OxideCodeIndex", "type": "Struct", "line": 54},
+        {"name": "IndexConfig", "type": "Struct", "line": 65},
+        {"name": "index_codebase<P: AsRef<std::path::Path>>", "type": "Function", "line": 86},
+        {"name": "index_with_config", "type": "Function", "line": 98},
+        {"name": "query_symbols", "type": "Function", "line": 162},
+        {"name": "get_public_api_summary", "type": "Function", "line": 180}
+      ]
+    },
+    {
+      "path": "src/code_mapping/format_selector.rs",
+      "module": "code_mapping::format_selector",
+      "symbols": [
+        {"name": "OutputFormat", "type": "Enum", "line": 11},
+        {"name": "StructureComplexity", "type": "Enum", "line": 18},
+        {"name": "FormatSelector", "type": "Struct", "line": 33},
+        {"name": "new", "type": "Function", "line": 39},
+        {"name": "with_token_limit", "type": "Function", "line": 46},
+        {"name": "prefer_json", "type": "Function", "line": 53},
+        {"name": "prefer_toon", "type": "Function", "line": 58},
+        {"name": "select_format_for_symbols", "type": "Function", "line": 63},
+        {"name": "select_format_for_changes", "type": "Function", "line": 77},
+        {"name": "select_format_for_metadata", "type": "Function", "line": 85},
+        {"name": "estimate_token_savings", "type": "Function", "line": 108},
+        {"name": "get_format_description", "type": "Function", "line": 125}
+      ]
+    },
+    {
+      "path": "src/code_mapping/change_tracker.rs",
+      "module": "code_mapping::change_tracker",
+      "symbols": [
+        {"name": "ChangeType", "type": "Enum", "line": 15},
+        {"name": "ChangeLogEntry", "type": "Struct", "line": 26},
+        {"name": "ChangeTrackerConfig", "type": "Struct", "line": 36},
+        {"name": "ChangeTracker", "type": "Struct", "line": 53},
+        {"name": "new", "type": "Function", "line": 59},
+        {"name": "with_defaults", "type": "Function", "line": 66},
+        {"name": "detect_changes", "type": "Function", "line": 70}
+      ]
+    },
+    {
+      "path": "src/code_mapping/agent_interface.rs",
+      "module": "code_mapping::agent_interface",
+      "symbols": [
+        {"name": "query_code_index", "type": "Function", "line": 4}
+      ]
+    },
+    {
+      "path": "src/code_mapping/parser.rs",
+      "module": "code_mapping::parser",
+      "symbols": [
+        {"name": "ParseError", "type": "Enum", "line": 17},
+        {"name": "SymbolType", "type": "Enum", "line": 45},
+        {"name": "Visibility", "type": "Enum", "line": 58},
+        {"name": "SymbolMetadata", "type": "Struct", "line": 69},
+        {"name": "FileMetadata", "type": "Struct", "line": 81},
+        {"name": "RustParser", "type": "Struct", "line": 90},
+        {"name": "new<P: AsRef<Path>>", "type": "Function", "line": 99},
+        {"name": "parse", "type": "Function", "line": 117},
+        {"name": "DocCommentExtractor", "type": "Struct", "line": 446},
+        {"name": "new<P: AsRef<Path>>", "type": "Function", "line": 451},
+        {"name": "extract", "type": "Function", "line": 460},
+        {"name": "my_function", "type": "Function", "line": 513},
+        {"name": "my_function", "type": "Function", "line": 555}
+      ]
+    }
+  ],
+  "total_files": 6,
+  "total_symbols": 59
+}

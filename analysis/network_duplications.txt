@@ -1,0 +1,49 @@
+=== NETWORK ALGORITHM DUPLICATION ANALYSIS ===
+Generated: Thu Jan  1 18:35:13 CST 2026
+
+Total network patterns found: 43
+
+=== DETAILED PATTERNS ===
+31:pub
+fn
+detect_network_conditions_sync()
+->
+NetworkConditions
+{
+59:pub
+fn
+calculate_adaptive_latency_sync(remaining_ratio:
+f64,
+conditions:
+&NetworkConditions)
+->
+Duration
+{
+136:pub
+fn
+calculate_network_entropy(metrics:
+&NetworkMetricsEntry)
+->
+f64
+{
+146:pub
+fn
+update_network_metrics_sync(bandwidth:
+f64,
+latency:
+f64,
+packet_loss:
+f64,
+stability:
+f64)
+{
+185:fn
+measure_network_bandwidth_sync()
+->
+f64
+{
+196:fn
+measure_network_latency_sync()
+->
+f64
+{

@@ -1,0 +1,88 @@
+version: 1.0.0
+generated_at: 1767992303
+total_files: 0
+total_symbols: 0
+
+path: src/code_mapping/toon.rs
+module: "code_mapping::toon"
+symbols[16]{name,type,line}
+  ToonError,Enum,16
+  ToonValue,Enum,84
+  ToonEncoder,Struct,95
+  new,Function,102
+  with_indent,Function,110
+  encode,Function,118
+  "encode_to<W: Write>",Function,124
+  ToonDecoder,Struct,264
+  new,Function,272
+  decode,Function,281
+  helpers,Module,492
+  hashmap_to_toon,Function,495
+  vec_to_toon,Function,501
+  key_value,Function,507
+  toon_to_hashmap,Function,513
+  toon_to_vec,Function,525
+
+path: src/code_mapping/mod.rs
+module: "code_mapping::mod"
+symbols[10]{name,type,line}
+  change_tracker,Module,43
+  format_selector,Module,44
+  parser,Module,45
+  toon,Module,46
+  OxideCodeIndex,Struct,54
+  IndexConfig,Struct,65
+  "index_codebase<P: AsRef<std::path::Path>>",Function,86
+  index_with_config,Function,98
+  query_symbols,Function,162
+  get_public_api_summary,Function,180
+
+path: src/code_mapping/format_selector.rs
+module: "code_mapping::format_selector"
+symbols[12]{name,type,line}
+  OutputFormat,Enum,11
+  StructureComplexity,Enum,18
+  FormatSelector,Struct,33
+  new,Function,39
+  with_token_limit,Function,46
+  prefer_json,Function,53
+  prefer_toon,Function,58
+  select_format_for_symbols,Function,63
+  select_format_for_changes,Function,77
+  select_format_for_metadata,Function,85
+  estimate_token_savings,Function,108
+  get_format_description,Function,125
+
+path: src/code_mapping/change_tracker.rs
+module: "code_mapping::change_tracker"
+symbols[7]{name,type,line}
+  ChangeType,Enum,15
+  ChangeLogEntry,Struct,26
+  ChangeTrackerConfig,Struct,36
+  ChangeTracker,Struct,53
+  new,Function,59
+  with_defaults,Function,66
+  detect_changes,Function,70
+
+path: src/code_mapping/agent_interface.rs
+module: "code_mapping::agent_interface"
+symbols[1]{name,type,line}
+  query_code_index,Function,4
+
+path: src/code_mapping/parser.rs
+module: "code_mapping::parser"
+symbols[13]{name,type,line}
+  ParseError,Enum,17
+  SymbolType,Enum,45
+  Visibility,Enum,58
+  SymbolMetadata,Struct,69
+  FileMetadata,Struct,81
+  RustParser,Struct,90
+  "new<P: AsRef<Path>>",Function,99
+  parse,Function,117
+  DocCommentExtractor,Struct,446
+  "new<P: AsRef<Path>>",Function,451
+  extract,Function,460
+  my_function,Function,513
+  my_function,Function,555
+

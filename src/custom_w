@@ -1,0 +1,40 @@
+//! Error handling for WASM runtime
+//!
+//! This module provides error types and handling for the custom WASM runtime.
+
+use crate::error_unified::{Error, Result};
+
+/// WASM runtime specific errors
+#[derive(Debug, Clone)]
+pub enum WasmError {
+    CompilationFailed(String),
+    ExecutionFailed(String),
+    MemoryAccessViolation,
+    TypeMismatch,
+    InvalidImport,
+    OutOfBounds,
+}
+
+impl std::fmt::Display for WasmError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            WasmError::CompilationFailed(msg) => write!(f, "WASM compilation failed: {}", msg),
+            WasmError::ExecutionFailed(msg) => write!(f, "WASM execution failed: {}", msg),
+            WasmError::MemoryAccessViolation => write!(f, "WASM memory access violation"),
+            WasmError::TypeMismatch => write!(f, "WASM type mismatch"),
+            WasmError::InvalidImport => write!(f, "WASM invalid import"),
+            WasmError::OutOfBounds => write!(f, "WASM out of bounds access"),
+        }
+    }
+}
+
+impl std::error::Error for WasmError {}
+
+/// WASM runtime error result
+pub type WasmResult<T> = Result<T, WasmError>;
+
+impl From<WasmError> for Error {
+    fn from(err: WasmError) -> Self {
+        Error::Custom(format!("WASM Error: {}", err))
+    }
+}

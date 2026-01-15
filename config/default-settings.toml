@@ -1,0 +1,173 @@
+# Oxide Default Configuration
+# This file contains the default settings applied to all new Oxide installations
+# Users can modify these settings through the browser interface
+
+[general]
+# Browser identification and behavior
+app_name = "Oxide"
+version = "1.0.0"
+startup_mode = "restore_session"  # restore_session, homepage, blank_page
+homepage = "https://start.oxide.dev"
+new_tab_page = "https://start.oxide.dev"
+download_directory = "~/Downloads"
+language = "en-US"
+
+[ui]
+# User interface preferences
+theme = "light"  # light, dark, auto, custom
+custom_theme = false
+show_bookmarks_bar = true
+show_status_bar = false
+show_tab_previews = true
+tab_position = "top"  # top, bottom, left, right
+toolbar_style = "comfortable"  # compact, comfortable, spacious
+address_bar_style = "standard"  # standard, minimal, hidden
+sidebar_width = 280
+window_title_format = "{title} - Oxide"
+
+[privacy]
+# Privacy and security settings
+enable_tracking_protection = true
+tracking_protection_level = "standard"  # standard, strict, custom
+block_third_party_cookies = true
+block_all_cookies = false
+enable_fingerprinting_protection = true
+clear_data_on_exit = false
+remember_browsing_history = true
+remember_download_history = true
+remember_form_data = true
+enable_dnt = true  # Do Not Track
+private_browsing_default = false
+
+[security]
+# Security configuration
+enable_sandbox = true
+sandbox_strictness = "standard"  # standard, strict, relaxed
+enable_certificate_pinning = true
+certificate_transparency = true
+mixed_content_blocking = "block"  # block, warn, allow
+popup_blocking = true
+popups_allow_on_sites = []
+enable_phishing_protection = true
+safe_browsing = true
+enable_hsts = true
+
+[performance]
+# Performance optimization
+hardware_acceleration = true
+gpu_rasterization = true
+hardware_media_decoding = true
+enable_parallel_downloads = true
+max_parallel_downloads = 6
+cache_size_mb = 500
+disk_cache_enabled = true
+memory_cache_enabled = true
+prefetch_resources = true
+predictive_loading = true
+enable_javascript = true
+enable_webassembly = true
+
+[network]
+# Network and connection settings
+connection_timeout_ms = 30000
+keep_alive_timeout_ms = 30
+max_connections_per_host = 8
+http2_enabled = true
+http3_enabled = true
+dns_over_https = true
+dns_servers = ["1.1.1.1", "1.0.0.1"]  # Cloudflare
+user_agent_mode = "auto"  # auto, chrome, firefox, safari, custom
+user_agent_custom = ""
+
+[ai_assistant]
+# AI features configuration
+ai_enabled = true
+ai_personality = "friendly"  # professional, friendly, concise
+ai_voice_responses = false
+ai_proactive_suggestions = true
+ai_context_awareness = true
+ai_learning_enabled = true
+ai_content_summarization = true
+ai_fact_checking = true
+ai_smart_bookmarks = true
+ai_research_assistance = true
+ai_background_processing = true
+
+[media]
+# Media and content settings
+auto_play_videos = "ask"  # allow, block, ask
+auto_play_audio = "ask"
+enable_plugins = true
+plugins_allowed = []
+enable_pdf_viewer = true
+enable_flash = false  # Flash is deprecated
+media_permissions_default = "ask"  # ask, allow, block
+camera_permissions_default = "ask"
+microphone_permissions_default = "ask"
+location_permissions_default = "ask"
+
+[downloads]
+# Download behavior
+prompt_for_download_location = true
+download_directory = "~/Downloads"
+open_downloaded_files = false
+show_download_notifications = true
+enable_download_history = true
+download_scan_enabled = true
+max_concurrent_downloads = 6
+
+[search]
+# Search engine configuration
+default_search_engine = "oxide"  # oxide, google, duckduckgo, bing
+search_suggestions = true
+search_in_new_tab = false
+search_engine_oxide_url = "https://search.oxide.dev/search?q={searchTerms}"
+search_engine_google_url = "https://www.google.com/search?q={searchTerms}"
+search_engine_duckduckgo_url = "https://duckduckgo.com/?q={searchTerms}"
+search_engine_bing_url = "https://www.bing.com/search?q={searchTerms}"
+
+[accessibility]
+# Accessibility features
+enable_accessibility_features = true
+high_contrast = false
+large_fonts = false
+font_scale = 1.0
+enable_screen_reader = false
+enable_voice_control = false
+keyboard_navigation = true
+focus_indicators = true
+reduced_motion = false
+high_visibility_focus = false
+
+[advanced]
+# Advanced features
+enable_experimental_features = false
+developer_tools_enabled = true
+enable_logging = false
+log_level = "info"  # error, warn, info, debug
+enable_metrics = true
+anonymous_usage_data = true
+crash_reports = true
+feature_flags = []
+custom_flags = []
+
+[tab_management]
+# Tab behavior
+tab_freezing_enabled = true
+tab_freezing_delay_minutes = 15
+max_tabs_before_warning = 50
+restore_closed_tabs = true
+restore_session_limit = 25
+tab_preview_hover_delay_ms = 500
+enable_tab_groups = true
+auto_group_similar_tabs = true
+
+[sync]
+# Cross-device synchronization
+sync_enabled = false
+sync_bookmarks = true
+sync_history = false  # privacy consideration
+sync_settings = true
+sync_open_tabs = false  # privacy consideration
+sync_ai_preferences = true
+end_to_end_encryption = true

@@ -1,0 +1,2 @@
+fn(std::marker::PhantomData<_>) -> custom_serde::PhantomData<_> {custom_serde::PhantomData::<_>}
+fn(std::marker::PhantomData<_>) -> custom_serde::PhantomData<_> {custom_serde::PhantomData::<_>}: DeserializeSeed<'de>

@@ -1,10 +1,10 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use std::time::Duration;
 
 // Benchmark custom TLS vs rustls
 
 #[cfg(feature = "custom_tls")]
-use oxide::tls::{CustomTlsConnector, CustomTlsConfig, WebpkiVerifier, TlsVersion, CipherSuite};
+use oxide::tls::{CipherSuite, CustomTlsConfig, CustomTlsConnector, TlsVersion, WebpkiVerifier};
 
 #[cfg(not(feature = "custom_tls"))]
 use rustls::{ClientConfig, RootCertStore};
@@ -24,7 +24,12 @@ fn bench_tls_handshake(c: &mut Criterion) {
         c.bench_function("custom_tls_handshake", |b| {
             b.iter(|| {
                 // Simulate handshake
-                let mut conn = connector.connect(black_box("example.com"), std::net::TcpStream::connect("127.0.0.1:0").unwrap()).unwrap();
+                let mut conn = connector
+                    .connect(
+                        black_box("example.com"),
+                        std::net::TcpStream::connect("127.0.0.1:0").unwrap(),
+                    )
+                    .unwrap();
                 black_box(&mut conn);
             });
         });
@@ -68,7 +73,7 @@ fn bench_crypto_operations(c: &mut Criterion) {
     });
 }
 
-criterion_group!{
+criterion_group! {
     name = benches;
     config = Criterion::default().measurement_time(Duration::from_secs(10));
     targets = bench_tls_handshake, bench_crypto_operations

@@ -1,11 +1,11 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use std::sync::mpsc;
 use tokio::runtime::Runtime;
 
-#[cfg(feature = "custom_js")]
-use oxide::js_runtime::JsEngine;
 #[cfg(not(feature = "custom_js"))]
 use oxide::js_engine::JsEngine;
+#[cfg(feature = "custom_js")]
+use oxide::js_runtime::JsEngine;
 
 fn bench_js_execution(c: &mut Criterion) {
     let rt = Runtime::new().unwrap();

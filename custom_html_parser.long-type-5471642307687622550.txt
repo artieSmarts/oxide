@@ -1,0 +1,1 @@
+(dyn for<'a, 'b, 'c> Fn(&'a str, &'b str, &'c str) -> Option<Cow<'static, str>> + 'static)

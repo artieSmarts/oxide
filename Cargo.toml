@@ -3,103 +3,53 @@ name = "oxide"
 version = "0.1.0"
 edition = "2024"
 
+# Zero-dependency policy: All external dependencies must be custom implementations
+# oxide-component-system disabled due to external crate dependencies
+
+[workspace]
+members = ["."]
+
+exclude = [
+    "oxide-component-system",
+]
+
 [dependencies]
-tokio = { version = "1.0", features = ["full"] }
-reqwest = { version = "0.11", features = ["json", "rustls-tls", "cookies", "gzip"] }
-quiche = "0.20"
-dashmap = "5.5"
-druid = "0.8"
-linfa = "0.7"
-linfa-bayes = "0.7"
-ndarray = "0.15"
-ndarray-linalg = "0.16"
-image = "0.24"
 
-html5ever = "0.27"
+# Absolutely 0 External dependencies!!! Only oxide native implementations!!!
 
-cssparser = "0.31"
-servo_arc = "0.3"
-boa_engine = "0.16"
-rustls = { version = "0.23.32", features = ["ring"] }
-ammonia = "4.1.2"
-url = "2.5.7"
-webpki-roots = "1.0.2"
-rustls-pki-types = "1.12.0"
-regex = "1.11.3"
-rayon = "1.7"
-typed-arena = "2.0"
-wgpu = "0.19"
-lru = "0.12"
-brotli = "3.3"
-brotli-decompressor = "2.5"
-zstd = "0.13"
-sled = "0.34"
-cpal = "0.15"
-
-whisper-rs = "0.15.1"
-tesseract = "0.14"
-num-traits = "0.2"
-libc = "0.2"
-ring = "0.17"
-nix = { version = "0.27", features = ["fs", "ioctl"] }
-tract-onnx = "0.21"
-rustfft = "6.1"
-bincode = { version = "1.3", optional = true }
-memmap2 = { version = "0.9", optional = true }
-markup5ever_rcdom = "0.3"
+# Only standard library - 0 external dependencies for platform APIs
 
 [features]
+default = ["std"]
 custom_rscam = []
 custom_ml = []
 custom_ocr = []
 custom_regex = []
 custom_speech = []
-custom_storage = ["bincode", "memmap2"]
+custom_storage = []
 custom_tls = []
 custom_ui = []
 custom_js = []
-
-[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
-rscam = { version = "0.5", optional = true }
+gpu_acceleration = []
+nightly = []
+security = []
+performance = []
+ux = []
+gpu = []
+ml = []
+networking = []
+storage = []
+sandboxing = []
+zkp = []
+mpc = []
+simd = []
+async_compute = []
+parallel = []
+ai_assistant = []
+adaptation = []
+behavior_analyzer = []
+context_sensors = []
+std = []
 
 [dev-dependencies]
-criterion = "0.5"
 
-[[bench]]
-name = "camera"
-path = "benches/camera.rs"
-harness = false
-
-[[bench]]
-name = "ml"
-path = "benches/ml.rs"
-harness = false
-[[bench]]
-name = "ocr"
-path = "benches/ocr.rs"
-harness = false
-
-[[bench]]
-name = "pattern"
-path = "benches/pattern.rs"
-harness = false
-
-[[bench]]
-name = "storage"
-path = "benches/storage.rs"
-harness = false
-
-[[bench]]
-name = "tls"
-path = "benches/tls.rs"
-harness = false
-
-[[bench]]
-name = "speech"
-path = "benches/speech.rs"
-harness = false
-
-[[bench]]
-name = "js"
-path = "benches/js.rs"
-harness = false

@@ -1,4 +1,4 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use std::time::Duration;
 
 #[cfg(feature = "custom_regex")]
@@ -22,7 +22,10 @@ fn bench_pattern_matching(c: &mut Criterion) {
     // Create a large test string with some matches
     let mut test_script = String::new();
     for i in 0..1000 {
-        test_script.push_str(&format!("function test{}() {{ console.log('test'); }}\n", i));
+        test_script.push_str(&format!(
+            "function test{}() {{ console.log('test'); }}\n",
+            i
+        ));
         if i % 100 == 0 {
             test_script.push_str("eval ( something )\n");
         }
@@ -30,11 +33,15 @@ fn bench_pattern_matching(c: &mut Criterion) {
 
     for pattern in &patterns {
         let re = Regex::new(pattern).unwrap();
-        group.bench_with_input(format!("pattern_{}", pattern.replace("\\", "_")), &re, |b, re| {
-            b.iter(|| {
-                black_box(re.is_match(&test_script));
-            });
-        });
+        group.bench_with_input(
+            format!("pattern_{}", pattern.replace("\\", "_")),
+            &re,
+            |b, re| {
+                b.iter(|| {
+                    black_box(re.is_match(&test_script));
+                });
+            },
+        );
     }
 
     group.finish();

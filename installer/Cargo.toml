@@ -1,0 +1,27 @@
+[package]
+name = "oxide-installer"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "oxide-installer"
+path = "src/main.rs"
+
+[dependencies]
+# Minimal dependencies for installer
+# The heavy lifting is done by Oxide itself
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# macOS-specific dependencies if needed
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Linux-specific dependencies if needed
+
+[target.'cfg(target_os = "windows")'.dependencies]
+# Windows-specific dependencies if needed
+
+[profile.release]
+opt-level = "z"     # Optimize for size
+lto = true          # Enable Link Time Optimization
+codegen-units = 1   # Better optimization
+strip = true        # Strip symbols

@@ -1,0 +1,428 @@
+# Oxide Performance Configuration Profiles
+# These profiles optimize Oxide for different hardware configurations and use cases
+# Apply these profiles through Settings → Performance → Performance Profile
+
+[profiles.auto]
+name = "Auto-Detect"
+description = "Automatically optimize based on your hardware"
+icon = "🤖"
+recommended = true
+
+[profiles.auto.detection]
+cpu_cores = "auto"  # auto-detect from system
+ram_gb = "auto"     # auto-detect from system
+gpu_type = "auto"   # auto-detect from system
+battery_powered = "auto"  # auto-detect power source
+storage_type = "auto"     # auto-detect storage type
+
+[profiles.auto.optimization]
+hardware_acceleration = true
+gpu_rasterization = true
+hardware_media_decoding = true
+enable_parallel_downloads = true
+max_parallel_downloads = "auto"
+cache_size_mb = "auto"
+tab_freezing_enabled = true
+tab_freezing_delay_minutes = "auto"
+aggressive_memory_management = "auto"
+ai_background_processing = "auto"
+
+# Performance Profile - Maximum speed and features
+[profiles.performance]
+name = "Performance"
+description = "Maximum speed and all features enabled"
+icon = "⚡"
+recommended_for = ["gaming", "video_editing", "power_users"]
+
+[profiles.performance.hardware]
+min_ram_gb = 16
+min_cpu_cores = 4
+recommended_gpu = true
+
+[profiles.performance.performance]
+hardware_acceleration = true
+gpu_rasterization = true
+hardware_media_decoding = true
+enable_parallel_downloads = true
+max_parallel_downloads = 12
+cache_size_mb = 1024
+prefetch_resources = true
+predictive_loading = true
+enable_javascript = true
+enable_webassembly = true
+webassembly_threads = true
+
+[profiles.performance.memory]
+tab_freezing_enabled = true
+tab_freezing_delay_minutes = 30
+aggressive_memory_management = false
+memory_pre_allocation = true
+max_memory_usage_percent = 80
+
+[profiles.performance.ai]
+ai_enabled = true
+ai_learning_enabled = true
+ai_proactive_suggestions = true
+ai_context_awareness = true
+ai_background_processing = true
+ai_model_caching = true
+ai_processing_threads = "all"
+
+[profiles.performance.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "standard"
+block_third_party_cookies = true
+clear_data_on_exit = false
+remember_browsing_history = true
+
+# Balanced Profile - Good performance with moderate resource usage
+[profiles.balanced]
+name = "Balanced"
+description = "Good performance with balanced resource usage"
+icon = "⚖️"
+recommended_for = ["general_use", "office_work", "web_browsing"]
+recommended = true
+
+[profiles.balanced.hardware]
+min_ram_gb = 8
+min_cpu_cores = 2
+recommended_gpu = false
+
+[profiles.balanced.performance]
+hardware_acceleration = true
+gpu_rasterization = true
+hardware_media_decoding = true
+enable_parallel_downloads = true
+max_parallel_downloads = 8
+cache_size_mb = 512
+prefetch_resources = true
+predictive_loading = true
+enable_javascript = true
+enable_webassembly = true
+webassembly_threads = false
+
+[profiles.balanced.memory]
+tab_freezing_enabled = true
+tab_freezing_delay_minutes = 15
+aggressive_memory_management = false
+memory_pre_allocation = false
+max_memory_usage_percent = 60
+
+[profiles.balanced.ai]
+ai_enabled = true
+ai_learning_enabled = true
+ai_proactive_suggestions = true
+ai_context_awareness = true
+ai_background_processing = true
+ai_model_caching = true
+ai_processing_threads = 2
+
+[profiles.balanced.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "standard"
+block_third_party_cookies = true
+clear_data_on_exit = false
+remember_browsing_history = true
+
+# Battery Profile - Extend battery life on laptops
+[profiles.battery]
+name = "Battery"
+description = "Optimized for laptop battery life"
+icon = "🔋"
+recommended_for = ["laptops", "mobile_devices", "travel"]
+
+[profiles.battery.hardware]
+min_ram_gb = 4
+min_cpu_cores = 2
+battery_optimized = true
+
+[profiles.battery.performance]
+hardware_acceleration = true
+gpu_rasterization = false  # Save battery by disabling GPU features
+hardware_media_decoding = false
+enable_parallel_downloads = true
+max_parallel_downloads = 4
+cache_size_mb = 256
+prefetch_resources = false  # Save battery by reducing network activity
+predictive_loading = false
+enable_javascript = true
+enable_webassembly = true
+webassembly_threads = false
+
+[profiles.battery.memory]
+tab_freezing_enabled = true
+tab_freezing_delay_minutes = 5  # Freeze tabs quickly to save memory
+aggressive_memory_management = true
+memory_pre_allocation = false
+max_memory_usage_percent = 40
+
+[profiles.battery.ai]
+ai_enabled = true
+ai_learning_enabled = true
+ai_proactive_suggestions = false  # Reduce background processing
+ai_context_awareness = true
+ai_background_processing = false  # Save battery
+ai_model_caching = false
+ai_processing_threads = 1
+
+[profiles.battery.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "standard"
+block_third_party_cookies = true
+clear_data_on_exit = false
+remember_browsing_history = true
+
+# Low-End Hardware Profile - Basic functionality for older systems
+[profiles.low_end]
+name = "Low-End Hardware"
+description = "Basic functionality for older computers"
+icon = "🖥️"
+recommended_for = ["older_computers", "minimal_specs", "basic_tasks"]
+
+[profiles.low_end.hardware]
+min_ram_gb = 4
+min_cpu_cores = 2
+max_ram_gb = 8  # Designed for systems with 8GB or less
+
+[profiles.low_end.performance]
+hardware_acceleration = false  # Disable to prevent crashes
+gpu_rasterization = false
+hardware_media_decoding = false
+enable_parallel_downloads = true
+max_parallel_downloads = 4
+cache_size_mb = 128  # Small cache to save memory
+prefetch_resources = false
+predictive_loading = false
+enable_javascript = true
+enable_webassembly = false  # Disable for better compatibility
+webassembly_threads = false
+
+[profiles.low_end.memory]
+tab_freezing_enabled = true
+tab_freezing_delay_minutes = 2  # Very aggressive tab freezing
+aggressive_memory_management = true
+memory_pre_allocation = false
+max_memory_usage_percent = 30
+
+[profiles.low_end.ai]
+ai_enabled = true  # Text-based AI only
+ai_learning_enabled = false
+ai_proactive_suggestions = false
+ai_context_awareness = true
+ai_background_processing = false
+ai_model_caching = false
+ai_processing_threads = 1
+
+[profiles.low_end.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "standard"
+block_third_party_cookies = true
+clear_data_on_exit = false
+remember_browsing_history = true
+
+# Gaming Profile - Optimized for gaming and entertainment
+[profiles.gaming]
+name = "Gaming"
+description = "Optimized for gaming and multimedia content"
+icon = "🎮"
+recommended_for = ["gaming", "streaming", "video_content"]
+
+[profiles.gaming.hardware]
+min_ram_gb = 16
+min_cpu_cores = 4
+recommended_gpu = true
+
+[profiles.gaming.performance]
+hardware_acceleration = true
+gpu_rasterization = true
+hardware_media_decoding = true
+enable_parallel_downloads = true
+max_parallel_downloads = 16  # High bandwidth for game downloads
+cache_size_mb = 2048  # Large cache for game content
+prefetch_resources = true
+predictive_loading = true
+enable_javascript = true
+enable_webassembly = true
+webassembly_threads = true
+
+[profiles.gaming.memory]
+tab_freezing_enabled = false  # Keep gaming tabs active
+tab_freezing_delay_minutes = 0
+aggressive_memory_management = false
+memory_pre_allocation = true
+max_memory_usage_percent = 90
+
+[profiles.gaming.ai]
+ai_enabled = true
+ai_learning_enabled = true
+ai_proactive_suggestions = true
+ai_context_awareness = true
+ai_background_processing = true
+ai_model_caching = true
+ai_processing_threads = "all"
+
+[profiles.gaming.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "standard"
+block_third_party_cookies = false  # Some gaming sites require cookies
+clear_data_on_exit = false
+remember_browsing_history = true
+
+# Developer Profile - Optimized for development work
+[profiles.developer]
+name = "Developer"
+description = "Optimized for development and testing"
+icon = "💻"
+recommended_for = ["development", "testing", "debugging"]
+
+[profiles.developer.hardware]
+min_ram_gb = 8
+min_cpu_cores = 2
+developer_tools_enabled = true
+
+[profiles.developer.performance]
+hardware_acceleration = true
+gpu_rasterization = true
+hardware_media_decoding = true
+enable_parallel_downloads = true
+max_parallel_downloads = 8
+cache_size_mb = 512
+prefetch_resources = true
+predictive_loading = true
+enable_javascript = true
+enable_webassembly = true
+webassembly_threads = true
+
+[profiles.developer.memory]
+tab_freezing_enabled = false  # Keep development tabs open
+tab_freezing_delay_minutes = 0
+aggressive_memory_management = false
+memory_pre_allocation = false
+max_memory_usage_percent = 80
+
+[profiles.developer.ai]
+ai_enabled = true
+ai_learning_enabled = true
+ai_proactive_suggestions = true
+ai_context_awareness = true
+ai_background_processing = true
+ai_model_caching = true
+ai_processing_threads = 2
+
+[profiles.developer.privacy]
+enable_tracking_protection = false  # Allow for development testing
+tracking_protection_level = "custom"
+block_third_party_cookies = false
+clear_data_on_exit = false
+remember_browsing_history = true
+
+[profiles.developer.advanced]
+developer_tools_enabled = true
+enable_logging = true
+log_level = "debug"
+enable_experimental_features = true
+enable_metrics = true
+anonymous_usage_data = false  # Privacy for development
+
+# Server Profile - For headless server environments
+[profiles.server]
+name = "Server/Headless"
+description = "Optimized for server environments"
+icon = "🖥️"
+recommended_for = ["servers", "headless", "automated_testing"]
+
+[profiles.server.hardware]
+min_ram_gb = 2
+min_cpu_cores = 1
+headless_mode = true
+
+[profiles.server.performance]
+hardware_acceleration = false  # No GPU in most servers
+gpu_rasterization = false
+hardware_media_decoding = false
+enable_parallel_downloads = true
+max_parallel_downloads = 2
+cache_size_mb = 64  # Minimal cache for server use
+prefetch_resources = false
+predictive_loading = false
+enable_javascript = true
+enable_webassembly = false
+webassembly_threads = false
+
+[profiles.server.memory]
+tab_freezing_enabled = true
+tab_freezing_delay_minutes = 1  # Very aggressive for server environments
+aggressive_memory_management = true
+memory_pre_allocation = false
+max_memory_usage_percent = 20
+
+[profiles.server.ai]
+ai_enabled = false  # No AI in headless environments
+ai_learning_enabled = false
+ai_proactive_suggestions = false
+ai_context_awareness = false
+ai_background_processing = false
+ai_model_caching = false
+ai_processing_threads = 0
+
+[profiles.server.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "standard"
+block_third_party_cookies = true
+clear_data_on_exit = true
+remember_browsing_history = false
+
+# Custom Profile Template
+[profiles.custom]
+name = "Custom"
+description = "Your personalized performance configuration"
+icon = "⚙️"
+is_custom = true
+
+# Custom profile allows users to mix and match settings from other profiles
+# Advanced users can manually tune individual parameters
+
+[hardware_detection]
+# System requirements for different profiles
+[hardware_detection.performance]
+min_ram_gb = 16
+min_cpu_cores = 4
+recommended_gpu = true
+recommended_storage = "ssd"
+
+[hardware_detection.balanced]
+min_ram_gb = 8
+min_cpu_cores = 2
+recommended_gpu = false
+recommended_storage = "hdd"
+
+[hardware_detection.battery]
+min_ram_gb = 4
+min_cpu_cores = 2
+battery_optimized = true
+recommended_storage = "hdd"
+
+[hardware_detection.low_end]
+min_ram_gb = 4
+min_cpu_cores = 2
+max_ram_gb = 8
+recommended_gpu = false
+recommended_storage = "hdd"
+
+[hardware_detection.gaming]
+min_ram_gb = 16
+min_cpu_cores = 4
+recommended_gpu = true
+recommended_storage = "nvme_ssd"
+
+[hardware_detection.developer]
+min_ram_gb = 8
+min_cpu_cores = 2
+recommended_gpu = false
+recommended_storage = "ssd"
+
+[hardware_detection.server]
+min_ram_gb = 2
+min_cpu_cores = 1
+headless_mode = true
+recommended_storage = "hdd"

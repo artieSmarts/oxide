@@ -1,0 +1,308 @@
+# Oxide Privacy Configuration Profiles
+# These profiles provide pre-configured privacy settings for different user needs
+# Apply these profiles through Settings → Privacy → Privacy Profile
+
+[profiles.standard]
+name = "Standard Privacy"
+description = "Balanced privacy protection with full functionality"
+icon = "🛡️"
+
+[profiles.standard.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "standard"
+block_third_party_cookies = true
+block_all_cookies = false
+enable_fingerprinting_protection = true
+clear_data_on_exit = false
+remember_browsing_history = true
+remember_download_history = true
+remember_form_data = true
+enable_dnt = true
+private_browsing_default = false
+
+[profiles.standard.security]
+enable_sandbox = true
+sandbox_strictness = "standard"
+enable_certificate_pinning = true
+certificate_transparency = true
+mixed_content_blocking = "block"
+popup_blocking = true
+enable_phishing_protection = true
+safe_browsing = true
+enable_hsts = true
+
+[profiles.standard.network]
+dns_over_https = true
+dns_servers = ["1.1.1.1", "1.0.0.1"]
+user_agent_mode = "auto"
+
+[profiles.standard.ai]
+ai_enabled = true
+ai_learning_enabled = true
+ai_proactive_suggestions = true
+ai_context_awareness = true
+ai_background_processing = true
+
+[profiles.standard.media]
+auto_play_videos = "ask"
+auto_play_audio = "ask"
+media_permissions_default = "ask"
+camera_permissions_default = "ask"
+microphone_permissions_default = "ask"
+location_permissions_default = "ask"
+
+[profiles.standard.sync]
+sync_enabled = false
+sync_bookmarks = true
+sync_history = false
+sync_settings = true
+sync_open_tabs = false
+sync_ai_preferences = true
+end_to_end_encryption = true
+
+# Enhanced Privacy Profile - Higher protection, some functionality trade-offs
+[profiles.enhanced]
+name = "Enhanced Privacy"
+description = "Maximum privacy protection with minimal data collection"
+icon = "🔒"
+
+[profiles.enhanced.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "strict"
+block_third_party_cookies = true
+block_all_cookies = true
+enable_fingerprinting_protection = true
+clear_data_on_exit = false
+remember_browsing_history = true
+remember_download_history = false
+remember_form_data = false
+enable_dnt = true
+private_browsing_default = false
+
+[profiles.enhanced.security]
+enable_sandbox = true
+sandbox_strictness = "strict"
+enable_certificate_pinning = true
+certificate_transparency = true
+mixed_content_blocking = "block"
+popup_blocking = true
+enable_phishing_protection = true
+safe_browsing = true
+enable_hsts = true
+
+[profiles.enhanced.network]
+dns_over_https = true
+dns_servers = ["9.9.9.9", "149.112.112.112"]  # Quad9
+user_agent_mode = "auto"
+
+[profiles.enhanced.ai]
+ai_enabled = true
+ai_learning_enabled = false  # No learning to protect privacy
+ai_proactive_suggestions = false  # No proactive suggestions
+ai_context_awareness = true
+ai_background_processing = false  # No background processing
+
+[profiles.enhanced.media]
+auto_play_videos = "block"
+auto_play_audio = "block"
+media_permissions_default = "block"
+camera_permissions_default = "block"
+microphone_permissions_default = "block"
+location_permissions_default = "block"
+
+[profiles.enhanced.sync]
+sync_enabled = false  # No sync for maximum privacy
+sync_bookmarks = false
+sync_history = false
+sync_settings = false
+sync_open_tabs = false
+sync_ai_preferences = false
+end_to_end_encryption = true
+
+# Maximum Security Profile - Complete isolation and data protection
+[profiles.maximum]
+name = "Maximum Security"
+description = "Complete privacy isolation for sensitive activities"
+icon = "🛠️"
+
+[profiles.maximum.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "strict"
+block_third_party_cookies = true
+block_all_cookies = true
+enable_fingerprinting_protection = true
+clear_data_on_exit = true  # Clear everything on exit
+remember_browsing_history = false
+remember_download_history = false
+remember_form_data = false
+enable_dnt = true
+private_browsing_default = true  # Default to private browsing
+
+[profiles.maximum.security]
+enable_sandbox = true
+sandbox_strictness = "strict"
+enable_certificate_pinning = true
+certificate_transparency = true
+mixed_content_blocking = "block"
+popup_blocking = true
+enable_phishing_protection = true
+safe_browsing = true
+enable_hsts = true
+
+[profiles.maximum.network]
+dns_over_https = true
+dns_servers = ["45.90.28.0", "45.90.30.0"]  # NextDNS
+user_agent_mode = "firefox"  # Use Firefox UA for better privacy
+
+[profiles.maximum.ai]
+ai_enabled = false  # Disable AI completely
+ai_learning_enabled = false
+ai_proactive_suggestions = false
+ai_context_awareness = false
+ai_background_processing = false
+
+[profiles.maximum.media]
+auto_play_videos = "block"
+auto_play_audio = "block"
+media_permissions_default = "block"
+camera_permissions_default = "block"
+microphone_permissions_default = "block"
+location_permissions_default = "block"
+
+[profiles.maximum.sync]
+sync_enabled = false  # No sync for maximum security
+sync_bookmarks = false
+sync_history = false
+sync_settings = false
+sync_open_tabs = false
+sync_ai_preferences = false
+end_to_end_encryption = true
+
+# Work Profile - Balanced for professional use
+[profiles.work]
+name = "Work/Professional"
+description = "Optimized for professional environments"
+icon = "💼"
+
+[profiles.work.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "standard"
+block_third_party_cookies = true
+block_all_cookies = false
+enable_fingerprinting_protection = true
+clear_data_on_exit = false
+remember_browsing_history = true
+remember_download_history = true
+remember_form_data = true
+enable_dnt = true
+private_browsing_default = false
+
+[profiles.work.security]
+enable_sandbox = true
+sandbox_strictness = "standard"
+enable_certificate_pinning = true
+certificate_transparency = true
+mixed_content_blocking = "block"
+popup_blocking = true
+enable_phishing_protection = true
+safe_browsing = true
+enable_hsts = true
+
+[profiles.work.network]
+dns_over_https = true
+dns_servers = ["1.1.1.1", "1.0.0.1"]  # Cloudflare for speed
+user_agent_mode = "auto"
+
+[profiles.work.ai]
+ai_enabled = true
+ai_learning_enabled = true
+ai_proactive_suggestions = true
+ai_context_awareness = true
+ai_background_processing = true
+
+[profiles.work.media]
+auto_play_videos = "ask"
+auto_play_audio = "ask"
+media_permissions_default = "ask"
+camera_permissions_default = "ask"
+microphone_permissions_default = "ask"
+location_permissions_default = "ask"
+
+[profiles.work.sync]
+sync_enabled = true  # Sync for work convenience
+sync_bookmarks = true
+sync_history = true  # Work history can be useful
+sync_settings = true
+sync_open_tabs = true  # Work tabs across devices
+sync_ai_preferences = true
+end_to_end_encryption = true
+
+# Family Profile - Safe browsing for families
+[profiles.family]
+name = "Family Safe"
+description = "Enhanced protection for family browsing"
+icon = "👨‍👩‍👧‍👦"
+
+[profiles.family.privacy]
+enable_tracking_protection = true
+tracking_protection_level = "strict"
+block_third_party_cookies = true
+block_all_cookies = false
+enable_fingerprinting_protection = true
+clear_data_on_exit = false
+remember_browsing_history = true
+remember_download_history = true
+remember_form_data = true
+enable_dnt = true
+private_browsing_default = false
+
+[profiles.family.security]
+enable_sandbox = true
+sandbox_strictness = "strict"
+enable_certificate_pinning = true
+certificate_transparency = true
+mixed_content_blocking = "block"
+popup_blocking = true
+enable_phishing_protection = true
+safe_browsing = true
+enable_hsts = true
+
+[profiles.family.network]
+dns_over_https = true
+dns_servers = ["9.9.9.9", "149.112.112.112"]  # Quad9 with family filtering
+user_agent_mode = "auto"
+
+[profiles.family.ai]
+ai_enabled = true
+ai_learning_enabled = true
+ai_proactive_suggestions = true
+ai_context_awareness = true
+ai_background_processing = true
+ai_content_filtering = true  # Additional AI content filtering
+
+[profiles.family.media]
+auto_play_videos = "ask"
+auto_play_audio = "ask"
+media_permissions_default = "ask"
+camera_permissions_default = "block"  # Camera restricted for family safety
+microphone_permissions_default = "block"  # Mic restricted for family safety
+location_permissions_default = "ask"
+
+[profiles.family.sync]
+sync_enabled = true
+sync_bookmarks = true
+sync_history = false  # Privacy consideration for family
+sync_settings = true
+sync_open_tabs = false  # Privacy consideration
+sync_ai_preferences = true
+end_to_end_encryption = true
+
+# Custom Profile Template - Users can modify these settings
+[profiles.custom]
+name = "Custom"
+description = "Your personalized privacy configuration"
+icon = "⚙️"
+is_custom = true
+
+# Custom profile inherits from standard but can be modified by user
+# Users can switch between profiles or create their own combinations

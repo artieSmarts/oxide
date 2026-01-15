@@ -1,5 +1,5 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use image::{ImageBuffer, Rgb, ImageFormat};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use image::{ImageBuffer, ImageFormat, Rgb};
 use std::io::Cursor;
 
 #[cfg(feature = "custom_ocr")]
@@ -14,7 +14,8 @@ fn generate_test_image() -> Vec<u8> {
         *pixel = Rgb([255, 255, 255]);
     }
     let mut buffer = Vec::new();
-    img.write_to(&mut Cursor::new(&mut buffer), ImageFormat::Png).unwrap();
+    img.write_to(&mut Cursor::new(&mut buffer), ImageFormat::Png)
+        .unwrap();
     buffer
 }
 

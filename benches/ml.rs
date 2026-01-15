@@ -1,4 +1,4 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use ndarray::{Array1, Array2};
 use oxide::ml::{Classifier, GaussianNaiveBayes};
 
@@ -14,7 +14,11 @@ fn generate_test_data(n_samples: usize, n_features: usize) -> (Array2<f32>, Arra
     // Simple synthetic data: class 0 has lower values, class 1 higher
     for i in 0..n_samples {
         for j in 0..n_features {
-            features[[i, j]] = if i % 2 == 0 { (j as f32) * 0.1 } else { (j as f32) * 0.1 + 1.0 };
+            features[[i, j]] = if i % 2 == 0 {
+                (j as f32) * 0.1
+            } else {
+                (j as f32) * 0.1 + 1.0
+            };
         }
         targets[i] = if i % 2 == 0 { 0 } else { 1 };
     }

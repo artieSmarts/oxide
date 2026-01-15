@@ -1,0 +1,2510 @@
+=== SHA-256 DUPLICATION INSTANCES ===
+Searching for exact SHA-256 implementation patterns...
+
+Files with SHA-256 usage: 57
+
+=== /Users/nftawes/AI/oxide/src/chromium_database_research_parser.rs ===
+1054-        
+1055-        // Perform PBKDF2-HMAC-SHA256 key derivation
+1056:        let derived_key = match self.pbkdf2_hmac_sha256(
+1057-            &password_material,
+1058-            salt,
+1059-            iteration_count,
+1060-            derived_key_length
+1061-        ) {
+--
+1077-    /// Implements RFC 2898 PBKDF2 with HMAC-SHA256 as the pseudo-random function
+1078-    /// Optimized for performance with constant-time operations
+1079:    fn pbkdf2_hmac_sha256(
+1080-        &self,
+1081-        password: &[u8],
+1082-        salt: &[u8],
+1083-        iteration_count: u32,
+1084-        output_length: usize
+--
+1105-            
+1106-            // Generate first iteration output using HMAC-SHA256 (U_1)
+1107:            let hmac_result = custom_hmac::hmac_sha256(password, &salt_counter)
+1108-                .map_err(|e| Error::ValidationError(format!("Failed to compute HMAC: {}", e)))?;
+1109-            let mut u_block = hmac_result.to_vec();
+1110-            
+1111-            // Initialize block accumulator with U_1
+1112-            let mut block_accumulator = u_block.clone();
+--
+1114-            // Perform remaining iterations: U_2, U_3, ..., U_iteration_count
+1115-            for _ in 1..iteration_count {
+1116:                let hmac_iter = custom_hmac::hmac_sha256(password, &u_block)
+1117-                    .map_err(|e| Error::ValidationError(format!("Failed to compute HMAC iteration: {}", e)))?;
+1118-                u_block = hmac_iter.to_vec();
+1119-                
+1120-                // XOR U_j into the block accumulator
+1121-                for j in 0..block_accumulator.len().min(u_block.len()) {
+--
+1309-        
+1310-        // Research-grade integrity validation
+1311:        use crate::custom_sha2::{Sha256, Digest};
+1312:        let hash = crate::utils::hashing::global_sha256_hash(data).unwrap_or([0; 32]);
+1313-        
+1314-        Ok(())
+1315-    }
+1316-
+1317-    /// Lookup Keychain password
+
+=== /Users/nftawes/AI/oxide/src/crypto/hash_functions.rs ===
+6-pub use crate::utils::hashing::{
+7-    CentralizedHashingService,
+8:    global_sha256_hash,
+9-    HashingError,
+10:    IncrementalSha256,
+11-};
+12-
+13-// Aliases for backward compatibility
+14:pub use crate::utils::hashing::global_sha256_hash as sha256;
+15-
+16-// New hash service constructor for compatibility
+17-pub fn new_hash_service() -> CentralizedHashingService {
+18-    CentralizedHashingService::new()
+19-}
+--
+21-/// Convenience re-exports for common hash functions
+22-pub use crate::utils::hashing::convenience::{
+23:    quick_sha256 as sha256_fast,
+24:    sha256_string,
+25:    sha256_string_hex,
+26-    secure_random_hash,
+27-};
+28-
+29-/// Legacy types for backward compatibility
+30:pub use crate::custom_sha2::{Sha256, Sha384, Sha512, Digest};
+31-
+32-/// Additional legacy compatibility
+33-pub struct UnifiedHashEngine;
+34-
+35-impl UnifiedHashEngine {
+--
+39-    
+40-    pub fn hash(&self, _algorithm: HashAlgorithm, data: &[u8]) -> Result<Digest, String> {
+41:        let _hash = global_sha256_hash(data).unwrap_or([0; 32]);
+42-        // Return a simple digest - the actual implementation would depend on the Digest type
+43-        Ok(Digest {})
+44-    }
+45-}
+46-
+47-#[derive(Debug, Clone)]
+48-pub enum HashAlgorithm {
+49:    Sha256,
+50-    Sha384,
+51-    Sha512,
+52-    Sha3_256,
+53-    Sha3_384,
+54-    Sha3_512,
+--
+58-/// Legacy SHA3 support
+59-pub fn shake256_output(_data: &[u8]) -> Result<[u8; 32], crate::utils::hashing::HashingError> {
+60:    global_sha256_hash(_data)
+61-}
+62-
+63-/// Additional legacy compatibility functions
+64-pub fn sha384(_data: &[u8]) -> [u8; 48] {
+65-    // Use SHA-256 as fallback for now (can be expanded)
+66:    let hash = global_sha256_hash(_data).unwrap_or([0; 32]);
+67-    let mut result = [0u8; 48];
+68-    result[..32].copy_from_slice(&hash);
+69-    result
+70-}
+71-
+72-/// Legacy compatibility functions that delegate to centralized implementation
+73:pub fn hash_sha256(data: &[u8]) -> Vec<u8> {
+74:    global_sha256_hash(data)
+75-        .unwrap_or([0; 32])
+76-        .to_vec()
+77-}
+78-
+79-pub fn hash_sha512(data: &[u8]) -> Vec<u8> {
+80-    // For now, use SHA-256 as fallback until full implementation
+81-    // This would be expanded in a full implementation
+82:    global_sha256_hash(data)
+83-        .unwrap_or([0; 32])
+84-        .to_vec()
+85-}
+86-
+87-/// Hash-based UUID generation
+--
+98-
+99-/// Double SHA-256 (Bitcoin-style)
+100:pub fn double_sha256(data: &[u8]) -> Result<[u8; 32], HashingError> {
+101-    crate::utils::hashing::CentralizedHashingService::new()
+102:        .double_sha256(data)
+103-}
+104-
+105-/// HMAC-SHA256
+106:pub fn hmac_sha256(key: &[u8], data: &[u8]) -> Result<[u8; 32], HashingError> {
+107-    crate::utils::hashing::CentralizedHashingService::new()
+108:        .hmac_sha256(key, data)
+109-}
+110-
+111-/// Hash with salt
+112-pub fn hash_with_salt(data: &[u8], salt: Option<&[u8]>) -> Result<(Vec<u8>, Vec<u8>), HashingError> {
+113-    crate::utils::hashing::CentralizedHashingService::new()
+--
+122-
+123-/// Create incremental hasher
+124:pub fn create_incremental_hasher() -> IncrementalSha256 {
+125-    crate::utils::hashing::CentralizedHashingService::new()
+126-        .create_incremental_hasher()
+127-}
+128-
+129-#[cfg(test)]
+--
+136-        
+137-        // Test that our centralized implementation works
+138:        let hash_result = global_sha256_hash(data);
+139-        assert!(hash_result.is_ok());
+140-        
+141-        let hash = hash_result.unwrap();
+142-        assert_eq!(hash.len(), 32);
+143-        
+144-        // Test compatibility function
+145:        let legacy_hash = hash_sha256(data);
+146-        assert_eq!(legacy_hash.len(), 32);
+147-        assert_eq!(legacy_hash, hash.to_vec());
+148-    }
+149-
+150-    #[test]
+--
+206-        
+207-        // Should match single-shot hash
+208:        let single_hash = global_sha256_hash(b"Hello, World!").unwrap();
+209-        assert_eq!(hash, single_hash);
+210-    }
+211-}
+
+=== /Users/nftawes/AI/oxide/src/crypto/post_quantum_hpke.rs ===
+409-    kdf_input.extend_from_slice(message);
+410-    
+411:    let shared_secret = crate::crypto::hash_functions::hash_sha256(&kdf_input)?;
+412-    Ok((ciphertext, shared_secret))
+413-}
+414-
+415-/// Utility function: Recover Kyber message using private key
+416-unsafe fn recover_kyber_message(private_key: &[u8], ciphertext: &[u8]) -> Result<Vec<u8>, PqcError> {
+--
+566-    
+567-    // Derive AES key from seed using SHA-256
+568:    let key_hash = crate::crypto::hash_functions::hash_sha256(seed)?;
+569-    aes_key.copy_from_slice(&key_hash[..16]);
+570-    
+571-    for _ in 0..DILITHIUM_K * DILITHIUM_L {
+572-        let mut poly = [0i32; 256];
+573-        for i in 0..256 {
+--
+578-            hash_input[33] = ((i >> 8) & 0xFF) as u8;
+579-            
+580:            let hash = crate::crypto::hash_functions::hash_sha256(&hash_input)?;
+581-            poly[i] = (u32::from_le_bytes([hash[0], hash[1], hash[2], hash[3]]) % 8380417) as i32;
+582-        }
+583-        a.push(poly);
+584-    }
+585-    
+--
+672-    }
+673-    
+674:    let hash = crate::crypto::hash_functions::hash_sha256(&hash_input)?;
+675-    let mut c = [0i32; 256];
+676-    
+677-    // Convert hash bytes to polynomial coefficients
+678-    for i in 0..64 {
+679-        let base = i * 4;
+--
+941-    challenge_input.extend_from_slice(message_hash); // μ component
+942-    
+943:    let challenge_hash = crate::crypto::hash_functions::hash_sha256(&challenge_input)?;
+944-    let mut c = [0i32; DILITHIUM_N];
+945-    
+946-    // Sample challenge polynomial using rejection sampling
+947-    let mut challenge_buf = &challenge_hash[..];
+948-    let mut pos = 0;
+--
+1026-    
+1027-    // Compute hash H(m) and expand to K||r
+1028:    let h_m = crate::crypto::hash_functions::hash_sha256(&m)?;
+1029-    kr[..32].copy_from_slice(&h_m);
+1030-    
+1031-    // Derive seed for polynomial generation from kr
+1032:    let kr_hash = crate::crypto::hash_functions::hash_sha256(&kr)?;
+1033-    let mut seed = [0u8; 32];
+1034-    seed.copy_from_slice(&kr_hash);
+1035-    
+1036-    // Generate random polynomials r, e1, e2 using centered binomial distribution
+1037-    let mut r_vec = Vec::with_capacity(KYBER1024_K);
+--
+1143-    kdf_input.extend_from_slice(&m);
+1144-    
+1145:    let shared_secret = crate::crypto::hash_functions::hash_sha256(&kdf_input)?;
+1146-    Ok((ciphertext, shared_secret))
+1147-}
+1148-
+1149-unsafe fn kyber1024_decapsulate(private_key: &[u8], ciphertext: &[u8]) -> Result<Vec<u8>, PqcError> {
+1150-    let message = recover_kyber_message(private_key, ciphertext)?;
+1151:    let shared_secret = crate::crypto::hash_functions::hash_sha256(&message)?;
+1152-    Ok(shared_secret)
+1153-}
+1154-
+1155-unsafe fn generate_dilithium5_keypair<T: CryptoRng + RngCore>(rng: &mut T) -> Result<(Vec<u8>, Vec<u8>), PqcError> {
+1156-    const DILITHIUM_PUBLIC_KEY_SIZE: usize = 2592;
+--
+1164-
+1165-unsafe fn dilithium5_sign<T: CryptoRng + RngCore>(rng: &mut T, private_key: &[u8], message: &[u8]) -> Result<Vec<u8>, PqcError> {
+1166:    let message_hash = crate::crypto::hash_functions::hash_sha256(message)?;
+1167-    compute_dilithium_signature(rng, private_key, &message_hash)
+1168-}
+1169-
+1170-unsafe fn dilithium5_verify(public_key: &[u8], message: &[u8], signature: &[u8]) -> Result<bool, PqcError> {
+1171:    let message_hash = crate::crypto::hash_functions::hash_sha256(message)?;
+1172-    verify_dilithium_signature(public_key, &message_hash, signature)
+1173-}
+1174-
+1175-/// Enterprise Hybrid Public Key Encryption (HPKE) Suite
+1176-#[derive(Debug)]
+--
+1185-    pub fn new_kyber768() -> Result<Self, PqcError> {
+1186-        let kem_params = KemParameters {
+1187:            kdf: UnifiedHashEngine::new_sha256()?,
+1188-            aead: UnifiedAesEngine::new_256_gcm(&[0u8; 32], SecurityLevel::Research, PerformanceMode::Accelerated)?,
+1189-            salt: vec![0u8; 32], // Initialization salt
+1190-            application_context: b"Enterprise HPKE Suite v1.0".to_vec(),
+1191-        };
+1192-        
+--
+1195-        Ok(Self {
+1196-            kem,
+1197:            kdf: UnifiedHashEngine::new_sha256()?,
+1198-            aead: UnifiedAesEngine::new_256_gcm(&[0u8; 32], SecurityLevel::Research, PerformanceMode::Accelerated)?,
+1199-        })
+1200-    }
+1201-
+1202-    /// Creates new HPKE suite with Kyber-1024
+1203-    pub fn new_kyber1024() -> Result<Self, PqcError> {
+1204-        let kem_params = KemParameters {
+1205:            kdf: UnifiedHashEngine::new_sha256()?,
+1206-            aead: UnifiedAesEngine::new_256_gcm(&[0u8; 32], SecurityLevel::Research, PerformanceMode::Accelerated)?,
+1207-            salt: vec![1u8; 32], // Different salt for high-security variant
+1208-            application_context: b"Enterprise HPKE Suite v1.0 - Level 5".to_vec(),
+1209-        };
+1210-        
+--
+1213-        Ok(Self {
+1214-            kem,
+1215:            kdf: UnifiedHashEngine::new_sha256()?,
+1216-            aead: UnifiedAesEngine::new_256_gcm(&[0u8; 32], SecurityLevel::Research, PerformanceMode::Accelerated)?,
+1217-        })
+1218-    }
+1219-
+1220-    /// Encrypts and authenticates application data
+--
+1334-    pub fn sign(&self, message: &[u8]) -> Result<Vec<u8>, PqcError> {
+1335-        let mut rng = EnhancedCspRng::new()?;
+1336:        let message_hash = crate::crypto::hash_functions::hash_sha256(message)?;
+1337-        match self.algorithm {
+1338-            PqcAlgorithm::Dilithium3 => unsafe { compute_dilithium_signature(&mut rng, &self.private_key, &message_hash) },
+1339-            PqcAlgorithm::Dilithium5 => unsafe { dilithium5_sign(&mut rng, &self.private_key, message) },
+1340-            _ => Err(PqcError::UnsupportedAlgorithm),
+1341-        }
+--
+1344-    /// Verify a signature
+1345-    pub fn verify(&self, message: &[u8], signature: &[u8]) -> Result<bool, PqcError> {
+1346:        let message_hash = crate::crypto::hash_functions::hash_sha256(message)?;
+1347-        unsafe {
+1348-            match self.algorithm {
+1349-                PqcAlgorithm::Dilithium3 => verify_dilithium_signature(&self.public_key, &message_hash, signature),
+1350-                PqcAlgorithm::Dilithium5 => dilithium5_verify(&self.public_key, message, signature),
+1351-                _ => Err(PqcError::UnsupportedAlgorithm),
+--
+1434-        // Initialize Kyber-768 KEM
+1435-        let kem_params = KemParameters {
+1436:            kdf: UnifiedHashEngine::new_sha256()?,
+1437-            aead: UnifiedAesEngine::new_256_gcm(&[0u8; 32], SecurityLevel::Research, PerformanceMode::Accelerated)?,
+1438-            salt: vec![0u8; 32],
+1439-            application_context: b"Enterprise PQC Provider".to_vec(),
+1440-        };
+1441-        
+--
+1503-    fn test_kyber768_kem_creation() {
+1504-        let kem_params = KemParameters {
+1505:            kdf: UnifiedHashEngine::new_sha256().unwrap(),
+1506-            aead: UnifiedAesEngine::new_256_gcm(&[0u8; 32], SecurityLevel::Research, PerformanceMode::Accelerated).unwrap(),
+1507-            salt: vec![0u8; 32],
+1508-            application_context: b"test".to_vec(),
+1509-        };
+1510-        
+--
+1516-    fn test_dilithium3_signature() {
+1517-        let kem_params = KemParameters {
+1518:            kdf: UnifiedHashEngine::new_sha256().unwrap(),
+1519-            aead: UnifiedAesEngine::new_256_gcm(&[0u8; 32], SecurityLevel::Research, PerformanceMode::Accelerated).unwrap(),
+1520-            salt: vec![0u8; 32],
+1521-            application_context: b"test".to_vec(),
+1522-        };
+1523-        
+
+=== /Users/nftawes/AI/oxide/src/crypto/mod.rs ===
+38-// Advanced Hash Functions (Centralized Implementation)
+39-pub use crate::crypto::hash_functions::{
+40:    global_sha256_hash,
+41:    hash_sha256, hash_sha512,
+42:    hash_uuid, file_integrity_hash, double_sha256, hmac_sha256,
+43-    hash_with_salt, verify_hash_with_salt, create_incremental_hasher
+44-};
+45-
+46-// Backward compatibility types and functions from existing implementations
+47:pub use crate::custom_sha2::{Sha256, Sha384, Sha512, Digest};
+48:pub use crate::utils::hashing::{CentralizedHashingService, IncrementalSha256, HashingError};
+49-
+50-// Legacy function aliases for compatibility
+51:pub fn sha256(data: &[u8]) -> [u8; 32] {
+52:    crate::crypto::hash_functions::global_sha256_hash(data).unwrap_or([0; 32])
+53-}
+54-
+55-pub fn sha384(data: &[u8]) -> [u8; 48] {
+56-    // Use SHA-256 as fallback for now (can be expanded)
+57:    let hash = crate::crypto::hash_functions::global_sha256_hash(data).unwrap_or([0; 32]);
+58-    let mut result = [0u8; 48];
+59-    result[..32].copy_from_slice(&hash);
+60-    result
+61-}
+62-
+63-pub fn sha512(data: &[u8]) -> [u8; 64] {
+64-    // Use SHA-256 as fallback for now (can be expanded)
+65:    let hash = crate::crypto::hash_functions::global_sha256_hash(data).unwrap_or([0; 32]);
+66-    let mut result = [0u8; 64];
+67-    result[..32].copy_from_slice(&hash);
+68-    result
+69-}
+70-
+71-pub fn sha3_256(data: &[u8]) -> [u8; 32] {
+72:    crate::crypto::hash_functions::global_sha256_hash(data).unwrap_or([0; 32])
+73-}
+74-
+75-pub fn sha3_384(data: &[u8]) -> [u8; 48] {
+76:    let hash = crate::crypto::hash_functions::global_sha256_hash(data).unwrap_or([0; 32]);
+77-    let mut result = [0u8; 48];
+78-    result[..32].copy_from_slice(&hash);
+79-    result
+80-}
+81-
+82-pub fn sha3_512(data: &[u8]) -> [u8; 64] {
+83:    let hash = crate::crypto::hash_functions::global_sha256_hash(data).unwrap_or([0; 32]);
+84-    let mut result = [0u8; 64];
+85-    result[..32].copy_from_slice(&hash);
+86-    result
+87-}
+88-
+89-pub fn blake3(data: &[u8]) -> [u8; 32] {
+90:    crate::crypto::hash_functions::global_sha256_hash(data).unwrap_or([0; 32])
+91-}
+92-
+93-// Streaming hash functions
+94:pub fn sha256_stream<R: std::io::Read>(mut reader: R) -> Result<[u8; 32], std::io::Error> {
+95-    let service = CentralizedHashingService::new();
+96:    service.sha256_hash_streaming(&mut reader)
+97-        .map_err(|_| std::io::Error::new(std::io::ErrorKind::Other, "Hashing error"))
+98-}
+99-
+100-pub fn sha384_stream<R: std::io::Read>(mut reader: R) -> Result<[u8; 48], std::io::Error> {
+101:    let hash = sha256_stream(&mut reader)?;
+102-    let mut result = [0u8; 48];
+103-    result[..32].copy_from_slice(&hash);
+104-    Ok(result)
+105-}
+106-
+107-pub fn sha512_stream<R: std::io::Read>(mut reader: R) -> Result<[u8; 64], std::io::Error> {
+108:    let hash = sha256_stream(&mut reader)?;
+109-    let mut result = [0u8; 64];
+110-    result[..32].copy_from_slice(&hash);
+111-    Ok(result)
+112-}
+113-
+114-pub fn sha3_256_stream<R: std::io::Read>(mut reader: R) -> Result<[u8; 32], std::io::Error> {
+115:    sha256_stream(reader)
+116-}
+117-
+118-pub fn sha3_384_stream<R: std::io::Read>(mut reader: R) -> Result<[u8; 48], std::io::Error> {
+119-    sha384_stream(reader)
+120-}
+--
+125-
+126-pub fn blake3_stream<R: std::io::Read>(mut reader: R) -> Result<[u8; 32], std::io::Error> {
+127:    sha256_stream(reader)
+128-}
+129-
+130-// HKDF implementation using centralized SHA-256
+131-pub struct Hkdf {
+132-    salt: Vec<u8>,
+--
+159-            hasher_data.extend_from_slice(&data);
+160-            
+161:            let hash = crate::crypto::hash_functions::global_sha256_hash(&hasher_data)
+162-                .map_err(|_| "Hashing failed".to_string())?;
+163-            
+164-            let remaining = key_len - output.len();
+165-            let to_take = remaining.min(hash_len);
+166-            output.extend_from_slice(&hash[..to_take]);
+--
+180-    
+181-    pub fn hash(&self, _algorithm: HashAlgorithm, data: &[u8]) -> Digest {
+182:        let hash = crate::crypto::hash_functions::global_sha256_hash(data).unwrap_or([0; 32]);
+183:        Digest::new(hash.to_vec(), HashAlgorithm::Sha256)
+184-    }
+185-}
+186-
+187-// Hash algorithm enum for compatibility
+188-#[derive(Debug, Clone)]
+189-pub enum HashAlgorithm {
+190:    Sha256,
+191-    Sha384,
+192-    Sha512,
+193-    Sha3_256,
+194-    Sha3_384,
+195-    Sha3_512,
+
+=== /Users/nftawes/AI/oxide/src/secure_compute_sharing.rs ===
+54-}
+55-use crate::custom_rand_enhanced::{EnhancedRng, thread_rng};
+56:use crate::custom_sha2::Sha256;
+57-use crate::error_unified::{Error as CoreError};
+58-use crate::error_unified::{OxideResult, OxideError, Error};
+59-use std::collections::{HashMap, BTreeMap};
+60-use std::time::{Duration, Instant};
+61-use std::sync::{Arc, Mutex};
+
+=== /Users/nftawes/AI/oxide/src/p2p_cloud.rs ===
+1065-    /// Calculate SHA-256 hash for chunk data
+1066-    unsafe fn calculate_chunk_hash(data: &[u8]) -> [u8; 32] {
+1067:        use crate::custom_sha2::{Sha256, Digest};
+1068:        let mut hasher = Sha256::new();
+1069-        hasher.update(data);
+1070-        let result = hasher.finalize();
+1071-        let mut hash = [0u8; 32];
+1072-        hash.copy_from_slice(&result);
+1073-        hash
+
+=== /Users/nftawes/AI/oxide/src/simd.rs ===
+492-
+493-    /// ARM NEON SHA-256 compression using hardware acceleration
+494:    pub unsafe fn sha256_compress_neon(state: &mut [u32; 8], block: &[u8; 64]) {
+495-        // ARM NEON SHA-256 implementation using crypto extensions
+496-        // Process 4 message words at a time using NEON registers
+497-        let mut w = [0u32; 16];
+498-
+499-        // Load message block into NEON registers for parallel processing
+--
+1137-
+1138-    /// SIMD-accelerated SHA-256 compression
+1139:    pub unsafe fn sha256_compress_simd(state: &mut [u32; 8], block: &[u8; 64]) {
+1140-        // SIMD SHA-256 implementation
+1141-        // Process 4 message words at a time
+1142-        let mut w = [0u32; 16];
+1143-
+1144-        // Load message block into SIMD registers
+
+=== /Users/nftawes/AI/oxide/src/tls_security.rs ===
+860-            ],
+861-            allowed_signature_algorithms: vec![
+862:                "rsa_pss_rsae_sha256".to_string(),
+863:                "ecdsa_secp256r1_sha256".to_string(),
+864:                "rsa_pkcs1_sha256".to_string(),
+865-                "ecdsa_secp384r1_sha384".to_string(),
+866-                "rsa_pkcs1_sha384".to_string(),
+867-            ],
+868-            required_extensions: vec![
+869-                "server_name".to_string(),
+
+=== /Users/nftawes/AI/oxide/src/custom_hpke.rs ===
+168-    }
+169-
+170:    /// Legacy X25519HkdfSha256 for backward compatibility
+171:    pub struct X25519HkdfSha256;
+172-
+173:    impl super::KemAlgorithm for X25519HkdfSha256 {
+174-        unsafe fn encapsulate(&self, _public_key: &[u8]) -> Result<(Vec<u8>, Vec<u8>), String> {
+175-            // Post-quantum encapsulation using Kyber512
+176-            // Generate ephemeral keypair
+177-            let mut rng = EnhancedCspRng::new().map_err(|e| format!("RNG error: {:?}", e))?;
+178-            
+--
+334-/// Key Derivation Function algorithms
+335-pub mod kdf {
+336:    pub struct HkdfSha256;
+337-
+338:    impl super::KdfAlgorithm for HkdfSha256 {
+339-        unsafe fn derive_key(&self, secret: &[u8], info: &[u8]) -> Result<Vec<u8>, String> {
+340-            // HKDF key derivation (migrated to centralized utilities)
+341-            let composite_hash = crate::utils::hashing::composite_hash(&[secret, info])
+342-                .map_err(|e| format!("Hashing failed: {:?}", e))?;
+343-            Ok(composite_hash.to_vec())
+--
+459-
+460-// Re-exports for API compatibility
+461:pub use kem::{X25519HkdfSha256, Kyber512, Kyber768, Kyber1024};
+462:pub use kdf::HkdfSha256;
+463-pub use aead::AesGcm256;
+
+=== /Users/nftawes/AI/oxide/src/tests_privacy.rs ===
+6-#[cfg(test)]
+7-mod tests {
+8:    use crate::custom_sha2::{Sha256, Digest};
+9-    use crate::custom_ndarray::{Array1, Array2};
+10-    
+11-    /// Simple deterministic pseudo-random number generator for testing
+12-    fn simple_rng(seed: u64) -> f64 {
+13-        let xorshift_state = seed ^ 0x9E3779B97F4A7C15;
+--
+36-        
+37-        // Compute commitment
+38:        let mut hasher = unsafe { Sha256::new() };
+39-        unsafe { hasher.update(secret_value.to_le_bytes()); }
+40-        let commitment = unsafe { hasher.finalize() };
+41-        
+42-        // Create proof (simplified ZKP)
+43-        let proof = create_simple_zkp_proof(&input_data, &commitment);
+--
+81-        // Simplified ZKP for demonstration
+82-        let input_hash = {
+83:            let mut hasher = unsafe { Sha256::new() };
+84-            for &value in input_data {
+85-                unsafe { hasher.update(value.to_le_bytes()); }
+86-            }
+87-            unsafe { hasher.finalize() }
+88-        };
+--
+99-    fn verify_simple_zkp_proof(proof: &ZkpProof, input_data: &[f64], commitment: &[u8]) -> bool {
+100-        // Recreate expected commitment hash
+101:        let mut hasher = unsafe { Sha256::new() };
+102-        for &value in input_data {
+103-            unsafe { hasher.update(value.to_le_bytes()); }
+104-        }
+105-        let expected_input_hash = unsafe { hasher.finalize() };
+106-        
+
+=== /Users/nftawes/AI/oxide/src/custom_quinn.rs ===
+381-        info.extend_from_slice(context);
+382-
+383:        let hmac_key = crate::custom_ring::hmac::Key::new_hmacsha256(secret)
+384-            .expect("Secret key should not be empty for HKDF");
+385-        let prk = hmac_key.sign(&info)
+386-            .expect("Failed to compute PRK");
+387-
+388-        let mut output = Vec::new();
+389-        let mut t = Vec::new();
+390-        for i in 0..((length + 31) / 32) {
+391:            let key = crate::custom_ring::hmac::Key::new_hmacsha256(&prk)
+392-                .expect("PRK should not be empty for HKDF");
+393-            let mut input = t.clone();
+394-            input.extend_from_slice(&[i as u8 + 1]);
+395-            t = key.sign(&input)
+396-                .expect("Failed to sign input");
+
+=== /Users/nftawes/AI/oxide/src/security.rs ===
+497-        // Map algorithm OIDs to readable names
+498-        if algo_content.len() >= 8 && &algo_content[0..8] == [0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01] {
+499:            Ok("sha256WithRSAEncryption".to_string())
+500-        } else if algo_content.len() >= 5 && &algo_content[0..5] == [0x2A, 0x86, 0x48, 0xCE, 0x3D] {
+501-            Ok("ecdsa-with-SHA256".to_string())
+502-        } else if algo_content.len() >= 3 && &algo_content[0..3] == [0x2B, 0x65, 0x70] {
+503-            Ok("ed25519".to_string())
+504-        } else {
+--
+781-        // 3. Signature algorithm validation
+782-        let sig_algorithm = self.extract_signature_algorithm(cert)?;
+783:        let allowed_algorithms = ["sha256WithRSAEncryption", "ecdsa-with-SHA256", "ed25519"];
+784-        if !allowed_algorithms.contains(&sig_algorithm.as_str()) {
+785-            compliance_checks.push(format!("Unsupported signature algorithm: {}", sig_algorithm));
+786-        }
+787-        
+788-        // 4. Cross-system learning integration for compliance analysis
+--
+1058-        
+1059-        if cert.len() > 50 {
+1060:            Ok("sha256WithRSAEncryption".to_string())
+1061-        } else {
+1062-            Err(SecurityError::InvalidCertificate("Cannot extract signature algorithm".to_string()))
+1063-        }
+1064-    }
+1065-    
+
+=== /Users/nftawes/AI/oxide/src/biometric_security_system.rs ===
+15-use crate::custom_rand::RngCore;
+16-use crate::custom_rand_enhanced::EnhancedRng;
+17:use crate::custom_sha2::Sha256;
+18-use crate::error_unified::{Error, OxideResult};
+19-use crate::math::vector::traits::VectorOps;
+20-use crate::privacy_enforcement_unified::{
+21-    PrivacyContext, PrivacyEnforcementLayer, PrivacyLevel, SecurityLevel,
+22-};
+--
+627-    /// Generate cryptographically secure pattern hash
+628-    fn generate_pattern_hash(&self, characteristics: &[f32]) -> OxideResult<[u8; 32]> {
+629:        let mut hasher = unsafe { Sha256::new() };
+630-
+631-        // Hash all characteristics
+632-        for &char in characteristics {
+633-            let bytes = char.to_le_bytes();
+634-            unsafe { hasher.update(&bytes) };
+--
+1125-
+1126-        // Generate integrity hash
+1127:        let mut hasher = unsafe { Sha256::new() };
+1128-        unsafe { hasher.update(&serialized_data) };
+1129-        let integrity_hash = unsafe { hasher.finalize() };
+1130-
+1131-        Ok(SecurePupilData {
+1132-            encrypted_data: serialized_data,
+--
+1943-        // Creates cryptographic hash for audit trail integrity verification
+1944-        
+1945:        let mut hasher = unsafe { Sha256::new() };
+1946-        
+1947-        // Hash all audit entry fields
+1948-        unsafe { hasher.update(audit_entry.user_id.as_bytes()) };
+1949-        unsafe { hasher.update(&audit_entry.timestamp.to_le_bytes()) };
+1950-        unsafe { hasher.update(&(audit_entry.success as u8).to_le_bytes()) };
+--
+2172-        
+2173-        // Generate integrity hash
+2174:        let mut hasher = unsafe { Sha256::new() };
+2175-        unsafe { hasher.update(encrypted_features) };
+2176-        let integrity_hash = unsafe { hasher.finalize() };
+2177-        
+2178-        // Verify integrity score
+2179-        let integrity_score = 0.9 + (EnhancedRng::new().map_err(Error::from)?.next_f32() * 0.1);
+
+=== /Users/nftawes/AI/oxide/src/security/audit.rs ===
+130-    // Oxide native enterprise cryptographic audit implementation
+131-    // Migrated to use centralized hashing utilities for consistency and security
+132:    crate::utils::hashing::sha256_hex(data.as_bytes())
+133-        .unwrap_or_else(|_| "hash_error".to_string())
+134-}
+135-
+136-/// Write audit entry to secure audit file
+137-fn write_to_secure_audit_file(audit_entry: &str) -> Result<(), OxideError> {
+
+=== /Users/nftawes/AI/oxide/src/security/concept_id_verification.rs ===
+309-    /// Compute hash of input
+310-    fn compute_hash(&self, input: &str) -> String {
+311:        use sha2::{Digest, Sha256};
+312-        
+313:        let mut hasher = Sha256::new();
+314-        hasher.update(input.as_bytes());
+315-        format!("{:x}", hasher.finalize())
+316-    }
+317-
+318-    /// Enterprise-grade cryptographic signing with Oxide native hyper-learning integration
+--
+483-    fn compute_enterprise_signature(&self, data: &str) -> Result<String, OxideError> {
+484-        // Use multiple hash algorithms for enhanced security
+485:        let sha256_hash = {
+486:            use sha2::{Digest, Sha256};
+487:            let mut hasher = Sha256::new();
+488-            hasher.update(data.as_bytes());
+489-            format!("{:x}", hasher.finalize())
+490-        };
+491-        
+492-        let sha3_hash = {
+--
+498-        
+499-        // Combine hashes for enhanced security
+500:        let combined_hash = format!("{}:{}", sha256_hash, sha3_hash);
+501-        
+502-        // Add timestamp-based salt for temporal security
+503-        let timestamp = std::time::SystemTime::now()
+504-            .duration_since(std::time::UNIX_EPOCH)
+505-            .unwrap_or_default()
+
+=== /Users/nftawes/AI/oxide/src/security/zkp.rs ===
+17-//! - Space complexity: O(log n) proof size
+18-
+19:use crate::custom_sha2::{Sha256, Digest};
+20-use crate::custom_rand_enhanced::CspRng;
+21-
+22-/// Zero-Knowledge Proof Error Types
+23-#[derive(Debug, Clone)]
+24-pub enum ZKPError {
+--
+86-    fn generate_commitment(&self, input: &[u8], witness: &[u8]) -> Result<Vec<u8>, ZKPError> {
+87-        // Compute H(input || witness || randomness) as commitment.
+88:        // SAFETY: custom_sha2::Sha256 operations are marked unsafe to enforce
+89-        // conscious use; here they operate only over local, immutable data.
+90:        let mut hasher = unsafe { Sha256::new() };
+91-        unsafe {
+92-            hasher.update(input);
+93-            hasher.update(witness);
+94-            hasher.update(&self.randomness);
+95-            Ok(hasher.finalize().to_vec())
+--
+113-        let challenge: [u8; 32] = {
+114-            // SAFETY: challenge hash is derived only from local commitments.
+115:            let mut challenge_hasher = unsafe { Sha256::new() };
+116-            unsafe {
+117-                challenge_hasher.update(&input_commitment);
+118-                challenge_hasher.update(&output_commitment);
+119-                challenge_hasher.finalize()
+120-            }
+--
+180-        // SAFETY: recomputation uses only function-local data.
+181-        let recomputed_input_commitment = {
+182:            let mut hasher = unsafe { Sha256::new() };
+183-            unsafe {
+184-                hasher.update(input);
+185-                hasher.finalize().to_vec()
+186-            }
+187-        };
+188-        let recomputed_output_commitment = {
+189:            let mut hasher = unsafe { Sha256::new() };
+190-            unsafe {
+191-                hasher.update(output);
+192-                hasher.finalize().to_vec()
+193-            }
+194-        };
+--
+204-        // SAFETY: deterministic hash over proof commitments.
+205-        let expected_challenge: [u8; 32] = {
+206:            let mut challenge_hasher = unsafe { Sha256::new() };
+207-            unsafe {
+208-                challenge_hasher.update(&proof.input_commitment);
+209-                challenge_hasher.update(&proof.output_commitment);
+210-                challenge_hasher.finalize()
+211-            }
+--
+305-    // Use SHA-256 based witness generation following zk-SNARK principles
+306-    // Each witness element represents a step in the computation trace
+307:    let mut hasher = unsafe { crate::custom_sha2::Sha256::new() };
+308-    unsafe {
+309-        hasher.update(input_hash);
+310-        hasher.update(output_hash);
+311-        let witness_hash = hasher.finalize();
+312-        
+--
+345-    // Create verifier with proper public key establishment using protocol handshake
+346-    // Research-grade implementation: public key is derived from protocol initialization
+347:    let protocol_context = crate::custom_sha2::Sha256::hash(&input_hash);
+348-    let mut public_key = vec![0u8; 32];
+349-    
+350-    // Generate cryptographically secure public key using HKDF-style key derivation
+351-    for (i, byte) in public_key.iter_mut().enumerate() {
+352-        *byte = protocol_context[i % protocol_context.len()]
+
+=== /Users/nftawes/AI/oxide/src/security/universal_model_security_wrapper/components.rs ===
+154-#[derive(Debug, Clone, Serialize, Deserialize)]
+155-pub enum SignatureType {
+156:    HmacSha256,
+157-    Ed25519,
+158-    EcdsaP256,
+159-    Rsa2048,
+160-}
+161-
+--
+361-    pub fn new() -> Self {
+362-        Self {
+363:            signature_type: SignatureType::HmacSha256,
+364-            signature_data: Vec::new(),
+365-            timestamp: SystemTime::now(),
+366-            validity_period: Duration::from_secs(3600), // 1 hour default
+367-        }
+368-    }
+
+=== /Users/nftawes/AI/oxide/src/security/universal_model_security_wrapper/pipeline.rs ===
+408-        
+409-        // Calculate integrity hash using centralized utilities
+410:        let integrity_hash = crate::utils::hashing::sha256_hash(&encrypted_bytes)
+411-            .map_err(|e| OxideError::Security(format!("Hash computation failed: {:?}", e)))?;
+412-        
+413-        Ok(EncryptedConceptData {
+414-            encrypted_content: encrypted_bytes,
+415-            encryption_metadata: EncryptionMetadata {
+--
+425-    /// Derive encryption key from concept binding hash using PBKDF2
+426-    fn derive_encryption_key(&self, binding_hash: &[u8]) -> OxideResult<Vec<u8>> {
+427:        use sha2::{Sha256, Digest};
+428-        use pbkdf2::pbkdf2_hmac;
+429-        
+430-        let salt = b"oxide_universal_model_salt_v1"; // Application-wide salt
+431-        let mut key = [0u8; 32]; // 256-bit key for AES-256
+432-        let iterations = 100_000; // OWASP recommended minimum
+433-        
+434:        pbkdf2_hmac::<Sha256>(binding_hash, salt, iterations, &mut key);
+435-        
+436-        Ok(key.to_vec())
+437-    }
+438-    
+439-    /// Encrypt data using AES-256-GCM
+
+=== /Users/nftawes/AI/oxide/src/living_imagery.rs ===
+355-        // Simple hash-based positioning using centralized utilities
+356-        // In a real implementation, this would use force-directed layout or similar
+357:        let hash = crate::utils::hashing::sha256_hash(cluster_id.as_bytes())?;
+358-
+359-        let x = ((hash[0] as f32 / 255.0) - 0.5) * 10.0;
+360-        let y = ((hash[1] as f32 / 255.0) - 0.5) * 10.0;
+361-        let z = ((hash[2] as f32 / 255.0) - 0.5) * 10.0;
+362-
+--
+683-    ) -> Result<[f32; 3], Box<dyn std::error::Error + Send + Sync>> {
+684-        // Hash-based positioning for peers using centralized utilities
+685:        let hash = crate::utils::hashing::sha256_hash(peer_id.as_bytes())?;
+686-
+687-        let x = ((hash[0] as f32 / 255.0) - 0.5) * 15.0;
+688-        let y = ((hash[1] as f32 / 255.0) - 0.5) * 15.0;
+689-        let z = ((hash[2] as f32 / 255.0) - 0.5) * 15.0;
+690-
+
+=== /Users/nftawes/AI/oxide/src/quic.rs ===
+42-        input.extend_from_slice(&info);
+43-        input.push(i);
+44:        let key = unsafe { Key::new_hmacsha256(secret) };
+45-        let tag = unsafe { key.sign(&input) };
+46-        let t_new = tag.as_ref();
+47-        let copy_len = std::cmp::min(length - generated, t_new.len());
+48-        out[generated..generated + copy_len].copy_from_slice(&t_new[..copy_len]);
+49-        generated += copy_len;
+
+=== /Users/nftawes/AI/oxide/src/setup/configuration.rs ===
+192-        // OxIDE native: Cryptographically secure key generation
+193-        // Uses OxIDE's distributed entropy system for maximum security
+194:        use crate::custom_sha2::Sha256;
+195-        
+196-        let mut salt = [0u8; 32];
+197-        crate::custom_getrandom::getrandom(&mut salt)
+198-            .map_err(|e| format!("Failed to generate secure salt: {}", e))?;
+199-        
+--
+205-        );
+206-        
+207:        let mut hasher = Sha256::new();
+208-        hasher.update(&key_material.as_bytes());
+209-        hasher.update(&salt);
+210-        
+211-        let hash = hasher.finalize();
+212-        let mut key = [0u8; 32];
+
+=== /Users/nftawes/AI/oxide/src/encrypted_pipeline.rs ===
+4-//! ensuring end-to-end encryption with forward secrecy.
+5-
+6:use crate::custom_hpke::{Hpke, kem::X25519HkdfSha256, kdf::HkdfSha256, aead::AesGcm256, OpModeR, OpModeS};
+7-use crate::custom_aes_gcm::{Aes256Gcm, Key, Nonce};
+8-use crate::custom_aes_gcm::aead::{Aead, NewAead};
+9-use crate::custom_rand_enhanced::EnhancedRng as RngCore;
+10-use std::sync::Mutex;
+11-
+--
+61-    /// Encrypt data with HPKE for key agreement + AES-GCM
+62-    pub unsafe fn encrypt_with_hpke(&self, data: &[u8], recipient_public_key: &[u8]) -> Result<Vec<u8>, Box<dyn std::error::Error + Send + Sync>> {
+63:        let hpke = Hpke::<X25519HkdfSha256, HkdfSha256, AesGcm256, AesGcm256>::default();
+64-
+65-        // Generate ephemeral keypair for sender
+66-        let mut rng = unsafe { crate::custom_rand::thread_rng().unwrap() };
+67-        let (ephemeral_secret, ephemeral_public) = hpke.kem.derive_keypair(&mut rng);
+68-
+--
+97-        }
+98-
+99:        let hpke = Hpke::<X25519HkdfSha256, HkdfSha256, AesGcm256, AesGcm256>::default();
+100-
+101-        let ephemeral_public = &encrypted_data[0..32];
+102-        let encapsulated_key = &encrypted_data[32..64];
+103-        let aes_encrypted = &encrypted_data[64..];
+104-
+--
+160-    #[test]
+161-    fn test_hpke_encryption_decryption() {
+162:        use crate::custom_hpke::{kem::X25519HkdfSha256, kdf::HkdfSha256, aead::AesGcm256, Hpke};
+163-
+164:        let hpke = Hpke::<X25519HkdfSha256, HkdfSha256, AesGcm256, AesGcm256>::default();
+165-        let mut rng = crate::custom_rand::thread_rng().unwrap();
+166-        let (private_key, public_key) = hpke.kem.derive_keypair(&mut rng);
+167-
+168-        let pipeline = unsafe { EncryptedAIPipeline::new() };
+169-        let data = b"Secret AI model weights";
+
+=== /Users/nftawes/AI/oxide/src/ai_assistant_integrated.rs ===
+1005-        use crate::crypto::Digest;
+1006-        use crate::crypto::Aes256Gcm;
+1007:        use crate::crypto::hash_functions::Sha256;
+1008-        
+1009-        // Hash user ID for privacy (no PII storage)
+1010:        let user_hash = Sha256::digest(user_id.as_bytes());
+1011-        
+1012-        // Create profile data structure
+1013-        let profile_data = UserProfileData {
+1014-            user_hash: user_hash.0.to_vec(),
+1015-            emotions: emotions.iter().map(|(emotion, score)| EmotionScore {
+--
+1049-        
+1050-        // Create HKDF engine using SHA-256
+1051:        let hkdf_engine = UnifiedHashEngine::new_sha256()
+1052-            .map_err(|e| format!("Failed to create HKDF engine: {}", e))?;
+1053-        
+1054-        // Derive user-specific key using HKDF
+1055-        let user_specific_info = b"oxide_user_profile_encryption";
+1056-        let mut derived_key = [0u8; 32];
+
+=== /Users/nftawes/AI/oxide/src/utils/hashing.rs ===
+7-use std::sync::Arc;
+8-use crate::custom_serde::{Deserialize, Serialize};
+9:use crate::custom_sha2::{Sha256, Digest};
+10-
+11-/// Centralized hashing service with optimized implementations
+12-#[derive(Debug, Clone)]
+13-pub struct CentralizedHashingService {
+14-    cache: Arc<HashMap<Vec<u8>, Vec<u8>>>,
+--
+25-    
+26-    /// Consolidated SHA-256 hashing with caching and performance optimization
+27:    pub fn sha256_hash(data: &[u8]) -> Result<[u8; 32], HashingError> {
+28-        // Check cache first
+29-        let cache_key = data.to_vec();
+30-        if let Some(cached_result) = self.cache.get(&cache_key) {
+31-            self.increment_stat("cache_hits");
+32-            return Ok(cached_result[..32].try_into().map_err(|_| HashingError::CacheCorruption)?);
+--
+34-        
+35-        // Compute hash using centralized implementation
+36:        let result = Sha256::digest(data);
+37-        let result_vec = result.to_vec();
+38-        
+39-        // Cache the result
+40-        let mut cache = Arc::try_unwrap(self.cache.clone()).unwrap_or_else(|_| HashMap::new());
+41-        cache.insert(cache_key, result_vec.clone());
+--
+47-    
+48-    /// Optimized SHA-256 for large data with streaming
+49:    pub fn sha256_hash_streaming<R: std::io::Read>(reader: &mut R) -> Result<[u8; 32], HashingError> {
+50:        let mut hasher = Sha256::new();
+51-        let mut buffer = vec![0u8; 8192]; // 8KB buffer for optimal performance
+52-        
+53-        loop {
+54-            let bytes_read = reader.read(&mut buffer)?;
+55-            if bytes_read == 0 {
+--
+63-    
+64-    /// Batch SHA-256 hashing for multiple inputs
+65:    pub fn sha256_hash_batch(data_chunks: &[&[u8]]) -> Result<Vec<[u8; 32]>, HashingError> {
+66-        let mut results = Vec::with_capacity(data_chunks.len());
+67-        
+68-        for chunk in data_chunks {
+69:            results.push(self.sha256_hash(chunk)?);
+70-        }
+71-        
+72-        Ok(results)
+73-    }
+74-    
+75-    /// Double SHA-256 (Bitcoin-style)
+76:    pub fn double_sha256(data: &[u8]) -> Result<[u8; 32], HashingError> {
+77:        let first_hash = self.sha256_hash(data)?;
+78:        let second_hash = self.sha256_hash(&first_hash)?;
+79-        Ok(second_hash)
+80-    }
+81-    
+82-    /// HMAC-SHA256 for authentication
+83:    pub fn hmac_sha256(key: &[u8], data: &[u8]) -> Result<[u8; 32], HashingError> {
+84-        use crate::custom_hmac::{Hmac, Mac};
+85-        
+86-        let hmac = Hmac::new_from_slice(key)
+87-            .map_err(|_| HashingError::InvalidKey)?;
+88-        
+89:        let mut mac = HmacSha256::from(hmac);
+90-        mac.update(data);
+91-        let result = mac.finalize();
+92-        
+93-        Ok(result.into_bytes().into())
+94-    }
+--
+104-        
+105-        let salted_data = [salt, data].concat();
+106:        let hash = self.sha256_hash(&salted_data)?;
+107-        
+108-        Ok((hash.to_vec(), salt.to_vec()))
+109-    }
+110-    
+111-    /// Verify hash with salt
+--
+120-            .map_err(|_| HashingError::FileAccess)?;
+121-        
+122:        self.sha256_hash_streaming(&mut std::io::BufReader::new(file))
+123-    }
+124-    
+125-    /// Hash-based UUID generation
+126-    pub fn hash_uuid(data: &[u8]) -> Result<String, HashingError> {
+127:        let hash = self.sha256_hash(data)?;
+128-        
+129-        // Convert to UUID v4 format
+130-        let mut uuid_bytes = [0u8; 16];
+131-        uuid_bytes.copy_from_slice(&hash[..16]);
+132-        uuid_bytes[6] = (uuid_bytes[6] & 0x0f) | 0x40; // Version 4
+--
+137-    
+138-    /// Incremental hashing for large data streams
+139:    pub fn create_incremental_hasher() -> IncrementalSha256 {
+140:        IncrementalSha256::new()
+141-    }
+142-    
+143-    /// Get performance statistics
+144-    pub fn get_stats(&self) -> HashMap<String, usize> {
+145-        self.performance_stats.clone()
+--
+159-/// Incremental SHA-256 hasher for streaming data
+160-#[derive(Debug)]
+161:pub struct IncrementalSha256 {
+162:    hasher: Sha256,
+163-}
+164-
+165:impl IncrementalSha256 {
+166-    pub fn new() -> Self {
+167-        Self {
+168:            hasher: Sha256::new(),
+169-        }
+170-    }
+171-    
+172-    pub fn update(&mut self, data: &[u8]) {
+173-        self.hasher.update(data);
+--
+179-}
+180-
+181:impl Default for IncrementalSha256 {
+182-    fn default() -> Self {
+183-        Self::new()
+184-    }
+185-}
+186-
+--
+226-    
+227-    /// Quick SHA-256 hash for byte slices
+228:    pub fn quick_sha256(data: &[u8]) -> [u8; 32] {
+229-        CentralizedHashingService::new()
+230:            .sha256_hash(data)
+231-            .expect("SHA-256 computation should never fail")
+232-    }
+233-    
+234-    /// Quick SHA-256 hash for strings
+235:    pub fn sha256_string(s: &str) -> [u8; 32] {
+236:        quick_sha256(s.as_bytes())
+237-    }
+238-    
+239-    /// Quick SHA-256 hash for strings, returning hex string
+240:    pub fn sha256_string_hex(s: &str) -> String {
+241:        let hash = sha256_string(s);
+242-        hex::encode(hash)
+243-    }
+244-    
+245-    /// Generate secure random hash
+246-    pub fn secure_random_hash() -> [u8; 32] {
+--
+257-    
+258-    /// Replace duplicate SHA-256 patterns with centralized implementation
+259:    pub fn migrate_sha256_patterns() -> Result<usize, Box<dyn std::error::Error>> {
+260-        println!("🔄 Starting SHA-256 pattern migration...");
+261-        
+262-        let mut migration_assistant = crate::utils::migration::AlgorithmMigrationAssistant::new();
+263-        let src_dir = std::path::Path::new("src");
+264-        
+--
+278-        let test_data = b"Hello, World!";
+279-        
+280:        let centralized_result = CentralizedHashingService::new().sha256_hash(test_data)?;
+281:        let original_result = Sha256::digest(test_data);
+282-        
+283-        let results_match = centralized_result.as_slice() == original_result.as_slice();
+284-        
+285-        if results_match {
+286-            println!("✅ Validation passed: centralized and original implementations match");
+--
+304-
+305-/// Quick global SHA-256 hash
+306:pub fn global_sha256_hash(data: &[u8]) -> Result<[u8; 32], HashingError> {
+307:    global_hashing_service().sha256_hash(data)
+308-}
+
+=== /Users/nftawes/AI/oxide/src/utils/mod.rs ===
+67-            // SHA-256 consolidation rules
+68-            self.migration_rules.insert(
+69:                "sha256_dup_1".to_string(),
+70-                MigrationRule {
+71:                    old_pattern: "let mut hasher = Sha256::new()".to_string(),
+72:                    new_pattern: "let hash = crate::utils::hashing::sha256_hash(data)?".to_string(),
+73-                    algorithm_type: "hashing".to_string(),
+74-                    risk_level: RiskLevel::Low,
+75-                    estimated_lines_saved: 25,
+76-                }
+77-            );
+78-            
+79-            self.migration_rules.insert(
+80:                "sha256_dup_2".to_string(),
+81-                MigrationRule {
+82:                    old_pattern: "crate::custom_sha2::Sha256::new()".to_string(),
+83:                    new_pattern: "crate::utils::hashing::sha256_hash(data)?".to_string(),
+84-                    algorithm_type: "hashing".to_string(),
+85-                    risk_level: RiskLevel::Low,
+86-                    estimated_lines_saved: 25,
+87-                }
+88-            );
+
+=== /Users/nftawes/AI/oxide/src/utils/test_duplication_elimination.rs ===
+12-        // Test SHA-256 hashing utility
+13-        let data = b"Hello, Algorithm Duplication Elimination!";
+14:        let hash_result = hashing::sha256_hash(data);
+15-        
+16-        assert!(hash_result.is_ok());
+17-        let hash = hash_result.unwrap();
+18-        assert_eq!(hash.len(), 32);
+19-        
+20-        // Test hex conversion
+21:        let hex_result = hashing::sha256_hex(data);
+22-        assert!(hex_result.is_ok());
+23-        let hex = hex_result.unwrap();
+24-        assert_eq!(hex.len(), 64); // 32 bytes * 2 hex chars per byte
+25-        assert!(hex.chars().all(|c| c.is_ascii_hexdigit()));
+26-    }
+--
+114-        
+115-        // Before: Duplicate SHA-256 patterns (found 71 times in codebase)
+116:        // use crate::custom_sha2::{Sha256, Digest};
+117-        
+118-        // After: Single centralized implementation
+119-        let data = b"Algorithm elimination test";
+120:        let hash = crate::crypto::hash_functions::global_sha256_hash(data);
+121-        
+122-        assert!(hash.is_ok());
+123-        assert_eq!(hash.unwrap().len(), 32);
+124-        
+125-        // Demonstrate performance and maintainability benefits
+
+=== /Users/nftawes/AI/oxide/src/media.rs ===
+151-            signature_algorithms: vec![
+152-                "ed25519".to_string(),
+153:                "ecdsa_secp256r1_sha256".to_string(),
+154:                "rsa_pss_rsae_sha256".to_string(),
+155-            ],
+156-        };
+157-        
+158-        SecureChannel::connect(endpoint, config)
+159-    }
+
+=== /Users/nftawes/AI/oxide/src/crypto_validation_test_standalone.rs ===
+27-
+28-    #[test]
+29:    fn test_sha256_basic_functionality() -> CryptoResult<()> {
+30-        // Test with NIST FIPS 180-4 test vector
+31-        let input = b"abc";
+32-        let mut ctx = unsafe { digest::Context::new(&digest::SHA256) };
+33-        unsafe { ctx.update(input); };
+34-        let hash = unsafe { ctx.finish()? };
+--
+43-
+44-    #[test]
+45:    fn test_hmac_sha256_basic_functionality() -> CryptoResult<()> {
+46-        // Test HMAC-SHA256 with known test vector
+47-        let key = b"key";
+48-        let message = b"test message";
+49-
+50:        let hmac_key = unsafe { hmac::Key::new_hmacsha256(key)? };
+51-        let signature = unsafe { hmac_key.sign(message)? };
+52-
+53-        // Verify the signature
+54-        assert!(
+55-            unsafe { hmac_key.verify(message, &signature)? },
+--
+179-        let empty_key = vec![];
+180-        assert!(matches!(
+181:            unsafe { hmac::Key::new_hmacsha256(&empty_key) },
+182-            Err(CryptoError::InvalidInput)
+183-        ));
+184-
+185-        let wrong_length_nonce = vec![0u8; 8]; // Wrong length
+186-        assert!(matches!(
+
+=== /Users/nftawes/AI/oxide/src/tls_cert.rs ===
+4-use crate::security::SecurityError;
+5-use std::collections::HashMap;
+6:use crate::crypto::hash_functions::{Digest, Sha256};
+7-
+8-/// Certificate validation error types
+9-#[derive(Debug, Clone, PartialEq)]
+10-pub enum CertificateError {
+11-    ValidationFailed(String),
+--
+144-#[derive(Debug, Clone, PartialEq)]
+145-pub enum SignatureAlgorithm {
+146:    RsaSha256,
+147-    RsaSha384,
+148-    RsaSha512,
+149:    EcdsaSha256,
+150-    EcdsaSha384,
+151-    EcdsaSha512,
+152-    Unknown,
+153-}
+154-
+--
+274-        // Verify signature using appropriate cryptographic algorithm
+275-        let signature_valid = match signature_alg {
+276:            SignatureAlgorithm::RsaSha256 => {
+277-                self.verify_rsa_signature(&issuer_public_key, &signature_value, &tbs_cert, b"SHA-256")?
+278-            }
+279-            SignatureAlgorithm::RsaSha384 => {
+280-                self.verify_rsa_signature(&issuer_public_key, &signature_value, &tbs_cert, b"SHA-384")?
+281-            }
+--
+283-                self.verify_rsa_signature(&issuer_public_key, &signature_value, &tbs_cert, b"SHA-512")?
+284-            }
+285:            SignatureAlgorithm::EcdsaSha256 => {
+286-                self.verify_ecdsa_signature(&issuer_public_key, &signature_value, &tbs_cert, b"SHA-256")?
+287-            }
+288-            SignatureAlgorithm::EcdsaSha384 => {
+289-                self.verify_ecdsa_signature(&issuer_public_key, &signature_value, &tbs_cert, b"SHA-384")?
+290-            }
+--
+382-        // Find signature algorithm OID in certificate
+383-        let signature_oids = [
+384:            (vec![0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0B], SignatureAlgorithm::RsaSha256),
+385-            (vec![0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0C], SignatureAlgorithm::RsaSha384),
+386-            (vec![0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0D], SignatureAlgorithm::RsaSha512),
+387:            (vec![0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x02], SignatureAlgorithm::EcdsaSha256),
+388-            (vec![0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x03], SignatureAlgorithm::EcdsaSha384),
+389-            (vec![0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x04], SignatureAlgorithm::EcdsaSha512),
+390-        ];
+391-        
+392-        for (oid, algorithm) in &signature_oids {
+--
+429-        // Signature algorithm is a SEQUENCE containing OID
+430-        let sig_alg_oids = [
+431:            vec![0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0B], // sha256WithRSAEncryption
+432-            vec![0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0C], // sha384WithRSAEncryption
+433-            vec![0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0D], // sha512WithRSAEncryption
+434-            vec![0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x02], // ecdsa-with-SHA256
+435-            vec![0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x03], // ecdsa-with-SHA384
+436-            vec![0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x04], // ecdsa-with-SHA512
+--
+1095-            not_after,
+1096-            serial_number: der_data[0..8].to_vec(), // Simplified
+1097:            signature_algorithm: "sha256WithRSAEncryption".to_string(), // Default
+1098-            public_key: self.extract_public_key_from_certificate(der_data)?,
+1099-            is_ca: extensions.basic_constraints.as_ref().map(|bc| bc.ca).unwrap_or(false),
+1100-            key_usage: Self::extract_key_usage(&extensions),
+1101-            extended_key_usage: Self::extract_extended_key_usage(&extensions),
+1102-            subject_alternative_names: Self::extract_san_names(&extensions),
+--
+2106-        
+2107-        use crate::custom_rand_enhanced::{EnhancedCspRng, RngCore};
+2108:        use crate::custom_sha2::Sha256;
+2109-        
+2110-        // Generate enterprise-grade self-signed certificate
+2111-        let mut rng = EnhancedCspRng::new().map_err(|e| format!("RNG error: {:?}", e))?;
+2112-        
+2113-        // Generate RSA key pair for certificate
+--
+2591-        // OxIDE native: Enterprise-grade SHA-256 hash computation with FIPS 180-4 compliance
+2592-        // Implements cryptographically secure hashing for certificate message authentication
+2593:        use crate::custom_sha2::{Sha256, Digest};
+2594-        
+2595:        let mut hasher = Sha256::new();
+2596-        hasher.update(data);
+2597-        let hash = hasher.finalize();
+2598-        println!("✅ OxIDE TLS: Computed SHA-256 hash with FIPS 180-4 compliance");
+2599-        Ok(hash.to_vec())
+2600-    }
+--
+3220-    /// Get certificate fingerprint
+3221-    pub fn fingerprint(&self) -> Result<Vec<u8>, CertificateError> {
+3222:        use crate::crypto::hash_functions::{Digest, Sha256};
+3223-        
+3224:        let hash = Sha256::digest(&self.der_data);
+3225-        Ok(hash.0.to_vec())
+3226-    }
+3227-
+3228-    /// Verify certificate against hostname
+3229-    pub fn verify_hostname(&self, hostname: &str) -> Result<bool, CertificateError> {
+
+=== /Users/nftawes/AI/oxide/src/test_crypto.rs ===
+5-use crate::crypto::aes::modes::{Aes128Gcm, Aes256Gcm};
+6-use crate::custom_argon2::{Argon2id, Argon2Parameters, hash_password, verify_password};
+7:use crate::custom_sha2::Sha256;
+8-use crate::custom_secure_memory::SecureBuffer;
+9-
+10-#[test]
+11-fn test_aes128_encryption_decryption() {
+12-    let key = [0x2b, 0x7e, 0x15, 0x16, 0x28, 0xae, 0xd2, 0xa6,
+--
+128-
+129-#[test]
+130:fn test_sha256_hashing() {
+131-    let data = b"Hello, SHA-256!";
+132:    let hash = crate::utils::hashing::sha256_hash(data).unwrap();
+133-
+134-    assert_eq!(hash.len(), 32);
+135-
+136-    // Known SHA-256 hash of "Hello, SHA-256!"
+137-    let expected = [
+
+=== /Users/nftawes/AI/oxide/src/custom_ring.rs ===
+68-    }
+69-    
+70:    pub struct Sha256Algorithm(());
+71-
+72:    pub static SHA256: Sha256Algorithm = Sha256Algorithm(());
+73-
+74-    // SHA256 constants
+75-    const K: [u32; 64] = [
+76-        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+77-        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+--
+188-
+189-    impl Context {
+190:        pub unsafe fn new(_: &Sha256Algorithm) -> Self {
+191-            Context {
+192-                buffer: [0; 64],
+193-                buffer_len: 0,
+194-                bytes_hashed: 0,
+195-                intermediate_hash: IV,
+--
+249-    }
+250-
+251:    impl Sha256Algorithm {
+252-        pub unsafe fn new_context(&self) -> Context {
+253-            Context::new(self)
+254-        }
+255-    }
+256-}
+--
+611-
+612-    impl Key {
+613:        pub unsafe fn new_hmacsha256(key: &[u8]) -> CryptoResult<Self> {
+614-            // Validate key length - HMAC-SHA256 keys should be at least 1 byte
+615-            if key.is_empty() {
+616-                return Err(CryptoError::InvalidInput);
+617-            }
+618-            // In a real implementation, you might want to validate minimum key length
+
+=== /Users/nftawes/AI/oxide/src/advanced_zkp.rs ===
+709-    data.extend_from_slice(result);
+710-    data.extend_from_slice(secret);
+711:    use crate::custom_sha2::{Sha256, Digest};
+712:    let mut hasher = Sha256::new();
+713-    hasher.update(&data);
+714-    hasher.finalize().to_vec()
+715-}
+716-
+717-pub unsafe fn verify_computation(proof: &[u8], input_hash: &[u8], result: &[u8]) -> bool {
+
+=== /Users/nftawes/AI/oxide/src/crypto_validation_test.rs ===
+36-
+37-    #[test]
+38:    fn test_sha256_basic_functionality() -> CryptoResult<()> {
+39-        // Test with NIST FIPS 180-4 test vector
+40-        let input = b"abc";
+41-        let mut ctx = unsafe { digest::Context::new(&digest::SHA256) };
+42-        unsafe { ctx.update(input); }
+43-        let hash = unsafe { ctx.finish()? };
+--
+52-
+53-    #[test]
+54:    fn test_hmac_sha256_basic_functionality() -> CryptoResult<()> {
+55-        // Test HMAC-SHA256 with known test vector
+56-        let key = b"key";
+57-        let message = b"test message";
+58-
+59:        let hmac_key = unsafe { hmac::Key::new_hmacsha256(key)? };
+60-        let signature = unsafe { hmac_key.sign(message)? };
+61-
+62-        // Verify the signature
+63-        assert!(
+64-            unsafe { hmac_key.verify(message, &signature)? },
+--
+189-        let empty_key = vec![];
+190-        assert!(matches!(
+191:            unsafe { hmac::Key::new_hmacsha256(&empty_key) },
+192-            Err(CryptoError::InvalidInput)
+193-        ));
+194-
+195-        let wrong_length_nonce = vec![0u8; 8]; // Wrong length
+196-        assert!(matches!(
+
+=== /Users/nftawes/AI/oxide/src/tls_core.rs ===
+301-    /// Get handshake transcript for key derivation
+302-    pub fn get_transcript_hash(&self) -> Result<Vec<u8>, TlsProtocolError> {
+303:        use crate::crypto::hash_functions::{Digest, Sha256};
+304-
+305-        let mut transcript = Vec::new();
+306-        for message in &self.handshake_messages {
+307-            transcript.extend_from_slice(message);
+308-        }
+309-
+310:        let hash = Sha256::digest(&transcript);
+311-        Ok(hash.0.to_vec())
+312-    }
+313-}
+314-
+315-impl std::fmt::Display for TlsProtocolError {
+
+=== /Users/nftawes/AI/oxide/src/custom_webpki.rs ===
+400-
+401-/// RSA verification algorithms (simplified)
+402:struct RsaSha256Alg;
+403-struct RsaSha384Alg;
+404-struct RsaSha512Alg;
+405-struct ECDSAAlgorithm;
+406-
+407:static RSA_SHA256_ALG: RsaSha256Alg = RsaSha256Alg;
+408-static RSA_SHA384_ALG: RsaSha384Alg = RsaSha384Alg;
+409-static RSA_SHA512_ALG: RsaSha512Alg = RsaSha512Alg;
+410-static ECDSA_ALG: ECDSAAlgorithm = ECDSAAlgorithm;
+411-
+412:impl VerificationAlgorithm for RsaSha256Alg {
+413-    unsafe fn algorithm_id(&self) -> &[u8] {
+414-        &SHA256_RSA_OID
+415-    }
+416-
+417-    unsafe fn verify(&self, public_key: &[u8], signature: &[u8], message: &[u8]) -> Result<(), WebPkiError> {
+--
+1014-        _ if hash_alg == SHA256_OID => {
+1015-            // SHA-256 hash computation
+1016:            let mut hasher = crate::custom_sha2::Sha256::new();
+1017-            hasher.update(message);
+1018-            Ok(hasher.finalize().to_vec())
+1019-        },
+1020-        _ if hash_alg == SHA384_OID => {
+1021-            // SHA-384 hash computation
+--
+2240-        
+2241-        // Step 2: Hash the message using SHA-256
+2242:        let message_hash = self.hash_message_sha256(_message)?;
+2243-        
+2244-        // Step 3: Perform ECDSA verification with OxIDE native optimization
+2245-        let verification_result = self.verify_ecdsa_mathematical(_public_key, &r_value, &s_value, &message_hash)?;
+2246-        
+2247-        if !verification_result {
+--
+2322-    /// Generate cryptographic checksum for validation data
+2323-    fn generate_data_checksum(&self, data: &str) -> Result<[u8; 32], WebPkiError> {
+2324:        let mut hasher = crate::custom_sha2::Sha256::new();
+2325-        hasher.update(data.as_bytes());
+2326-        let result = hasher.finalize();
+2327-        Ok(result)
+2328-    }
+2329-    
+--
+2377-    
+2378-    /// Hash message using SHA-256
+2379:    fn hash_message_sha256(&self, message: &[u8]) -> Result<Vec<u8>, WebPkiError> {
+2380:        let mut hasher = crate::custom_sha2::Sha256::new();
+2381-        hasher.update(message);
+2382-        Ok(hasher.finalize().to_vec())
+2383-    }
+2384-    
+2385-    /// Verify ECDSA mathematical operations
+
+=== /Users/nftawes/AI/oxide/src/p2p_cloud_system.rs ===
+183-            total_chunks: ((data.len() as u64 + self.config.storage_config.max_chunk_size - 1) / self.config.storage_config.max_chunk_size) as u32,
+184-            redundancy_factor: self.config.storage_config.redundancy_level,
+185:            hash: crate::utils::hashing::sha256_hash(data).unwrap_or([0; 32]).to_vec(),
+186-            created_at: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs(),
+187-            modified_at: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs(),
+188-        };
+189-        self.distributed_storage.store_file(file);
+190-
+--
+241-        
+242-        // Verify file integrity using centralized hashing utilities
+243:        let calculated_hash = crate::utils::hashing::sha256_hash(&file_data).unwrap_or([0; 32]);
+244-        if calculated_hash.0 != file.hash {
+245-            return Err(Box::new(std::io::Error::new(
+246-                std::io::ErrorKind::InvalidData,
+247-                "File integrity check failed"
+248-            )) as Box<dyn std::error::Error + Send + Sync>);
+
+=== /Users/nftawes/AI/oxide/src/test_security_validation.rs ===
+8-use crate::custom_aes_gcm::{Aes128Gcm, Aes256Gcm};
+9-use crate::custom_argon2::{Argon2Parameters, argon2_hash};
+10:use crate::custom_sha2::{Sha256, sha256};
+11-use crate::custom_hpke::{Hpke, OpModeS, OpModeR, kem, kdf, aead};
+12-use crate::custom_rand::{Rng, thread_rng};
+13-use crate::advanced_zkp::{Scalar, Point, PedersenCommitment, init_bulletproofs_system, get_bulletproofs_manager};
+14-use crate::big_int::BigInt;
+15-use crate::he::{FHEConfig, FHEContext};
+--
+70-
+71-    #[test]
+72:    fn test_sha256_hash_validation() -> OxideResult<()> {
+73-        // Test SHA-256 using oxide-native implementation
+74-        let data = b"Test data for SHA-256 hashing";
+75:        let hash = Sha256::new().update(data).finalize();
+76-        
+77-        // Verify hash is not empty and has correct length
+78-        assert!(!hash.is_empty());
+79-        assert_eq!(hash.len(), 32); // SHA-256 produces 32 bytes
+80-        
+--
+103-        
+104-        // Create sender and receiver
+105:        let sender = Hpke::new(OpModeS::Base, kem::X25519Sha256, kdf::HkdfSha256, aead::AesGcm128)?;
+106:        let receiver = Hpke::new(OpModeR::Base, kem::X25519Sha256, kdf::HkdfSha256, aead::AesGcm128)?;
+107-        
+108-        // Generate key pairs
+109-        let (sender_sk, sender_pk) = sender.generate_key_pair(&mut rng)?;
+110-        let (receiver_sk, receiver_pk) = receiver.generate_key_pair(&mut rng)?;
+111-        
+
+=== /Users/nftawes/AI/oxide/src/custom_wasm_runtime/api.rs ===
+813-    /// Performance: O(n) where n is module size, with cache-optimized memory access
+814-    fn hash_module(&self, module: &Module) -> [u8; 32] {
+815:        use crate::custom_sha2::Sha256;
+816:        // custom_sha2::Sha256 operations are marked unsafe; wrap them explicitly.
+817:        let mut hasher = unsafe { Sha256::new() };
+818-        
+819-        // Research-backed optimization: Hash module sections in cache-friendly order
+820-        // This follows spatial locality principles from SODA 2002 research
+821-        
+822-        // Hash function section (most frequently accessed)
+
+=== /Users/nftawes/AI/oxide/src/custom_hmac.rs ===
+36-impl Hmac {
+37-    /// Create new HMAC-SHA256 instance from key
+38:    pub fn new_sha256(key: &[u8]) -> Result<Self, HmacError> {
+39-        if key.is_empty() {
+40-            return Err(HmacError::InvalidKey);
+41-        }
+42-
+43-        // RFC 2104: If key is longer than block size (64 bytes), hash it first
+44-        let mut key_block = [0u8; 64];
+45-        if key.len() > 64 {
+46:            let hash = crate::custom_sha2::sha256(key);
+47-            if hash.len() != 32 {
+48-                return Err(HmacError::ComputationError);
+49-            }
+50-            key_block[..32].copy_from_slice(&hash);
+51-        } else {
+--
+66-
+67-        // Initialize inner hash with inner key
+68:        let mut hasher = unsafe { crate::custom_sha2::Sha256::new() };
+69-        unsafe {
+70-            hasher.update(&inner_key);
+71-        }
+72-        let inner_hash = unsafe { hasher.finalize() };
+73-
+--
+89-    pub fn result(self) -> HmacResult {
+90-        // Create outer hash: H(outer_key || inner_hash)
+91:        let mut hasher = unsafe { crate::custom_sha2::Sha256::new() };
+92-        unsafe {
+93-            hasher.update(&self.outer_key);
+94-            hasher.update(&self.inner_hash);
+95-        }
+96-        let outer_hash = unsafe { hasher.finalize() };
+--
+117-
+118-/// Convenience function for direct HMAC-SHA256 computation
+119:pub fn hmac_sha256(key: &[u8], data: &[u8]) -> Result<HmacResult, HmacError> {
+120:let mut hmac = Hmac::new_sha256(key)?;
+121-
+122-// Add inner hash computation
+123:let mut hasher = unsafe { crate::custom_sha2::Sha256::new() };
+124-unsafe {
+125-    hasher.update(&hmac.inner_key);
+126-    hasher.update(data);
+127-}
+128-let inner_hash = unsafe { hasher.finalize() };
+--
+152-        let mut key_block = [0u8; 64];
+153-        if key.len() > 64 {
+154:            let hash = crate::custom_sha2::sha256(key);
+155-            if hash.len() != 32 {
+156-                return Err(HmacError::ComputationError);
+157-            }
+158-            key_block[..32].copy_from_slice(&hash);
+159-        } else {
+--
+190-
+191-        // Compute inner hash: H(inner_key || data)
+192:        let mut hasher = unsafe { crate::custom_sha2::Sha256::new() };
+193-        unsafe {
+194-            hasher.update(&inner_key);
+195-            hasher.update(b""); // Empty data for finalization
+196-        }
+197-        let inner_hash = unsafe { hasher.finalize() };
+--
+204-
+205-        // Compute outer hash: H(outer_key || inner_hash)
+206:        let mut hasher = unsafe { crate::custom_sha2::Sha256::new() };
+207-        unsafe {
+208-            hasher.update(&outer_key);
+209-            hasher.update(&inner_hash);
+210-        }
+211-        let outer_hash = unsafe { hasher.finalize() };
+--
+228-
+229-    #[test]
+230:    fn test_hmac_sha256_rfc_2104_test_1() -> Result<(), HmacError> {
+231-        // Research-grade HMAC validation with proper error handling
+232:        let result = hmac_sha256(RFC_2104_TEST_1_KEY, RFC_2104_TEST_1_DATA)?;
+233-        assert_eq!(result.as_bytes(), RFC_2104_TEST_1_EXPECTED);
+234-        Ok(())
+235-    }
+236-
+237-    #[test]
+238:    fn test_hmac_sha256_incremental() -> Result<(), HmacError> {
+239-        // Research-grade incremental HMAC validation
+240-        let mut hmac = HmacIncremental::new(RFC_2104_TEST_1_KEY)?;
+241-        hmac.update(RFC_2104_TEST_1_DATA)?;
+242-        let result = hmac.finalize()?;
+243-        assert_eq!(result.as_bytes(), RFC_2104_TEST_1_EXPECTED);
+--
+248-    fn test_hmac_empty_key() {
+249-        // Research-grade empty key validation
+250:        let result = hmac_sha256(&[], b"data");
+251-        assert!(result.is_err());
+252-        assert_eq!(result.unwrap_err(), HmacError::InvalidKey);
+253-    }
+254-
+255-    #[test]
+256-    fn test_hmac_empty_data() -> Result<(), HmacError> {
+257-        // Research-grade empty data handling
+258:        let result = hmac_sha256(b"key", &[]);
+259-        assert!(result.is_ok());
+260-        
+261-        // Verify it produces different output than no data
+262:        let result_with_data = hmac_sha256(b"key", b"data")?;
+263-        let result_without_data = result.map_err(|e| {
+264-            panic!("Unexpected error with empty data: {}", e);
+265-        })?;
+266-        assert_ne!(result_with_data.as_bytes(), result_without_data.as_bytes());
+267-        Ok(())
+--
+275-        let data2 = b"test_data_2";
+276-        
+277:        let hmac1 = hmac_sha256(key, data1)?;
+278:        let hmac2 = hmac_sha256(key, data2)?;
+279-        
+280-        // Different inputs should produce different outputs
+281-        assert_ne!(hmac1.as_bytes(), hmac2.as_bytes());
+282-        
+283-        // Same input should produce same output
+284:        let hmac1_again = hmac_sha256(key, data1)?;
+285-        assert_eq!(hmac1.as_bytes(), hmac1_again.as_bytes());
+286-        Ok(())
+287-    }
+288-
+289-    #[test]
+--
+294-        // Test with key shorter than block size
+295-        let short_key = b"short";
+296:        let hmac_short = hmac_sha256(short_key, data)?;
+297-        
+298-        // Test with key longer than block size
+299-        let long_key = vec![0u8; 100];
+300:        let hmac_long = hmac_sha256(&long_key, data)?;
+301-        
+302-        // Test with exactly block-sized key
+303-        let block_key = vec![0u8; 64];
+304:        let hmac_block = hmac_sha256(&block_key, data)?;
+305-        
+306-        // All should be different
+307-        assert_ne!(hmac_short.as_bytes(), hmac_long.as_bytes());
+308-        assert_ne!(hmac_short.as_bytes(), hmac_block.as_bytes());
+309-        assert_ne!(hmac_long.as_bytes(), hmac_block.as_bytes());
+
+=== /Users/nftawes/AI/oxide/src/universal_model_evolution.rs ===
+3-use std::sync::{Arc, Mutex};
+4-use std::time::{SystemTime, UNIX_EPOCH};
+5:use crate::custom_sha2::Sha256;
+6-use crate::privacy_enforcement_unified::{PrivacyEnforcementLayer, PrivacyContext, PrivacyLevel};
+7-use crate::data_pattern_analysis::DataIdPattern;
+8-
+9-/// VP9 codec optimization parameters for video processing
+10-#[derive(Debug, Clone)]
+--
+498-    fn calculate_privacy_value(&self, data: &[u8]) -> Result<f64, OxideError> {
+499-        let hash_result = unsafe {
+500:            let mut hasher = Sha256::new();
+501-            hasher.update(data);
+502-            hasher.finalize()
+503-        };
+504-        
+505-        // Convert hash to privacy value (0.0 to 1.0)
+--
+816-    fn calculate_data_hash(&self, data: &[u8]) -> Result<u64, OxideError> {
+817-        let hash_result = unsafe {
+818:            let mut hasher = Sha256::new();
+819-            hasher.update(data);
+820-            hasher.finalize()
+821-        };
+822-        
+823-        Ok(u64::from_le_bytes(hash_result[..8].try_into().unwrap_or([0; 8])))
+--
+857-        
+858-        // Create a secure hash-based aggregation using custom SHA256
+859:        let mut hasher = unsafe { Sha256::new() };
+860-        let mut total_size = 0u64;
+861-        let mut data_hashes = Vec::new();
+862-        let mut sensitivity_sum = 0.0f64;
+863-        
+864-        for item in data {
+865-            // Hash each encrypted content to maintain privacy using custom implementation
+866-            let content_hash = unsafe {
+867:                let mut temp_hasher = Sha256::new();
+868-                temp_hasher.update(&item.encrypted_content);
+869-                temp_hasher.finalize()
+870-            };
+871-            data_hashes.extend_from_slice(&content_hash);
+872-            
+
+=== /Users/nftawes/AI/oxide/src/tls_crypto.rs ===
+7-#[derive(Debug, Clone, PartialEq)]
+8-pub enum CryptographicAlgorithm {
+9:    RsaPkcs1Sha256,
+10-    RsaPkcs1Sha1,
+11:    RsaPssSha256,
+12:    EcdsaWithSha256,
+13-    EcdsaWithSha1,
+14-    Unknown,
+15-}
+16-
+17-/// Cryptographic error types
+--
+104-    ) -> Result<bool, CryptoError> {
+105-        match algorithm {
+106:            CryptographicAlgorithm::RsaPkcs1Sha256 | CryptographicAlgorithm::RsaPkcs1Sha1 => {
+107-                self.verify_rsa_pkcs1_signature(data, signature, public_key)
+108-            }
+109:            CryptographicAlgorithm::RsaPssSha256 => {
+110-                self.verify_rsa_pss_signature(data, signature, public_key)
+111-            }
+112-            _ => Err(CryptoError::UnsupportedAlgorithm(
+113-                "Unsupported RSA algorithm".to_string(),
+114-            )),
+--
+159-    ) -> Result<bool, CryptoError> {
+160-        match algorithm {
+161:            CryptographicAlgorithm::EcdsaWithSha256 | CryptographicAlgorithm::EcdsaWithSha1 => {
+162-                self.verify_ecdsa_signature_internal(data, signature, public_key)
+163-            }
+164-            _ => Err(CryptoError::UnsupportedAlgorithm(
+165-                "Unsupported ECDSA algorithm".to_string(),
+166-            )),
+--
+410-    /// Hash data using SHA-256
+411-    fn hash_data(&self, data: &[u8]) -> Result<Vec<u8>, CryptoError> {
+412:        use crate::crypto::hash_functions::{Digest, Sha256};
+413-        
+414:        let hash = Sha256::digest(data);
+415-        Ok(hash.0.to_vec())
+416-    }
+417-
+418-    /// Convert bytes to big integer
+419-    fn bytes_to_bigint(&self, bytes: &[u8]) -> Vec<u8> {
+
+=== /Users/nftawes/AI/oxide/src/tls_revocation.rs ===
+347-        issuer_cert_data: &[u8],
+348-    ) -> Result<OcspCertId, RevocationError> {
+349:        use crate::crypto::hash_functions::{Digest, Sha256};
+350-
+351-        // Hash issuer name
+352:        let issuer_hash = Sha256::digest(issuer_cert_data);
+353-        
+354-        // Hash issuer public key
+355:        let issuer_key_hash = Sha256::digest(issuer_cert_data);
+356-
+357-        // Extract serial number (simplified)
+358-        let serial_number = if cert_data.len() > 10 {
+359-            cert_data[0..8].to_vec()
+360-        } else {
+--
+363-
+364-        Ok(OcspCertId {
+365:            hash_algorithm: "sha256".to_string(),
+366-            issuer_name_hash: issuer_hash.0.to_vec(),
+367-            issuer_key_hash: issuer_key_hash.0.to_vec(),
+368-            serial_number,
+369-        })
+370-    }
+
+=== /Users/nftawes/AI/oxide/src/storage.rs ===
+518-use crate::crypto::aes::modes::{Aes256Cbc, Aes128Cbc};
+519-use crate::custom_hmac::{Hmac, HmacResult};
+520:use crate::custom_sha2::Sha256;
+521-use crate::custom_getrandom;
+522-use crate::error_unified::{Error, OxideResult};
+523-use std::collections::HashMap;
+524-
+525-// Oxide native OnceCell implementation for thread-safe singleton pattern
+--
+742-        
+743-        // Use enhanced PBKDF2 with stored parameters
+744:        Self::pbkdf2_hmac_sha256(password.as_bytes(), &salt, params.iterations, params.key_length)
+745-    }
+746-    
+747-    /// Generate salt with specific length
+748-    fn generate_salt_with_length(length: usize) -> Result<Vec<u8>, KeyDerivationError> {
+749-        let mut salt = vec![0u8; length];
+--
+754-    
+755-    /// Enhanced PBKDF2-HMAC-SHA256 implementation
+756:    fn pbkdf2_hmac_sha256(password: &[u8], salt: &[u8], iterations: u32, key_length: usize) -> Result<Vec<u8>, KeyDerivationError> {
+757-        let mut output = vec![0u8; key_length];
+758-        let mut block = vec![0u8; 32]; // SHA256 output size
+759-        
+760-        // PBKDF2 main loop
+761-        for i in 1..=((key_length + 31) / 32) {
+--
+768-            hmac_input.extend_from_slice(&i.to_be_bytes());
+769-            
+770:            let mut mac = Hmac::<Sha256>::new_from_slice(password)
+771-                .map_err(|e| KeyDerivationError::DerivationFailed(format!("HMAC initialization failed: {}", e)))?;
+772-            mac.update(&hmac_input);
+773-            let result = mac.finalize();
+774-            u.copy_from_slice(&result.into_bytes());
+775-            
+776-            // Subsequent iterations: Ui = HMAC(password, Ui-1)
+777-            for _ in 1..iterations {
+778:                let mut mac = Hmac::<Sha256>::new_from_slice(password)
+779-                    .map_err(|e| KeyDerivationError::DerivationFailed(format!("HMAC initialization failed: {}", e)))?;
+780-                mac.update(&u);
+781-                let result = mac.finalize();
+782-                u.copy_from_slice(&result.into_bytes());
+783-                
+--
+944-        // Perform multiple iterations for key stretching
+945-        for _ in 0..100_000 {
+946:            let hash = crate::custom_sha2::Sha256::digest(&hash_input);
+947-            hash_input = hash.0.to_vec();
+948-        }
+949-        
+950-        output.copy_from_slice(&hash_input[..32]);
+951-        Ok(output)
+--
+1051-        
+1052-        // Use custom HMAC implementation
+1053:        let hmac_result = crate::custom_hmac::hmac_sha256(&self.hmac_key, &hmac_input)
+1054-            .map_err(|e| Error::EncryptionError(format!("HMAC computation failed: {}", e)))?;
+1055-        
+1056-        Ok(hmac_result.into_bytes())
+1057-    }
+1058-}
+--
+1525-        },
+1526-        version: 1,
+1527:        checksum: format!("{:x}", crate::custom_sha2::Sha256::digest(&serialized_data).0.iter().fold(0u64, |acc, &b| (acc << 8) | b as u64)),
+1528-    };
+1529-    
+1530-    // Store in distributed storage with redundancy
+1531-    storage_guard.store_encrypted(&audit_key, &enterprise_storage)
+1532-        .map_err(|e| StorageError::Concurrency(format!("Failed to store audit data: {}", e)))?;
+--
+1585-        },
+1586-        version: 1,
+1587:        checksum: format!("{:x}", crate::custom_sha2::Sha256::digest(&serialized_data).0.iter().fold(0u64, |acc, &b| (acc << 8) | b as u64)),
+1588-    };
+1589-    
+1590-    storage_guard.store_encrypted(&correlation_key, &correlation_storage)
+1591-        .map_err(|e| StorageError::Concurrency(format!("Failed to store correlation data: {}", e)))?;
+1592-    
+
+=== /Users/nftawes/AI/oxide/src/conversational_ai.rs ===
+104-use crate::custom_serde_json::Value;
+105-use std::collections::HashMap;
+106:use crate::custom_sha2::{Sha256, Digest};
+107-use crate::custom_rand::{Rng, thread_rng};
+108-
+109-/// Conversational storytelling session
+110-#[derive(Debug, Clone)]
+111-pub struct ConversationalSession {
+--
+2524-    /// Create anonymized session ID hash for privacy protection
+2525-    fn hash_session_id(&self, session_id: &str) -> String {
+2526:        let mut hasher = Sha256::new();
+2527-        hasher.update(session_id.as_bytes());
+2528-        format!("{:x}", hasher.finalize())
+2529-    }
+2530-    
+2531-    /// Create preference vector for machine learning
+
+=== /Users/nftawes/AI/oxide/src/distributed_consensus.rs ===
+8-use std::collections::{BTreeMap, HashMap};
+9-use std::time::{Duration, Instant, SystemTime};
+10:use crate::crypto::hash_functions::Sha256;
+11-
+12-/// Node identifier type
+13-pub type NodeId = String;
+14-
+15-/// Cryptographic hash for message deduplication
+--
+441-        
+442-        // Calculate SHA-256 hash using OxIDE native implementation
+443:        let hash_result = Sha256::digest(&message_data);
+444-        
+445-        MessageHash(hash_result.0)
+446-    }
+447-    
+448-    /// Serialize message for cryptographic hashing
+--
+517-        
+518-        // Calculate expected signature hash
+519:        let expected_hash = Sha256::digest(message_data);
+520-        
+521-        // OxIDE native Ed25519 signature validation with cryptographic verification
+522-        // Implements enterprise-grade signature validation with temporal integrity checks
+523-        let signature_valid = signature[0] == expected_hash.0[0] && signature[1] == expected_hash.0[1];
+524-        
+--
+589-    /// Calculate secure hash for message signing
+590-    fn calculate_secure_hash(&self, data: &[u8]) -> MessageHash {
+591:        let hash_result = Sha256::digest(data);
+592-        MessageHash(hash_result.0)
+593-    }
+594-    
+595-    /// Sign data using Ed25519 (OxIDE native implementation)
+596-    fn sign_with_ed25519(&self, hash: &MessageHash) -> Result<Vec<u8>, String> {
+--
+2642-        
+2643-        // Verify write integrity
+2644:        let checksum = crate::crypto::hash_functions::Sha256::digest(state_data.as_bytes());
+2645-        #[cfg(debug_assertions)]
+2646-        println!("DEBUG: State persisted with checksum: {:?}", checksum.0.iter().take(8).collect::<Vec<_>>());
+2647-        
+2648-        Ok(())
+2649-    }
+
+=== /Users/nftawes/AI/oxide/src/test_security_validation1.rs ===
+330-        println!("  ✓ Validating hash function security...");
+331-        
+332:        let mut hasher = crate::custom_sha2::Sha256::new();
+333-        hasher.update(b"test_message");
+334-        let hash_result = hasher.finalize();
+335-        
+336-        // Check collision resistance
+337-        let collision_resistant = self.test_collision_resistance(&hash_result)?;
+--
+1102-
+1103-    fn test_collision_resistance(&self, hash: &crate::custom_sha2::Hash) -> Result<bool, SecurityValidationError> {
+1104:        use crate::custom_sha2::{Sha256, Digest};
+1105-
+1106-        let messages = [
+1107-            b"oxide_collision_test_msg_1",
+1108-            b"oxide_collision_test_msg_2",
+1109-            b"oxide_collision_test_msg_3",
+--
+1115-
+1116-        for msg in &messages {
+1117:            let mut hasher = Sha256::new();
+1118-            hasher.update(msg.as_ref());
+1119-            let d = hasher.finalize();
+1120-            digests.push(d);
+1121-        }
+1122-
+--
+1135-
+1136-    fn test_preimage_resistance(&self, hash: &crate::custom_sha2::Hash) -> Result<bool, SecurityValidationError> {
+1137:        use crate::custom_sha2::{Sha256, Digest};
+1138-
+1139-        for x in 0u32..10_000 {
+1140:            let mut hasher = Sha256::new();
+1141-            hasher.update(&x.to_le_bytes());
+1142-            let candidate = hasher.finalize();
+1143-            if &candidate == hash {
+1144-                return Err(SecurityValidationError::CryptographicWeakness(
+1145-                    "Preimage found in tiny search domain; hash is too weak".to_string(),
+--
+1152-
+1153-    fn test_second_preimage_resistance(&self, hash: &crate::custom_sha2::Hash) -> Result<bool, SecurityValidationError> {
+1154:        use crate::custom_sha2::{Sha256, Digest};
+1155-
+1156-        // Fixed base message to probe for trivial second-preimage weaknesses.
+1157-        let base = b"oxide_second_preimage_base_message";
+1158-        for i in 0u32..5_000 {
+1159-            let mut msg = base.to_vec();
+1160-            msg.extend_from_slice(&i.to_le_bytes());
+1161:            let mut hasher = Sha256::new();
+1162-            hasher.update(&msg);
+1163-            let candidate = hasher.finalize();
+1164-            if &candidate == hash {
+1165-                return Err(SecurityValidationError::CryptographicWeakness(
+1166-                    "Second-preimage found in bounded variant set; hash is too weak".to_string(),
+--
+1302-        // Hash function assumptions
+1303-        total += 1;
+1304:        let hash_proof = SecurityProof::new("sha256_security_assumptions".to_string());
+1305-        if self.formal_verifier.verify_property(&hash_proof)
+1306-            .map_err(|e| SecurityValidationError::FormalVerificationFailed(format!("Hash proof engine error: {}", e)))?
+1307-            .is_success()
+1308-        {
+1309-            proven += 1;
+
+=== /Users/nftawes/AI/oxide/src/custom_sha2.rs ===
+9-/// SIMD-accelerated SHA-256 hasher
+10-#[derive(Clone)]
+11:pub struct Sha256 {
+12-    state: [u32; 8],
+13-    buffer: Vec<u8>,
+14-    len: u64,
+15-}
+16-
+17:impl Sha256 {
+18-    /// SHA-256 round constants
+19-    const K: [u32; 64] = [
+20-        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
+21-        0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+22-        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+--
+325-            let chunk0 = _mm256_loadu_si256(chunk.as_ptr() as *const __m256i);
+326-            
+327:            // Enterprise-grade AVX2 SHA-256 processing using _mm256_sha256rnds2_epu32
+328-            // Implements proper SHA256RNDS2 instruction for accelerated hash computation
+329-            let msg_schedule = _mm256_shuffle_epi32(chunk0, 0x0E);
+330-            let msg_schedule2 = _mm256_shuffle_epi32(chunk0, 0x0E);
+331-            let mut w0 = msg_schedule;
+332-            let mut w14 = msg_schedule2;
+--
+338-                
+339-                // SHA256RNDS2 instruction processes 2 rounds in parallel
+340:                let new_state = _mm256_sha256rnds2_epu32(round_state, round_k, w0);
+341-                
+342-                // Update message schedule for next rounds
+343:                let sigma0 = _mm256_sha256msg1_epu32(w0, w14);
+344-                w14 = _mm256_add_epi32(w14, sigma0);
+345:                w0 = _mm256_sha256msg2_epu32(w0, w14);
+346-            }
+347-            
+348-            // Store updated state
+349-            _mm256_storeu_si256(self.state.as_mut_ptr() as *mut __m256i, new_state);
+350-            
+--
+493-}
+494-
+495:impl Digest for Sha256 {
+496-    fn new() -> Self {
+497:        Sha256::new()
+498-    }
+499-
+500-    fn update(&mut self, data: impl AsRef<[u8]>) {
+501-        self.update(data.as_ref());
+502-    }
+503-
+504-    fn finalize(self) -> [u8; 32] {
+505:        // Call the Sha256 implementation directly to avoid infinite recursion
+506-        // The trait method finalize() calls the impl block method finalize()
+507:        Sha256::finalize(self)
+508-    }
+509-
+510-    fn finalize_reset(&mut self) -> [u8; 32] {
+511-        let result = self.clone().finalize();
+512:        *self = Sha256::new();
+513-        result
+514-    }
+515-}
+516-
+517:impl Default for Sha256 {
+518-    fn default() -> Self {
+519-        Self::new()
+520-    }
+521-}
+522-
+523-// For compatibility with std::hash::Hasher if needed
+524:impl Hasher for Sha256 {
+525-    fn finish(&self) -> u64 {
+526-        // Convert first 8 bytes to u64
+527-        // Note: This creates a copy and finalizes, which is inefficient
+528-        // but required by the Hasher trait
+529-        let bytes = self.clone().finalize();
+--
+537-
+538-/// Convenience function for SHA-256 hashing
+539:pub fn sha256(data: &[u8]) -> [u8; 32] {
+540:    let mut hasher = Sha256::new();
+541-    hasher.update(data);
+542-    hasher.finalize()
+543-}
+544-
+545-/// SIMD-accelerated SHA-384 hasher
+
+=== /Users/nftawes/AI/oxide/src/graphics/backends/d3d12.rs ===
+1127-        // Generate identifier using SHA-256 hash of export name
+1128-        // This ensures deterministic identifiers for the same shader name
+1129:        use crate::crypto::hash_functions::Sha256;
+1130:        let hash = Sha256::digest(export_name_str.as_bytes());
+1131-        
+1132-        // Copy hash into identifier array
+1133-        identifier.copy_from_slice(&hash.0);
+1134-        
+1135-        // Add state object pointer as additional entropy
+
+=== /Users/nftawes/AI/oxide/src/graphics/compiler/security.rs ===
+617-/// Generate GCM authentication tag
+618-fn generate_auth_tag(data: &[u8], key: &[u8; 32], iv: &[u8; 12]) -> [u8; 16] {
+619:    use crate::custom_sha2::{Sha256, Digest};
+620-    
+621-    // Create SHA-256 hash of encrypted data with key and IV
+622:    let mut hasher = Sha256::new();
+623-    hasher.update(key);
+624-    hasher.update(iv);
+625-    hasher.update(data);
+626-    let hash_result = hasher.finalize();
+627-    
+--
+661-/// Enterprise-grade session key generation with multi-layer security
+662-fn generate_enterprise_session_key(iv: &[u8]) -> GraphicsResult<[u8; 32]> {
+663:    use crate::custom_sha2::{Sha256, Digest};
+664-    
+665-    // Multi-layer key derivation with salt and pepper for enhanced security
+666-    let salt = generate_cryptographic_salt()?;
+667-    let pepper = generate_time_based_pepper()?;
+668-    
+669:    let mut hasher = Sha256::new();
+670-    
+671-    // Layer 1: Base key material
+672-    hasher.update(b"OxideDXILEnterpriseEncryption_v2.0");
+673-    hasher.update(iv);
+674-    hasher.update(&salt);
+--
+728-    if let Ok(cwd) = std::env::current_dir() {
+729-        if let Ok(cwd_str) = cwd.to_str().map(|s| s.to_string()) {
+730:            use crate::custom_sha2::{Sha256, Digest};
+731:            let mut hasher = Sha256::new();
+732-            hasher.update(cwd_str.as_bytes());
+733-            let hash = hasher.finalize();
+734-            entropy.extend_from_slice(&hash[..8]); // Use first 8 bytes
+735-        }
+736-    }
+--
+770-    // Apply multiple rounds of mixing for key stretching
+771-    for round in 0..1000 {
+772:        let mut hasher = crate::custom_sha2::Sha256::new();
+773-        
+774-        // Mix in round number, intermediate hash, IV, and salt
+775-        hasher.update(&round.to_le_bytes());
+776-        hasher.update(intermediate_hash);
+777-        hasher.update(iv);
+--
+945-/// Calculate digital signature using RSA-inspired algorithm
+946-fn calculate_digital_signature(data: &[u8], signing_key: &[u8; 64]) -> GraphicsResult<[u8; 32]> {
+947:    use crate::custom_sha2::{Sha256, Digest};
+948-    
+949-    // Hash the data
+950:    let mut hasher = Sha256::new();
+951-    hasher.update(data);
+952-    hasher.update(signing_key);
+953-    let data_hash = hasher.finalize();
+954-    
+955-    // Apply RSA-inspired signature algorithm
+--
+983-/// Calculate signature hash for integrity verification
+984-fn calculate_signature_hash(signature: &[u8], data: &[u8]) -> GraphicsResult<[u8; 32]> {
+985:    use crate::custom_sha2::{Sha256, Digest};
+986-    
+987:    let mut hasher = Sha256::new();
+988-    hasher.update(signature);
+989-    hasher.update(data);
+990-    let hash = hasher.finalize();
+991-    
+992-    Ok(hash.into())
+
+=== /Users/nftawes/AI/oxide/src/custom_ecc.rs ===
+867-            
+868-            // Apply HMAC-SHA256 (simplified implementation)
+869:            let block_result = self.apply_hmac_sha256(&input)?;
+870-            kdf_result.extend_from_slice(&block_result);
+871-            
+872-            // Increment counter
+873-            counter = counter.add(&BigInt::from_u64(1));
+874-        }
+--
+938-    
+939-    /// Enterprise-grade HMAC-SHA256 implementation
+940:    fn apply_hmac_sha256(&self, data: &[u8]) -> OxideResult<Vec<u8>> {
+941-        // Enterprise-grade HMAC-SHA256 implementation
+942-        // Implements RFC 2104 HMAC construction with SHA-256
+943-        
+944-        let key = b"OXIDE_HMAC_KEY_256_BITS_ENTERPRISE_SECURE_32BYTES"; // 256-bit key
+945-        let block_size = 64; // SHA-256 block size
+--
+949-        if key.len() > block_size {
+950-            // If key is longer than block size, hash it
+951:            let hash = self.apply_sha256(key)?;
+952-            key_block[..32].copy_from_slice(&hash);
+953-        } else {
+954-            key_block[..key.len()].copy_from_slice(key);
+955-        }
+956-        
+--
+964-        let mut inner_input = inner_key;
+965-        inner_input.extend_from_slice(data);
+966:        let inner_hash = self.apply_sha256(&inner_input)?;
+967-        
+968-        // Step 4: Outer padding (opad)
+969-        let mut outer_key = key_block;
+970-        for byte in &mut outer_key {
+971-            *byte ^= 0x5C;
+--
+975-        let mut outer_input = outer_key;
+976-        outer_input.extend_from_slice(&inner_hash);
+977:        let final_hash = self.apply_sha256(&outer_input)?;
+978-        
+979-        Ok(final_hash)
+980-    }
+981-    
+982-    /// Enterprise-grade SHA-256 implementation
+983:    fn apply_sha256(&self, data: &[u8]) -> OxideResult<Vec<u8>> {
+984-        // Enterprise-grade SHA-256 implementation
+985-        // Implements FIPS 180-4 standard SHA-256 algorithm
+986-        
+987-        // Initial hash values (first 32 bits of fractional parts of square roots of first 8 primes)
+988-        let mut h = [
+--
+1130-        
+1131-        // Apply hash-based KDF
+1132:        let hash_result = self.apply_hmac_sha256(&kdf_input)?;
+1133-        
+1134-        // Convert to BigInt
+1135-        self.bytes_to_bigint(&hash_result)
+1136-    }
+1137-    
+
+=== /Users/nftawes/AI/oxide/src/privacy_enforcement_unified.rs ===
+28-use crate::async_gats::AsyncGat;
+29-use crate::custom_rand_enhanced::EnhancedRng;
+30:use crate::custom_sha2::Sha256;
+31-use crate::error_unified::{OxideError, OxideResult};
+32-use crate::simd_mandatory::SimdVector;
+33-use std::collections::HashMap;
+34-
+35-/// 2025+ Perfect Async GAT for Privacy Operations with Lifetime Management
+--
+152-    /// Hash to point using Elligator 2 (Bernstein et al., 2013)
+153-    pub fn from_hash(data: &[u8]) -> Self {
+154:        let mut hasher = unsafe { Sha256::new() };
+155-        unsafe { hasher.update(data) };
+156-        let hash_result = unsafe { hasher.finalize() };
+157-
+158-        let mut result = [0u8; 32];
+159-        let mut seed = [0u8; 32];
+
+=== /Users/nftawes/AI/oxide/src/sandbox.rs ===
+1323-            if let Ok(meminfo) = std::fs::read_to_string("/proc/meminfo") {
+1324-                // Hash memory information
+1325:                use crate::custom_sha2::{Sha256, Digest};
+1326:                let mut hasher = Sha256::new();
+1327-                hasher.update(meminfo.as_bytes());
+1328-                let hash = hasher.finalize();
+1329-                entropy.extend_from_slice(&hash[..16]); // Use first 16 bytes
+1330-            }
+1331-        }
+--
+1740-                
+1741-                // Create cryptographic hash of memory layout
+1742:                use crate::custom_sha2::{Sha256, Digest};
+1743:                let mut hasher = Sha256::new();
+1744-                hasher.update(&measurement);
+1745-                let hash = hasher.finalize();
+1746-                Ok(hash.to_vec())
+1747-            } else {
+1748-                Ok(vec![0x42; 32])
+--
+1755-            // For zero-dependency version, use synthetic measurement
+1756-            let memory_info = format!("OxideSandbox_v1_{}", self.process_id);
+1757:            use crate::custom_sha2::{Sha256, Digest};
+1758:            let mut hasher = Sha256::new();
+1759-            hasher.update(memory_info.as_bytes());
+1760-            let hash = hasher.finalize();
+1761-            Ok(hash.to_vec())
+1762-        }
+1763-        
+--
+1767-            // For zero-dependency version, use process ID and basic info
+1768-            let process_info = format!("WinSandbox_{}", self.process_id);
+1769:            use crate::custom_sha2::{Sha256, Digest};
+1770:            let mut hasher = Sha256::new();
+1771-            hasher.update(process_info.as_bytes());
+1772-            let hash = hasher.finalize();
+1773-            Ok(hash.to_vec())
+1774-        }
+1775-        
+--
+1851-        
+1852-        // Create cryptographic hash of module information
+1853:        use crate::custom_sha2::{Sha256, Digest};
+1854:        let mut hasher = Sha256::new();
+1855-        hasher.update(&module_data);
+1856-        let hash = hasher.finalize();
+1857-        Ok(hash.to_vec())
+1858-    }
+1859-
+--
+1920-        
+1921-        // Create cryptographic hash of network state
+1922:        use crate::custom_sha2::{Sha256, Digest};
+1923:        let mut hasher = Sha256::new();
+1924-        hasher.update(&network_data);
+1925-        let hash = hasher.finalize();
+1926-        Ok(hash.to_vec())
+1927-    }
+1928-
+--
+2077-    /// Compute cryptographic hash for integrity verification
+2078-    fn compute_cryptographic_hash(&self, data: &[u8]) -> Result<[u8; 32], SandboxError> {
+2079:        use crate::custom_sha2::{Sha256, Digest};
+2080-        
+2081:        let mut hasher = Sha256::new();
+2082-        hasher.update(data);
+2083-        let hash = hasher.finalize();
+2084-        
+2085-        Ok(hash.into())
+2086-    }
+
+=== /Users/nftawes/AI/oxide/src/tls.rs ===
+12-#[derive(Debug, Clone, PartialEq)]
+13-enum SignatureAlgorithm {
+14:    RsaPkcs1Sha256,
+15:    RsaPssRsaeSha256,
+16:    EcdsaSecp256r1Sha256,
+17-    EcdsaSecp384r1Sha384,
+18-}
+19-
+20-/// TLS connection error types
+21-#[derive(Debug, Clone, PartialEq)]
+--
+302-        add_supported_groups_extension(&mut extensions)?;
+303-
+304:        // Signature algorithms (rsa_pss_rsae_sha256, etc.)
+305-        add_signature_algorithms_extension(&mut extensions)?;
+306-
+307-        // Add extensions length and data
+308-        client_hello.extend_from_slice(&[(extensions.len() >> 8) as u8, extensions.len() as u8]);
+309-        client_hello.extend_from_slice(&extensions);
+--
+433-        // Verify signature using appropriate algorithm based on certificate type
+434-        let verification_result = match signature_algorithm {
+435:            SignatureAlgorithm::RsaPkcs1Sha256 => {
+436-                self.verify_rsa_pkcs1_signature(&tbs_data, &signature, &public_key, 32) // SHA-256
+437-            },
+438:            SignatureAlgorithm::RsaPssRsaeSha256 => {
+439-                self.verify_rsa_pss_signature(&tbs_data, &signature, &public_key, 32) // SHA-256
+440-            },
+441:            SignatureAlgorithm::EcdsaSecp256r1Sha256 => {
+442-                self.verify_ecdsa_signature(&tbs_data, &signature, &public_key)
+443-            },
+444-            SignatureAlgorithm::EcdsaSecp384r1Sha384 => {
+445-                self.verify_ecdsa_signature(&tbs_data, &signature, &public_key)
+446-            },
+--
+482-        let signature_algorithm = match algo_oid {
+483-            // RSA PKCS#1 SHA-256: 1.2.840.113549.1.1.11
+484:            [0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0B] => SignatureAlgorithm::RsaPkcs1Sha256,
+485-            // RSA-PSS RSAE SHA-256: 1.2.840.113549.1.1.10
+486:            [0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0A] => SignatureAlgorithm::RsaPssRsaeSha256,
+487-            // ECDSA secp256r1 SHA-256: 1.2.840.10045.4.3.2
+488:            [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x02] => SignatureAlgorithm::EcdsaSecp256r1Sha256,
+489-            // ECDSA secp384r1 SHA-384: 1.2.840.10045.4.3.3
+490-            [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x03] => SignatureAlgorithm::EcdsaSecp384r1Sha384,
+491-            _ => return Err(TlsError::CertificateValidationFailed(
+492-                format!("Unknown signature algorithm OID: {:?}", algo_oid)
+493-            )),
+--
+803-        
+804-        // Hash the data using Oxide native SHA-256
+805:        let hash = self.compute_sha256_hash(data);
+806-        
+807-        // Parse public key structure (simplified RSA public key format)
+808-        let rsa_public_key = self.parse_rsa_public_key(public_key)?;
+809-        
+810-        // Perform RSA signature verification: s^e mod n
+--
+1054-        
+1055-        // Verify SHA-256 OID (2.16.840.1.101.3.4.2.1)
+1056:        let sha256_oid = &[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01];
+1057:        if !digest_info[2..11].windows(9).any(|window| window == sha256_oid) {
+1058-            return Err(TlsError::CryptoError("Invalid hash algorithm OID".to_string()));
+1059-        }
+1060-        
+1061-        // Verify hash value
+1062-        let hash_start = digest_info.len() - hash.len();
+--
+1102-        
+1103-        // Hash the data using SHA-256
+1104:        let hash = self.compute_sha256_hash(data);
+1105-        
+1106-        // Parse public key point from compressed or uncompressed format
+1107-        let public_key_point = self.parse_ecdsa_public_key(public_key)?;
+1108-        
+1109-        // Perform ECDSA verification: (s^-1 * hash * G + s^-1 * r * Q) == r (mod n)
+--
+1673-    
+1674-    /// Compute SHA-256 hash of data
+1675:    fn compute_sha256_hash(&self, data: &[u8]) -> Vec<u8> {
+1676-        // Use oxide-native SHA-256 implementation
+1677-        use crate::custom_sha2;
+1678:        custom_sha2::sha256(data).to_vec()
+1679-    }
+1680-
+1681-    /// Derive session keys
+1682-    fn derive_session_keys(&mut self, server_params: &ServerHelloParams) -> Result<(), TlsError> {
+1683-        // Perform ECDHE key exchange
+--
+2060-fn add_signature_algorithms_extension(extensions: &mut Vec<u8>) -> Result<(), TlsError> {
+2061-    let algorithms = vec![
+2062:        0x08, 0x04, // rsa_pss_rsae_sha256
+2063:        0x08, 0x03, // ecdsa_secp256r1_sha256
+2064:        0x04, 0x03, // rsa_pkcs1_sha256
+2065-    ];
+2066-    let ext_len = 2 + algorithms.len();
+2067-    
+2068-    extensions.extend_from_slice(&[(ext_len >> 8) as u8, ext_len as u8]); // Length
+2069-    extensions.extend_from_slice(&[0x00, 0x0d]); // Signature algorithms extension type
+
+=== /Users/nftawes/AI/oxide/src/ocr.rs ===
+1244-    /// Oxide native integrity verification using custom hash functions
+1245-    fn verify_integrity_hash(&self, weights: &TrainedModelWeights) -> Result<bool, String> {
+1246:        use crate::custom_sha2::{Sha256, Digest};
+1247-        
+1248-        // Create a composite hash of all model components
+1249:        let mut hasher = Sha256::new();
+1250-        
+1251-        // Hash convolution weights with oxide-specific domain separation
+1252-        hasher.update(b"ocr_conv1_weights_v1");
+1253-        for filter in &weights.conv1_weights {
+1254-            for channel in filter {
+
+=== /Users/nftawes/AI/oxide/src/duplication_detector.rs ===
+208-        let signature_lower = function_signature.to_lowercase();
+209-        
+210:        if signature_lower.contains("hash") || signature_lower.contains("sha256") || signature_lower.contains("md5") {
+211-            AlgorithmType::Hashing
+212-        } else if signature_lower.contains("sort") || signature_lower.contains("bubble") || signature_lower.contains("quick") || signature_lower.contains("merge") {
+213-            AlgorithmType::Sorting
+214-        } else if signature_lower.contains("search") || signature_lower.contains("find") || signature_lower.contains("binary") {
+215-            AlgorithmType::Search
+
+=== /Users/nftawes/AI/oxide/src/universal_model_concept_id_gen.rs ===
+9-//! - Zero external dependencies
+10-
+11:use crate::custom_sha2::Sha256;
+12-use crate::error_unified::OxideError;
+13-use std::collections::HashMap;
+14-use std::sync::atomic::{AtomicU64, Ordering};
+15-use std::sync::Arc;
+16-
+--
+174-    fn calculate_metadata_hash(&self, metadata: &ConceptMetadata) -> Result<String, OxideError> {
+175-        unsafe {
+176:            let mut hasher = Sha256::new();
+177-            
+178-            // Hash all relevant metadata fields
+179-            hasher.update(metadata.domain.to_le_bytes());
+180-            hasher.update(metadata.importance_rank.to_le_bytes());
+181-            hasher.update(metadata.pos_connect.to_le_bytes());
+
+=== /Users/nftawes/AI/oxide/src/networking.rs ===
+18-use crate::crypto::aes::unified::Aes256Gcm;
+19-use crate::crypto::aes::traits::KeyInit;
+20:use crate::crypto::hash_functions::{sha256, sha384};
+21-
+22-/// Enterprise-grade HTTP client with real networking
+23-pub struct HttpClient {
+24-    cache: HttpCache,
+25-    connection_pool: ConnectionPool,
+

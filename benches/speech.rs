@@ -1,11 +1,11 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use std::sync::mpsc;
 use tokio::runtime::Runtime;
 
 #[cfg(feature = "custom_speech")]
 use oxide::speech::SpeechEngine;
 #[cfg(not(feature = "custom_speech"))]
-use whisper_rs::{WhisperContext, FullParams, SamplingStrategy};
+use whisper_rs::{FullParams, SamplingStrategy, WhisperContext};
 
 fn bench_speech_recognition(c: &mut Criterion) {
     let rt = Runtime::new().unwrap();
@@ -34,7 +34,9 @@ fn bench_speech_recognition(c: &mut Criterion) {
 
     #[cfg(not(feature = "custom_speech"))]
     {
-        if let Ok(ctx) = WhisperContext::new_with_params("models/ggml-base.en.bin", Default::default()) {
+        if let Ok(ctx) =
+            WhisperContext::new_with_params("models/ggml-base.en.bin", Default::default())
+        {
             let mut params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
             params.set_language(Some("en"));
             params.set_translate(false);
