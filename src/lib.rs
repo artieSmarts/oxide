@@ -100,14 +100,19 @@ pub mod zero_trust;
 
 // Additional modules
 pub mod adaptive_video;
+pub mod adaptive_video_processing;
 pub mod advanced_ml_pipeline;
+pub mod ai_navigation_system;
 pub mod ai_security;
 pub mod async_gats;
+pub mod data_import_engine;
+pub mod data_pattern_analysis;
 pub mod distributed_storage;
 pub mod gui_launcher;
 pub mod intelligent_connections;
 pub mod interaction_analyzer;
 pub mod monitoring;
+pub mod nlp_engine;
 pub mod p2p_cloud_system;
 pub mod regex;
 pub mod rendering;
@@ -116,7 +121,10 @@ pub mod security_monitoring;
 pub mod trust_circles;
 pub mod ui_framework;
 pub mod unified;
+pub mod universal_model_concept_id_gen;
+pub mod universal_model_concept_template;
 pub mod universal_model_evolution;
+pub mod web_content_integration;
 
 // Re-export common types
 pub use custom_tokio::Runtime;
