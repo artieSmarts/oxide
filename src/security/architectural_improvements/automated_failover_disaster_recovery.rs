@@ -1446,7 +1446,7 @@ pub struct SynchronizationMonitor {
     sync_pairs: Vec<String>,
     lag_threshold: Duration,
 }
-#[derive(Debug, Clone)]
+
 pub trait CrossRegionConflictResolver: Send + Sync {
     fn resolve_conflict(&self, conflict: &DataConflict) -> OxideResult<ConflictResolution>;
     fn get_resolver_name(&self) -> &str;
