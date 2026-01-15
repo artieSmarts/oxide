@@ -62,8 +62,6 @@ union v4l2_plane_union {
     fd: i32,
 }
 
-}
-
 #[repr(C)]
 struct Buffer {
     ptr: *mut u8,
