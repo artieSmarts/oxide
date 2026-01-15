@@ -77,10 +77,16 @@ pub mod missing_types;
 pub mod ml;
 pub mod ml_consolidated;
 pub mod networking;
+pub mod p2p_cloud_system;
 pub mod physics;
 pub mod pose_estimation;
+pub mod privacy_enforcement;
+pub mod privacy_enforcement_unified;
+pub mod privacy_enhanced;
+pub mod privacy_safe_import;
 pub mod regex;
 pub mod rendering;
+pub mod research_grade_data_structures;
 pub mod security;
 pub mod security_automation;
 pub mod security_integration_enhanced;
@@ -93,8 +99,11 @@ pub mod simd_mandatory;
 pub mod social_engine;
 pub mod sync_protocol;
 pub mod system_resource_scoring;
+pub mod threat_detection;
 pub mod utils;
 pub mod video_player;
+pub mod vision;
+pub mod zero_trust;
 
 // Adaptation and AI modules
 pub mod adaptation_engine;
