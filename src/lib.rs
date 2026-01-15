@@ -103,7 +103,6 @@ pub mod advanced_ml_pipeline;
 pub mod ai_security;
 pub mod async_gats;
 pub mod data_import_engine;
-pub mod decentralized_omni_modal;
 pub mod distributed_storage;
 pub mod gui_launcher;
 pub mod monitoring;
