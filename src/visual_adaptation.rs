@@ -120,6 +120,22 @@ pub struct GazeSensorInterface {
     error_handler: SensorErrorHandler,
 }
 
+/// UI element analysis structure (moved from impl block)
+struct UIElementAnalysis {
+    has_navigation_elements: bool,
+    has_content_area: bool,
+    has_interactive_elements: bool,
+    is_header_region: bool,
+    is_footer_region: bool,
+    element_confidence: f32,
+}
+
+/// Zone dimensions structure (moved from impl block)
+struct ZoneDimensions {
+    width: f32,
+    height: f32,
+}
+
 /// Sensor calibration data
 #[derive(Debug, Clone)]
 pub struct SensorCalibration {
