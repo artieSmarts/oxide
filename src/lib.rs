@@ -90,6 +90,7 @@ pub mod universal_model_evolution;
 pub mod universal_model_sciences_knowledge_graph;
 pub mod universal_model_triangle_example;
 pub mod utils;
+pub mod video_player;
 pub mod vision;
 pub mod web_content_integration;
 pub mod zero_trust;
