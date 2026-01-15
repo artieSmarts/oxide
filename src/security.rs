@@ -191,7 +191,6 @@ pub fn sandbox_script(script: &str) -> Result<(), SecurityError> {
     ];
 
     for pattern in &dangerous_patterns {
-        // Note: Using unsafe for custom regex API compatibility
         let re = unsafe {
             Regex::new(pattern).map_err(|e| SecurityError::SandboxViolation(e.to_string()))?
         };
