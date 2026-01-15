@@ -332,9 +332,13 @@ impl Camera {
                     type_: 0,
                     flags: 0,
                     frames: 0,
-                length: 0,
-                reserved2: 0,
-                reserved: 0,
+                    length: 0,
+                    reserved2: 0,
+                    reserved: 0,
+                },
+                sequence: 0,
+                memory: 1,
+                m: v4l2_buffer_union { offset: 0 },
             };
 
             // Real ioctl calls
