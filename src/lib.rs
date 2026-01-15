@@ -158,7 +158,12 @@ pub mod universal_model_concept_template;
 pub mod universal_model_evolution;
 pub mod user_feedback;
 pub mod user_profile_store;
-pub mod web_content_integrati
+pub mod web_content_integration;
+
+// Advanced AI modules
+pub mod fact_checking;
+pub mod input_validation_framework;
+pub mod modeling_studio;
 
 // Re-export common types
 pub use custom_serde_json::json;
