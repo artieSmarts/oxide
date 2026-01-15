@@ -151,6 +151,12 @@ pub mod privacy_enhanced;
 pub mod security_automation;
 pub mod security_monitoring;
 pub mod threat_detection;
+pub mod zero_trust;
+
+// AI Security
+pub mod ai_security;
+
+// Memory systems
 
 // Privacy
 pub mod privacy_enforcement;
