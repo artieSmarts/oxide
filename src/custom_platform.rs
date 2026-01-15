@@ -191,7 +191,6 @@ pub struct v4l2_buffer {
 }
 
 #[repr(C)]
-#[derive()]
 pub union v4l2_buffer_m {
     pub offset: u32,
     pub userptr: *mut std::os::raw::c_ulong,
