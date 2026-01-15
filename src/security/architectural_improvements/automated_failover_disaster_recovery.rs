@@ -1376,7 +1376,7 @@ pub struct KnowledgeEntry {
     solution: String,
     confidence: f64,
 }
-#[derive(Debug, Clone)]
+
 pub trait RecoveryExpertSystem: Send + Sync {
     fn provide_recommendation(
         &self,
@@ -1391,12 +1391,12 @@ pub struct RecoveryResourcePool {
     available: u32,
     reserved: u32,
 }
-#[derive(Debug, Clone)]
+
 pub trait RecoveryResourceAllocationAlgorithm: Send + Sync {
     fn allocate(&self, requirements: &ResourceRequirements) -> OxideResult<AllocationResult>;
     fn get_algorithm_name(&self) -> &str;
 }
-#[derive(Debug, Clone)]
+
 pub trait RecoveryDemandPredictor: Send + Sync {
     fn predict_demand(&self, scenario: &DisasterScenario) -> OxideResult<DemandPrediction>;
     fn get_predictor_name(&self) -> &str;

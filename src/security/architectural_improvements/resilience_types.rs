@@ -831,6 +831,8 @@ pub struct HealingValidationResult {
     pub score: f64,
     pub success: bool,
     pub details: String,
+    pub action_success_rate: f64,
+    pub post_healing_health: HealthStatus,
 }
 
 pub type HealingPriority = Priority;

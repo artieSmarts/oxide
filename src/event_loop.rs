@@ -65,7 +65,7 @@ pub struct EventLoop {
     js_engine: JsEngine,
     media_manager: MediaManager,
     layout_sender: mpsc::UnboundedSender<Vec<LayoutBox>>,
-    render_sender: mpsc::UnboundedSender<Vec<RenderCommand>>,
+    render_sender: mpsc::UnboundedSender<LayoutBox>,
     ai_assistant: AiAssistant,
     dom: Arc<Mutex<Document>>,
 }
@@ -81,21 +81,19 @@ impl EventLoop {
         let media_sender = sender.clone();
         let media_manager = MediaManager::new(media_sender);
 
-        let dom = Arc::new(Mutex::new(Document::new(Element {
-            tag_name: "html".to_string(),
-            attributes: vec![],
-            children: vec![],
-        })));
+        let dom = Arc::new(Mutex::new(Document::new(Element::new("html".to_string()))));
 
         let js_engine = JsEngine::new();
 
         // Spawn layout thread (parallel)
         let render_sender_clone = render_sender.clone();
+        let dom_clone = dom.clone();
         task::spawn(async move {
             let mut layout_receiver = layout_receiver;
-            while let Some(mut boxes) = layout_receiver.recv().await {
-                let commands = compute_layout(&mut boxes, 800.0, 600.0);
-                if let Err(_) = render_sender_clone.send(commands) {
+            while let Some(_) = layout_receiver.recv().await {
+                let doc = dom_clone.lock().await;
+                let layout_root = compute_layout(&*doc, (800.0, 600.0));
+                if let Err(_) = render_sender_clone.send(layout_root) {
                     break;
                 }
             }
@@ -106,9 +104,9 @@ impl EventLoop {
             // Note: Renderer creation requires Surface, which is platform-specific
             // For now, stub the rendering
             let mut render_receiver = render_receiver;
-            while let Some(commands) = render_receiver.recv().await {
+            while let Some(layout_root) = render_receiver.recv().await {
                 // In full impl, create Renderer and render
-                println!("Rendering {} commands", commands.len());
+                println!("Rendering layout tree");
             }
         });
 

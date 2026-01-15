@@ -303,6 +303,30 @@ impl Element {
     pub fn get_child(&self, index: usize) -> Option<&Node> {
         self.children.get(index)
     }
+
+    /// Create a new element with just a tag name
+    pub fn new(tag_name: String) -> Self {
+        Self {
+            tag_name,
+            namespace: None,
+            attributes: Vec::new(),
+            children: Vec::new(),
+            parent: None,
+            position: None,
+            semantic_analysis: None,
+            importance_score: 1.0,
+            render_priority: RenderPriority::Normal,
+            layout_hints: LayoutHints {
+                fixed_size: false,
+                overflow_hidden: false,
+                position_relative: false,
+                transform_present: false,
+                animation_present: false,
+                responsive_breakpoint: None,
+            },
+            event_handlers: HashMap::new(),
+        }
+    }
 }
 
 /// Enhanced document with comprehensive metadata
@@ -314,6 +338,44 @@ pub struct Document {
     pub semantic_analysis: Option<DocumentSemanticAnalysis>,
     pub performance_metrics: PerformanceMetrics,
     pub accessibility_report: AccessibilityReport,
+}
+
+impl Document {
+    pub fn new(root: Element) -> Self {
+        Self {
+            root,
+            nodes: Vec::new(),
+            metadata: DocumentMetadata {
+                url: None,
+                title: None,
+                description: None,
+                keywords: Vec::new(),
+                author: None,
+                language: None,
+                charset: None,
+                viewport: None,
+                robots: None,
+                canonical_url: None,
+                language_direction: TextDirection::Ltr,
+            },
+            semantic_analysis: None,
+            performance_metrics: PerformanceMetrics {
+                dom_size: 0,
+                max_depth: 0,
+                element_count: 1, // root
+                text_node_count: 0,
+                attribute_count: 0,
+                estimated_render_time: 0.0,
+                memory_footprint: 0,
+            },
+            accessibility_report: AccessibilityReport {
+                overall_score: 100.0,
+                issues: Vec::new(),
+                recommendations: Vec::new(),
+                wcag_level: WcagLevel::AA,
+            },
+        }
+    }
 }
 
 /// Document metadata
