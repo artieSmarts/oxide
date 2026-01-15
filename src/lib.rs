@@ -33,6 +33,7 @@ pub mod js_runtime;
 pub mod layout;
 pub mod media;
 pub mod ml;
+pub mod math;
 pub mod networking;
 pub mod rendering;
 pub mod security;
