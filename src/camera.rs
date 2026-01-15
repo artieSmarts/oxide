@@ -32,10 +32,89 @@ struct timeval {
 }
 
 // V4L2 ioctl constants
+// V4L2 ioctl constants
 const VIDIOC_QUERYCAP: u32 = 0x80685600;
-const VIDIOC_S_FMT: u32 = 0xc0d05605;
+const VIDIOC_S_FMT: u32 = 0xc0cc5605; // Adjusted size assumption
 const VIDIOC_REQBUFS: u32 = 0xc0145608;
 const VIDIOC_QUERYBUF: u32 = 0xc0445609;
+const VIDIOC_QBUF: u32 = 0xc044560f;
+const VIDIOC_DQBUF: u32 = 0xc0445611;
+const VIDIOC_STREAMON: u32 = 0x40045612;
+const VIDIOC_STREAMOFF: u32 = 0x40045613;
+
+#[repr(C)]
+struct v4l2_capability {
+    driver: [u8; 16],
+    card: [u8; 32],
+    bus_info: [u8; 32],
+    version: u32,
+    capabilities: u32,
+    device_caps: u32,
+    reserved: [u32; 3],
+}
+
+#[repr(C)]
+struct v4l2_pix_format {
+    width: u32,
+    height: u32,
+    pixelformat: u32,
+    field: u32,
+    bytesperline: u32,
+    sizeimage: u32,
+    colorspace: u32,
+    priv_: u32,
+    flags: u32,
+    enc: u32,
+    quantization: u32,
+    xfer_func: u32,
+}
+
+#[repr(C)]
+struct v4l2_format {
+    type_: u32,
+    fmt: v4l2_format_union,
+}
+
+#[repr(C)]
+union v4l2_format_union {
+    pix: v4l2_pix_format,
+    raw_data: [u8; 200],
+}
+
+#[repr(C)]
+struct v4l2_requestbuffers {
+    count: u32,
+    type_: u32,
+    memory: u32,
+    reserved: [u32; 2],
+}
+
+#[repr(C)]
+struct v4l2_timecode {
+    type_: u32,
+    flags: u32,
+    frames: u8,
+    seconds: u8,
+    minutes: u8,
+    hours: u8,
+    userbits: [u8; 4],
+}
+
+#[repr(C)]
+struct v4l2_plane {
+    bytesused: u32,
+    length: u32,
+    m: v4l2_plane_mem_union,
+    data_offset: u32,
+    reserved: [u32; 11],
+}
+
+#[repr(C)]
+union v4l2_plane_mem_union {
+    mem_offset: u32,
+    userptr: CUlong,
+    fd: i32,
+}
 
 #[repr(C)]
 struct v4l2_buffer {
@@ -257,6 +336,14 @@ fn ioctl_write_ptr(
 
 fn ioctl_read(fd: RawFd, arg: *mut std::ffi::c_void, request: u32) -> Result<i32, std::io::Error> {
     ioctl_readwrite(fd, arg, request)
+}
+
+struct Camera {
+    fd: RawFd,
+    buffers: Vec<Buffer>,
+    width: u32,
+    height: u32,
+    format: u32,
 }
 
 impl Camera {
