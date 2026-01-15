@@ -596,7 +596,7 @@ pub unsafe extern "C" fn vpx_codec_encode(ctx: *mut Encoder, frame: *const u8, f
     }
 }
 
-#[derive(unsafe(no_mangle)]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn vpx_codec_decode(ctx: *mut Decoder, data: *const u8, data_len: usize, out: *mut u8, out_len: *mut usize) -> i32 {
     if ctx.is_null() || data.is_null() || out.is_null() || out_len.is_null() {
         return -1;
