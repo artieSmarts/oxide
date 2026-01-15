@@ -817,7 +817,7 @@ pub struct AuditTrailManager {
 }
 
 #[derive(Debug, Clone)]
-pub struct ForensicAnalysisEngine {
+pub struct ForensicAnalysisEngineImpl {
     pub engine_id: String,
     pub analysis_capabilities: Vec<AnalysisCapability>,
     pub tool_integrations: Vec<ToolIntegration>,
