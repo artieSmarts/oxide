@@ -1803,7 +1803,7 @@ impl HmtxTable {
 }
 
 /// Head table (font header)
-#[Clone, Debug, Default]
+#[derive(Clone, Debug, Default)]
 struct HeadTable {
     version: u32,
     font_revision: u32,
