@@ -1168,16 +1168,6 @@ impl GazePatternAnalyzer {
         }
     }
 
-    /// OxIDE native UI element analysis structure
-    struct UIElementAnalysis {
-        has_navigation_elements: bool,
-        has_content_area: bool,
-        has_interactive_elements: bool,
-        is_header_region: bool,
-        is_footer_region: bool,
-        element_confidence: f32,
-    }
-
     /// OxIDE native UI element position analysis
     /// Implements comprehensive gaze-based UI element identification
     unsafe fn analyze_ui_element_at_position(&self, x: f32, y: f32) -> UIElementAnalysis {
