@@ -10,8 +10,7 @@ pub type CVoid = std::os::raw::c_void;
 pub type c_void = CVoid;
 pub type CChar = std::os::raw::c_char;
 // V4L2 structures for camera support
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_capability {
     pub driver: [std::os::raw::c_char; 16],
     pub card: [std::os::raw::c_char; 32],
@@ -22,14 +21,13 @@ pub struct v4l2_capability {
     pub reserved: [u32; 3],
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_format {
     pub type_: u32,
     pub fmt: v4l2_format_fmt,
 }
 
-#[derive(repr(C)]
+#[derive(repr(C))]
 pub union v4l2_format_fmt {
     pub pix: v4l2_pix_format,
     pub pix_mp: v4l2_pix_format_mplane,
@@ -55,8 +53,7 @@ impl Clone for v4l2_format_fmt {
     }
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_pix_format {
     pub width: u32,
     pub height: u32,
@@ -72,8 +69,7 @@ pub struct v4l2_pix_format {
     pub xfer_func: u32,
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_pix_format_mplane {
     pub width: u32,
     pub height: u32,
@@ -88,16 +84,14 @@ pub struct v4l2_pix_format_mplane {
     pub xfer_func: u32,
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_plane_pix_format {
     pub sizeimage: u32,
     pub bytesperline: u32,
     pub reserved: [u16; 6],
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_window {
     pub w: v4l2_rect,
     pub field: u32,
@@ -108,8 +102,7 @@ pub struct v4l2_window {
     pub global_alpha: u8,
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_rect {
     pub left: i32,
     pub top: i32,
@@ -117,15 +110,13 @@ pub struct v4l2_rect {
     pub height: i32,
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_clip {
     pub c: v4l2_rect,
     pub next: *mut v4l2_clip,
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_vbi_format {
     pub sampling_rate: u32,
     pub offset: u32,
@@ -137,8 +128,7 @@ pub struct v4l2_vbi_format {
     pub reserved: [u32; 2],
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_sliced_vbi_format {
     pub service_set: u16,
     pub service_lines: [[u16; 24]; 2],
@@ -146,23 +136,20 @@ pub struct v4l2_sliced_vbi_format {
     pub reserved: [u32; 2],
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_sdr_format {
     pub pixelformat: u32,
     pub buffersize: u32,
     pub reserved: [u32; 24],
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_meta_format {
     pub dataformat: u32,
     pub buffersize: u32,
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_requestbuffers {
     pub count: u32,
     pub type_: u32,
@@ -172,8 +159,7 @@ pub struct v4l2_requestbuffers {
     pub reserved: [u32; 1],
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_buffer {
     pub index: u32,
     pub type_: u32,
@@ -190,7 +176,7 @@ pub struct v4l2_buffer {
     pub request_fd: i32,
 }
 
-#[derive(repr(C)]
+#[derive(repr(C))]
 pub union v4l2_buffer_m {
     pub offset: u32,
     pub userptr: *mut std::os::raw::c_ulong,
@@ -211,8 +197,7 @@ impl std::fmt::Debug for v4l2_buffer_m {
     }
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_plane {
     pub bytesused: u32,
     pub length: u32,
@@ -221,7 +206,7 @@ pub struct v4l2_plane {
     pub reserved: [u32; 11],
 }
 
-#[derive(repr(C)]
+#[derive(repr(C))]
 pub union v4l2_plane_m {
     pub mem_offset: u32,
     pub userptr: *mut std::os::raw::c_ulong,
@@ -241,15 +226,13 @@ impl std::fmt::Debug for v4l2_plane_m {
     }
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_timeval {
     pub tv_sec: i64,
     pub tv_usec: i64,
 }
 
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(repr(C), Debug, Clone, Copy)]
 pub struct v4l2_timecode {
     pub type_: u32,
     pub flags: u32,
@@ -262,8 +245,7 @@ pub struct v4l2_timecode {
 pub type CLong = std::os::raw::c_long;
 
 /// Time-related types (equivalent to libc::timeval)
-#[derive(repr(C)]
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(repr(C), Debug, Clone, Copy, Default)]
 pub struct Timeval {
     pub tv_sec: CLong,
     pub tv_usec: CLong,
@@ -899,14 +881,16 @@ mod windows_impl {
         flags: CInt,
         mode: std::os::raw::c_uint,
     ) -> CInt {
-        use winapi::um::fileapi::{CreateFileA, GENERIC_READ, GENERIC_WRITE, OPEN_EXISTING, CREATE_ALWAYS};
+        use winapi::um::fileapi::{
+            CREATE_ALWAYS, CreateFileA, GENERIC_READ, GENERIC_WRITE, OPEN_EXISTING,
+        };
         use winapi::um::winbase::FILE_FLAG_BACKUP_SEMANTICS;
-        use winapi::um::winnt::{FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_ATTRIBUTE_NORMAL};
-        
+        use winapi::um::winnt::{FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ, FILE_SHARE_WRITE};
+
         if path.is_null() {
             return -1;
         }
-        
+
         let path_str = std::ffi::CStr::from_ptr(path).to_string_lossy();
         let desired_access = if (flags & crate::custom_platform::O_RDWR) != 0 {
             GENERIC_READ | GENERIC_WRITE
@@ -915,13 +899,13 @@ mod windows_impl {
         } else {
             GENERIC_READ
         };
-        
+
         let creation_disposition = if (flags & crate::custom_platform::O_CREAT) != 0 {
             CREATE_ALWAYS
         } else {
             OPEN_EXISTING
         };
-        
+
         let file_handle = unsafe {
             CreateFileA(
                 path_str.as_ptr(),
@@ -933,7 +917,7 @@ mod windows_impl {
                 std::ptr::null_mut(),
             )
         };
-        
+
         if file_handle.is_null() {
             -1
         } else {
