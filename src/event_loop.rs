@@ -1,14 +1,15 @@
 use crate::ai_assistant::AiAssistant;
+use crate::custom_tokio::select;
+use crate::custom_tokio::sync::{Mutex, mpsc};
+use crate::custom_tokio::task;
 use crate::dom::{Document, Element, Node};
 use crate::js_engine::JsEngine;
 use crate::layout::{LayoutBox, compute_layout};
 use crate::media::{MediaEvent, MediaManager};
 use crate::rendering::{DirtyRegion, RenderCommand, Renderer};
 use std::sync::Arc;
-use tokio::select;
-use tokio::sync::{Mutex, mpsc};
-use tokio::task;
-use wgpu::Surface;
+// wgpu::Surface - using placeholder for cross-platform graphics
+// use wgpu::Surface;
 
 /// Types of events in the event loop
 #[derive(Debug)]
