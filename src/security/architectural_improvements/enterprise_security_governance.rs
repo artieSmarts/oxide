@@ -71,7 +71,7 @@ pub struct EnterpriseSecurityGovernanceEngine {
 /// governance structures, and oversight mechanisms.
 pub struct SecurityGovernanceFramework {
     /// Governance structures
-    governance_structures: HashMap<String, GovernanceStructure>,
+    governance_structures: HashMap<String, Box<dyn GovernanceStructure>>,
 
     /// Security committees
     security_committees: HashMap<String, SecurityCommittee>,
