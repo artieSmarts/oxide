@@ -429,6 +429,11 @@ impl Camera {
         Ok(Frame {
             data,
             width: self.width,
+            height: self.height,
+        })
+    }
+}
+
 impl Drop for Camera {
     fn drop(&mut self) {
         if !self.buffers.is_empty() {
