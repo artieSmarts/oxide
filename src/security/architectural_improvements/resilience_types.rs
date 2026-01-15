@@ -901,3 +901,158 @@ pub enum IsolationLevel {
     Partial,
     Full,
 }
+
+/// Resilience Configuration
+#[derive(Debug, Clone)]
+pub struct ResilienceConfig {
+    pub max_failures: u32,
+    pub failure_window: Duration,
+    pub recovery_timeout: Duration,
+    pub circuit_breaker_threshold: u32,
+    pub enable_adaptive_throttling: bool,
+    pub enable_market_based_adaptation: bool,
+}
+
+impl Default for ResilienceConfig {
+    fn default() -> Self {
+        ResilienceConfig {
+            max_failures: 5,
+            failure_window: Duration::from_secs(60),
+            recovery_timeout: Duration::from_secs(300),
+            circuit_breaker_threshold: 10,
+            enable_adaptive_throttling: true,
+            enable_market_based_adaptation: true,
+        }
+    }
+}
+
+/// Resource Requirements
+#[derive(Debug, Clone)]
+pub struct ResourceRequirements {
+    pub cpu_cores: u32,
+    pub memory_mb: u64,
+    pub storage_mb: u64,
+    pub network_bandwidth_mbps: u64,
+    pub gpu_required: bool,
+}
+
+/// Validation Step
+#[derive(Debug, Clone)]
+pub struct ValidationStep {
+    pub step_id: String,
+    pub step_name: String,
+    pub step_type: String,
+    pub parameters: HashMap<String, String>,
+    pub expected_result: String,
+    pub timeout: Duration,
+}
+
+/// Anomaly Scoring System Trait
+pub trait AnomalyScoringSystem: Send + Sync {
+    fn score_anomaly(&self, anomaly_type: &str, severity: u8) -> f64;
+    fn update_baseline(&mut self, key: &str, value: f64);
+    fn get_score(&self) -> f64;
+}
+
+/// Rollback Procedure
+#[derive(Debug, Clone)]
+pub struct RollbackProcedure {
+    pub procedure_id: String,
+    pub procedure_name: String,
+    pub steps: Vec<RollbackStep>,
+    pub rollback_timeout: Duration,
+    pub requires_confirmation: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct RollbackStep {
+    pub step_order: u32,
+    pub step_action: String,
+    pub step_parameters: HashMap<String, String>,
+    pub step_timeout: Duration,
+    pub step_on_failure: String,
+}
+
+/// Resource Allocation
+#[derive(Debug, Clone)]
+pub struct ResourceAllocation {
+    pub allocation_id: String,
+    pub resource_type: String,
+    pub allocated_amount: u64,
+    pub allocated_at: SystemTime,
+    pub expires_at: Option<SystemTime>,
+    pub allocation_priority: Priority,
+}
+
+/// Recovery Issue Severity
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RecoveryIssueSeverity {
+    Minor,
+    Moderate,
+    Major,
+    Critical,
+}
+
+/// Recommendation Priority
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RecommendationPriority {
+    Low,
+    Medium,
+    High,
+    Critical,
+}
+
+/// Validation Rule Type
+#[derive(Debug, Clone)]
+pub enum ValidationRuleType {
+    Schema,
+    Range,
+    Pattern,
+    Custom,
+}
+
+/// Rule Condition
+#[derive(Debug, Clone)]
+pub struct RuleCondition {
+    pub condition_id: String,
+    pub condition_type: String,
+    pub field_name: String,
+    pub operator: String,
+    pub value: String,
+}
+
+/// Rule Action
+#[derive(Debug, Clone)]
+pub enum RuleAction {
+    Allow,
+    Deny,
+    Log,
+    Quarantine,
+    Alert,
+}
+
+/// Communication Priority
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CommunicationPriority {
+    Background,
+    Normal,
+    Expedited,
+    Critical,
+}
+
+/// System Health Monitor
+#[derive(Debug, Clone)]
+pub struct SystemHealthMonitor {
+    pub monitor_id: String,
+    pub monitored_systems: Vec<String>,
+    pub check_interval: Duration,
+    pub health_checks: Vec<HealthCheck>,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealthCheck {
+    pub check_id: String,
+    pub check_name: String,
+    pub check_type: String,
+    pub check_parameters: HashMap<String, String>,
+}
