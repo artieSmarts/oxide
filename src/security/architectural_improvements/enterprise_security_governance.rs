@@ -1022,7 +1022,7 @@ pub struct PolicySearchEngine {
     pub index_config: HashMap<String, String>,
     pub search_capabilities: Vec<String>,
 }
-#[derive(Debug, Clone, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct LifecycleState {
     pub state_id: String,
     pub status: String,
