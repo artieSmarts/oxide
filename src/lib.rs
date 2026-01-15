@@ -59,8 +59,8 @@ pub mod decentralized_omni_modal;
 pub mod distributed_consensus;
 pub mod dom;
 pub mod enhanced_ml;
+pub mod error_handling;
 pub mod error_unified;
-pub mod event_loop;
 pub mod event_loop;
 pub mod facial_recognition;
 pub mod graphics;
@@ -94,6 +94,7 @@ pub mod social_engine;
 pub mod sync_protocol;
 pub mod system_resource_scoring;
 pub mod utils;
+pub mod video_player;
 
 // Adaptation and AI modules
 pub mod adaptation_engine;
