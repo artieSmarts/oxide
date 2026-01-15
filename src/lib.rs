@@ -51,6 +51,7 @@ pub mod custom_threshold_sharing;
 pub mod custom_tokio;
 pub mod custom_tract;
 pub mod custom_url;
+pub mod custom_uuid;
 pub mod custom_video;
 pub mod custom_video_player;
 pub mod custom_wasm_runtime;
