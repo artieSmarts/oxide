@@ -732,7 +732,6 @@ impl SecurityIntegrationTestFramework {
         let performance_metrics = self.monitor_isolation_performance()?;
         
         println!("✅ Oxide Security: Process isolation simulated successfully");
-        Ok(isolation_result.is_isolated && performance_metrics.overhead_acceptable)
         // - setns() for joining specific namespaces
         // - prctl() for setting up seccomp filters
 
