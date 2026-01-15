@@ -611,7 +611,7 @@ impl SelfHealingInfrastructureManager {
         let mut success_count = 0;
 
         for action in actions {
-            let action_success = rand::random::<f64>() > 0.1;
+            let action_success = random::<f64>() > 0.1;
             if action_success {
                 success_count += 1;
             }

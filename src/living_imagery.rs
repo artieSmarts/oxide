@@ -2,7 +2,7 @@ use crate::content_clustering::{ClusterType, FileCluster};
 use crate::custom_rand::RngCore;
 use crate::graphics::types::Extent3d;
 use crate::p2p_cloud::{ActivityEvent, P2PNetwork};
-use crate::rendering::{RenderCommand, Renderer};
+use crate::rendering::{RenderCommand, RendererTrait};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -131,7 +131,7 @@ pub struct LivingImageryEngine {
     config: LivingImageryConfig,
     clouds: Arc<std::sync::RwLock<HashMap<String, LivingCloud>>>,
     activity_effects: Arc<std::sync::RwLock<Vec<ActivityEffect>>>,
-    renderer: Arc<dyn Renderer>,
+    renderer: Arc<dyn RendererTrait>,
     p2p_network: Arc<P2PNetwork>,
     last_update: Instant,
     rng: std::sync::Mutex<ThreadSafeRng>,
@@ -140,7 +140,7 @@ pub struct LivingImageryEngine {
 impl LivingImageryEngine {
     pub async unsafe fn new(
         config: LivingImageryConfig,
-        renderer: Arc<dyn Renderer>,
+        renderer: Arc<dyn RendererTrait>,
         p2p_network: Arc<P2PNetwork>,
     ) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         Ok(Self {

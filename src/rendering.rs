@@ -130,6 +130,22 @@ pub enum RenderCommand {
         text: String,
         font_size: f32,
     },
+    UpdateUniforms {
+        data: Vec<u8>,
+    },
+    Draw {
+        vertex_count: u32,
+        instance_count: u32,
+    },
+}
+
+/// Trait for render operations - allows dynamic dispatch for different renderers
+pub trait RendererTrait: Send + Sync {
+    fn submit_command(
+        &self,
+        command: RenderCommand,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>>;
+    fn present(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>>;
 }
 
 /// Represents a dirty region for incremental rendering.
@@ -232,6 +248,12 @@ impl<'a> Renderer<'a> {
             }
             RenderCommand::DrawText { .. } => {
                 println!("GPU: Drawing text with shader");
+            }
+            RenderCommand::UpdateUniforms { .. } => {
+                println!("GPU: Updating uniforms");
+            }
+            RenderCommand::Draw { .. } => {
+                println!("GPU: Drawing vertices");
             }
         });
 
