@@ -1559,13 +1559,14 @@ impl SecurityAnalyticsEngine {
         // Implements security-optimized sampling with reproducibility
 
         let mut sample_indices = Vec::with_capacity(sample_size);
-        let mut rng = crate::custom_rand::thread_rng();
-
         // Use secure random number generation for security applications
-        use crate::custom_rand::Rng;
+        use crate::custom_rand::{CspRng, RandResult, Rng};
+        let mut rng = CspRng::new().map_err(|e| OxideError::Internal(e.to_string()))?;
 
         for _ in 0..sample_size {
-            let random_index = rng.gen_range(0..data_len);
+            let random_index = rng
+                .gen_range(0..data_len)
+                .map_err(|e| OxideError::Internal(e.to_string()))?;
             sample_indices.push(random_index);
         }
 
@@ -1694,7 +1695,7 @@ impl SecurityAnalyticsEngine {
 
         // Higher confidence for higher agreement
         let base_confidence = 0.5 + (agreement_ratio - 0.5) * 0.8;
-        base_confidence.clamp(0.0, 1.0)
+        Ok(base_confidence.clamp(0.0, 1.0))
     }
 
     fn ensemble_anomaly_detection(
@@ -1889,7 +1890,7 @@ impl ThreatCorrelationEngine {
                             "corr_{}_{}",
                             indicator1.indicator_id, indicator2.indicator_id
                         ),
-                        indicators: vec![indicator1.clone(), indicator2.clone()],
+                        indicators: vec![(*indicator1).clone(), (*indicator2).clone()],
                         correlation_strength: 0.8,
                         threat_type: "Related Threat".to_string(),
                         confidence: 0.7,
@@ -2335,5 +2336,92 @@ pub struct InferenceEngine;
 #[derive(Debug)]
 pub struct BatchPredictionProcessor;
 
-#[derive(Debug)]
+#[derive(Debug, Debug)]
 pub struct RealTimePredictionProcessor;
+
+#[derive(Debug)]
+pub struct DataAggregator;
+
+#[derive(Debug)]
+pub struct VisualizationEngine;
+
+#[derive(Debug)]
+pub struct AlertSystem;
+
+#[derive(Debug)]
+pub struct ReportGenerator;
+
+#[derive(Debug)]
+pub struct IsolationTree {
+    pub root: IsolationNode,
+    pub height: usize,
+}
+
+#[derive(Debug)]
+pub enum IsolationNode {
+    Internal {
+        feature_index: usize,
+        split_value: f64,
+        left: Box<IsolationNode>,
+        right: Box<IsolationNode>,
+    },
+    Leaf {
+        size: usize,
+    },
+}
+
+#[derive(Debug)]
+pub struct ThreatCorrelationEngine;
+
+#[derive(Debug)]
+pub struct ThreatEnrichmentService;
+
+#[derive(Debug)]
+pub struct FeatureEngineeringPipeline {
+    pub feature_extractors: Vec<String>,
+    pub feature_transformers: Vec<String>,
+    pub feature_selectors: Vec<String>,
+    pub feature_store: Arc<Mutex<FeatureStore>>,
+}
+
+#[derive(Debug)]
+pub struct FeatureStore {
+    pub online_store: Arc<Mutex<HashMap<String, Vec<f64>>>>,
+    pub offline_store: Arc<Mutex<HashMap<String, Vec<f64>>>>,
+    pub feature_registry: Arc<Mutex<FeatureRegistry>>,
+}
+
+#[derive(Debug)]
+pub struct FeatureRegistry {
+    pub feature_definitions: Arc<Mutex<HashMap<String, String>>>,
+    pub feature_versions: Arc<Mutex<HashMap<String, String>>>,
+}
+
+#[derive(Debug)]
+pub struct ModelTrainingPipeline {
+    pub training_data: Arc<Mutex<HashMap<String, Vec<f64>>>>,
+    pub model_registry: Arc<Mutex<ModelRegistry>>,
+    pub training_scheduler: Arc<Mutex<TrainingScheduler>>,
+    pub hyperparameter_tuner: Arc<Mutex<HyperparameterTuner>>,
+}
+
+#[derive(Debug)]
+pub struct ModelRegistry {
+    pub models: Arc<Mutex<HashMap<String, PredictiveSecurityModel>>>,
+    pub versioning: Arc<Mutex<ModelVersioning>>,
+    pub deployment_manager: Arc<Mutex<ModelDeploymentManager>>,
+}
+
+#[derive(Debug)]
+pub struct ModelVersioning {
+    pub versions: Arc<Mutex<HashMap<String, String>>>,
+    pub promotion_rules: Arc<Mutex<HashMap<String, String>>>,
+}
+
+#[derive(Debug)]
+pub struct PredictionService {
+    pub model_cache: Arc<Mutex<HashMap<String, PredictiveSecurityModel>>>,
+    pub inference_engine: Arc<Mutex<InferenceEngine>>,
+    pub batch_processor: Arc<Mutex<BatchPredictionProcessor>>,
+    pub real_time_processor: Arc<Mutex<RealTimePredictionProcessor>>,
+}

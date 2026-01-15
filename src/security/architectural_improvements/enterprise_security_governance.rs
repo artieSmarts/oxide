@@ -7,7 +7,7 @@
 // risk assessment capabilities, compliance monitoring, and security audit trails.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant, SystemTime};
 
 use super::resilience_engine::*;
@@ -996,12 +996,13 @@ pub struct PolicySearchEngine {
     pub index_config: HashMap<String, String>,
     pub search_capabilities: Vec<String>,
 }
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Debug, Clone)]
 pub struct LifecycleState {
     pub state_id: String,
-    pub state_name: String,
-    pub allowed_transitions: Vec<String>,
+    pub status: String,
+    pub transitions: Vec<String>,
 }
+
 #[derive(Debug, Clone)]
 pub struct TransitionRule {
     pub rule_id: String,
@@ -1872,21 +1873,29 @@ pub struct MergeRule {
 impl EnterpriseSecurityGovernanceEngine {
     /// Create a new enterprise security governance engine
     pub async fn new(config: GovernanceConfig) -> OxideResult<Self> {
-        let governance_framework = Arc::new(RwLock::new(
+        let governance_framework = Arc::new(std::sync::RwLock::new(
             SecurityGovernanceFramework::new(&config).await?,
         ));
 
-        let policy_management = Arc::new(RwLock::new(PolicyManagementSystem::new(&config).await?));
+        let policy_management = Arc::new(std::sync::RwLock::new(
+            PolicyManagementSystem::new(&config).await?,
+        ));
 
-        let risk_management = Arc::new(RwLock::new(RiskAssessmentManagement::new(&config).await?));
+        let risk_management = Arc::new(std::sync::RwLock::new(
+            RiskAssessmentManagement::new(&config).await?,
+        ));
 
-        let compliance_monitoring =
-            Arc::new(RwLock::new(ComplianceMonitoring::new(&config).await?));
+        let compliance_monitoring = Arc::new(std::sync::RwLock::new(
+            ComplianceMonitoring::new(&config).await?,
+        ));
 
-        let audit_forensics = Arc::new(RwLock::new(SecurityAuditForensics::new(&config).await?));
+        let audit_forensics = Arc::new(std::sync::RwLock::new(
+            SecurityAuditForensics::new(&config).await?,
+        ));
 
-        let training_awareness =
-            Arc::new(RwLock::new(SecurityTrainingAwareness::new(&config).await?));
+        let training_awareness = Arc::new(std::sync::RwLock::new(
+            SecurityTrainingAwareness::new(&config).await?,
+        ));
 
         let metrics = Arc::new(Mutex::new(GovernanceMetrics::new()));
 
@@ -2249,10 +2258,14 @@ impl ComplianceMonitoring {
                 gap_analysis_rules: vec![],
                 remediation_tracking: Arc::new(RemediationTracking {
                     remediation_tasks: Arc::new(Mutex::new(vec![])),
-                    progress_tracking: Arc::new(ProgressMonitoringSystem {
-                        milestones: vec![],
+                    progress_tracking: Arc::new(ProgressTracking {
+                        milestone_achievements: vec![],
                         progress_metrics: HashMap::new(),
                     }),
+                }),
+                progress_monitoring: Arc::new(ProgressMonitoringSystem {
+                    milestones: vec![],
+                    progress_metrics: HashMap::new(),
                 }),
             }),
         })

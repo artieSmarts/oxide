@@ -375,13 +375,14 @@ pub struct DefenseInDepthMetrics {
 
 impl DefenseInDepthCore {
     /// Initialize defense-in-depth security core with default configuration
-    pub fn new() -> OxideResult<Self> {
+    /// Initialize defense-in-depth security core with default configuration
+    pub async fn new() -> OxideResult<Self> {
         let config = DefenseInDepthConfig::default();
-        Self::with_config(config)
+        Self::with_config(config).await
     }
 
     /// Initialize with custom configuration
-    pub fn with_config(config: DefenseInDepthConfig) -> OxideResult<Self> {
+    pub async fn with_config(config: DefenseInDepthConfig) -> OxideResult<Self> {
         info!("Initializing Defense-in-Depth Security Core");
 
         // Initialize security zones manager
@@ -1017,7 +1018,7 @@ pub enum ComplianceStandard {
     GDPR,
     SOC2,
     HIPAA,
-    PCI_DSS,
+    PciDss,
     ISO27001,
 }
 
@@ -1201,9 +1202,9 @@ mod tests {
     use super::*;
 
     #[test]
-    async fn test_defense_in_depth_initialization() {
+    fn test_defense_in_depth_initialization() {
         crate::test_framework_compat::TokioRuntime::new().block_on(async {
-            let core = DefenseInDepthCore::new();
+            let core = DefenseInDepthCore::new().await;
             assert!(core.is_ok());
 
             let core = core.unwrap();
@@ -1213,9 +1214,9 @@ mod tests {
     }
 
     #[test]
-    async fn test_security_request_processing() {
+    fn test_security_request_processing() {
         crate::test_framework_compat::TokioRuntime::new().block_on(async {
-            let core = DefenseInDepthCore::new().unwrap();
+            let core = DefenseInDepthCore::new().await.unwrap();
 
             let request = SecurityRequest {
                 request_id: "test-123".to_string(),
