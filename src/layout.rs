@@ -4,6 +4,7 @@
 use crate::css_parser::{LayoutCssValue, LengthValue, PercentageValue};
 use crate::dom::{AccessibilityStyleFeatures, Document, Element, Node};
 use crate::error_unified::{OxideError, OxideResult};
+use crate::rendering::additional_types::ColorValue;
 use crate::rendering::{BoxSpacing, Dimensions, LayoutInfo, LayoutTree, Position, RenderBox};
 use std::collections::{BTreeSet, HashMap, VecDeque};
 use std::time::{Duration, SystemTime};
