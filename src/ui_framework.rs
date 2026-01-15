@@ -479,18 +479,18 @@ where
 
 // Placeholder for wgpu rendering
 
-pub struct Renderer<'a> {
+pub struct Renderer {
     device: Device,
     queue: Queue,
-    surface: Surface<'a>,
+    surface: Surface,
     config: SurfaceConfiguration,
 }
 
-impl<'a> Renderer<'a> {
+impl Renderer {
     pub fn new(
         device: Device,
         queue: Queue,
-        surface: Surface<'a>,
+        surface: Surface,
         config: SurfaceConfiguration,
     ) -> Self {
         Renderer {

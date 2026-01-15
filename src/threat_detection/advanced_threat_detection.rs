@@ -1270,7 +1270,7 @@ impl AdvancedThreatDetectionSystem {
                             indicator_type: ThreatIndicatorType::BehavioralPattern,
                             value: "ML-detected anomaly".to_string(),
                             value: "ML-detected anomaly".to_string(),
-                            context: crate::json!({"model_id" => model_id, "anomaly_score" => anomaly_score}),
+                            context: crate::custom_serde_json::json!({"model_id": model_id, "anomaly_score": anomaly_score}),
                             confidence: anomaly_score,
                             confidence: anomaly_score,
                             first_seen: event.timestamp,
