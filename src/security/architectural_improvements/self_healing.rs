@@ -383,6 +383,27 @@ pub struct HealingSuccessRecord {
     pub effectiveness_score: f64,
 }
 
+#[derive(Debug, Clone)]
+pub struct HealingLearningData {
+    pub learning_context: HealingContext,
+    pub outcomes: HealingOutcome,
+    pub timestamp: SystemTime,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingContext {
+    pub component_type: String,
+    pub failure_mode: String,
+    pub healing_strategy: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingOutcome {
+    pub success: bool,
+    pub effectiveness_score: f64,
+    pub recovery_time_ms: u64,
+}
+
 /// Healing Adaptation Engine
 pub struct HealingAdaptationEngine {
     /// Adaptation algorithms
