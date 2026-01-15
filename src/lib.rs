@@ -141,6 +141,7 @@ pub mod monitoring;
 pub mod navigation_assistant;
 pub mod nlp_engine;
 pub mod omni_modal_inference;
+pub mod omni_modal_inference_optimized;
 pub mod p2p_cloud_system;
 pub mod regex;
 pub mod rendering;

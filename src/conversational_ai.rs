@@ -786,8 +786,7 @@ pub struct ConversationalAI {
     pub system_capabilities: SystemCapabilities,
     pub query_processor: QueryProcessor,
     pub response_generator: ContextualResponseGenerator,
-    // TODO: Uncomment when input_validation_framework module is available
-    // pub input_validator: crate::input_validation_framework::InputValidationFramework,
+    pub input_validator: crate::input_validation_framework::InputValidationFramework,
 }
 
 /// User context for session management
@@ -951,8 +950,7 @@ impl ConversationalAI {
             },
             query_processor,
             response_generator,
-            // TODO: Uncomment when input_validation_framework module is available
-            // input_validator: crate::input_validation_framework::InputValidationFramework::new(),
+            input_validator: crate::input_validation_framework::InputValidationFramework::new(),
         }
     }
 
