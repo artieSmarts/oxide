@@ -260,7 +260,7 @@ impl WebEngineIntegration {
 // Main Entry Point
 // =============================================================================
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn oxide_native_browser_main() {
     println!("\n");
     println!("╔══════════════════════════════════════════════════════════════════════════════╗");
