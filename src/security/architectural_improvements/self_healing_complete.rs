@@ -1260,3 +1260,112 @@ impl HealingAdaptationEngine {
         Ok(())
     }
 }
+
+#[derive(Debug, Clone)]
+pub struct RollbackPlan {
+    pub plan_id: String,
+    pub plan_name: String,
+    pub rollback_steps: Vec<RollbackStep>,
+    pub prerequisites: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct RollbackStep {
+    pub step_order: u32,
+    pub step_type: String,
+    pub step_parameters: HashMap<String, String>,
+    pub timeout: Duration,
+}
+
+#[derive(Debug, Clone)]
+pub struct RegionHealthChecker {
+    pub checker_id: String,
+    pub region: String,
+    pub health_metrics: Vec<String>,
+    pub check_interval: Duration,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecoveryExecutionEngine {
+    pub engine_id: String,
+    pub execution_queue: Vec<RecoveryExecution>,
+    pub active_executions: HashMap<String, RecoveryExecution>,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealthAlertManager {
+    pub manager_id: String,
+    pub alert_channels: Vec<AlertChannel>,
+    pub alert_rules: Vec<AlertRule>,
+    pub active_alerts: HashMap<String, HealthAlert>,
+}
+
+#[derive(Debug, Clone)]
+pub struct AlertChannel {
+    pub channel_id: String,
+    pub channel_type: String,
+    pub configuration: HashMap<String, String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct AlertRule {
+    pub rule_id: String,
+    pub rule_name: String,
+    pub alert_type: String,
+    pub threshold: f64,
+    pub actions: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealthAlert {
+    pub alert_id: String,
+    pub alert_type: String,
+    pub severity: Severity,
+    pub message: String,
+    pub timestamp: SystemTime,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingScheduler {
+    pub scheduler_id: String,
+    pub scheduled_healings: Vec<ScheduledHealing>,
+    pub scheduler_state: SchedulerState,
+}
+
+#[derive(Debug, Clone)]
+pub struct ScheduledHealing {
+    pub healing_id: String,
+    pub scheduled_time: SystemTime,
+    pub component_id: String,
+    pub healing_type: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealingResourceManager {
+    pub manager_id: String,
+    pub available_resources: HashMap<String, u64>,
+    pub resource_allocations: HashMap<String, ResourceAllocation>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SecurityClassification {
+    pub classification_level: u32,
+    pub classification_name: String,
+    pub description: String,
+    pub handling_requirements: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ConflictDetector {
+    pub detector_id: String,
+    pub conflict_types: Vec<String>,
+    pub detection_rules: Vec<DetectionRule>,
+}
+
+#[derive(Debug, Clone)]
+pub struct DetectionRule {
+    pub rule_id: String,
+    pub rule_name: String,
+    pub conflict_pattern: String,
+    pub severity: Severity,
+}
