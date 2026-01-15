@@ -568,7 +568,7 @@ impl GuiLauncher {
     }
 
     /// Create main interface widget
-    
+
     fn create_main_interface_widget(&self) -> impl crate::ui_framework::Widget<ApplicationState> {
         use crate::ui_framework::*;
 

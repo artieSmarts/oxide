@@ -5,9 +5,9 @@
 //! security properties for cryptographic operations.
 
 use super::big_int::*;
-use crate::simd::{SimdVector};
+use crate::simd::SimdVector;
 use std::cmp::{Ord, PartialOrd};
-use std::ops::{Add, Div, Mul, Rem, Sub, Neg};
+use std::ops::{Add, Div, Mul, Neg, Rem, Sub};
 
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
@@ -94,7 +94,12 @@ impl SimdBigInt {
     }
 
     /// SIMD-accelerated modular multiplication using Montgomery reduction
-    pub fn montgomery_mul(&self, other: &SimdBigInt, modulus: &SimdBigInt, mod_inv: u64) -> SimdBigInt {
+    pub fn montgomery_mul(
+        &self,
+        other: &SimdBigInt,
+        modulus: &SimdBigInt,
+        mod_inv: u64,
+    ) -> SimdBigInt {
         // Montgomery multiplication for efficient modular arithmetic
         let n = modulus.limbs.len();
         let mut t = vec![0u64; n * 2];
@@ -115,14 +120,22 @@ impl SimdBigInt {
                         if is_x86_feature_detected!("avx2") {
                             unsafe {
                                 let a_vec = _mm256_set1_epi64x(a as i64);
-                                let b_vec = _mm256_loadu_si256(other.limbs.as_ptr().add(j) as *const __m256i);
-                                let t_vec = _mm256_loadu_si256(t.as_ptr().add(i + j) as *const __m256i);
+                                let b_vec = _mm256_loadu_si256(
+                                    other.limbs.as_ptr().add(j) as *const __m256i
+                                );
+                                let t_vec =
+                                    _mm256_loadu_si256(t.as_ptr().add(i + j) as *const __m256i);
 
-                                let mul_vec = _mm256_mul_epu32(_mm256_cvtepu64_pd(_mm256_castsi256_pd(a_vec)),
-                                                              _mm256_cvtepu64_pd(_mm256_castsi256_pd(b_vec)));
+                                let mul_vec = _mm256_mul_epu32(
+                                    _mm256_cvtepu64_pd(_mm256_castsi256_pd(a_vec)),
+                                    _mm256_cvtepu64_pd(_mm256_castsi256_pd(b_vec)),
+                                );
 
                                 let result_vec = _mm256_add_epi64(t_vec, mul_vec);
-                                _mm256_storeu_si256(t.as_mut_ptr().add(i + j) as *mut __m256i, result_vec);
+                                _mm256_storeu_si256(
+                                    t.as_mut_ptr().add(i + j) as *mut __m256i,
+                                    result_vec,
+                                );
                             }
                         } else {
                             // Fallback to scalar operations
@@ -467,16 +480,17 @@ fn div_rem_limbs_simd(dividend: &[u64], divisor: &[u64]) -> (Vec<u64>, Vec<u64>)
                     let product = (d_limb as u128) * (q_digit as u128) + (borrow as u128);
                     let subtrahend = product as u64;
                     borrow = (product >> 64) as u64;
-                    
+
                     if remainder[rem_start + j] >= subtrahend {
                         remainder[rem_start + j] -= subtrahend;
                     } else {
-                        remainder[rem_start + j] = remainder[rem_start + j].wrapping_sub(subtrahend);
+                        remainder[rem_start + j] =
+                            remainder[rem_start + j].wrapping_sub(subtrahend);
                         borrow += 1;
                     }
                 }
             }
-            
+
             // Handle remaining borrow
             let mut j = rem_start + divisor.len();
             while borrow > 0 && j < remainder.len() {
@@ -541,7 +555,11 @@ fn add_limbs_simd(a: &[u64], b: &[u64]) -> Vec<u64> {
 
                         for &sum in &sums {
                             result.push(sum);
-                            carry = if sum < a.get(i).copied().unwrap_or(0) { 1 } else { 0 };
+                            carry = if sum < a.get(i).copied().unwrap_or(0) {
+                                1
+                            } else {
+                                0
+                            };
                         }
                     }
                 } else {
@@ -636,7 +654,8 @@ fn mul_limbs_simd(a: &[u64], b: &[u64]) -> Vec<u64> {
                         unsafe {
                             let a_vec = _mm256_set1_epi64x(a_val as i64);
                             let b_vec = _mm256_loadu_si256(b.as_ptr().add(j) as *const __m256i);
-                            let res_vec = _mm256_loadu_si256(result.as_ptr().add(i + j) as *const __m256i);
+                            let res_vec =
+                                _mm256_loadu_si256(result.as_ptr().add(i + j) as *const __m256i);
 
                             // Convert to u128 for multiplication
                             let a_low = _mm256_cvtepu64_pd(_mm256_castsi256_pd(a_vec));
@@ -649,7 +668,8 @@ fn mul_limbs_simd(a: &[u64], b: &[u64]) -> Vec<u64> {
                             let sum_low = _mm256_add_pd(res_low, mul_low);
 
                             // Store back with proper u64 conversion from SIMD operations
-                            let processed_values = std::mem::transmute::<__m256i, [u64; 4]>(sum_low);
+                            let processed_values =
+                                std::mem::transmute::<__m256i, [u64; 4]>(sum_low);
                             for (k, &val) in processed_values.iter().enumerate() {
                                 if i + j + k < result.len() {
                                     result[i + j + k] = result[i + j + k].wrapping_add(val);
@@ -722,11 +742,14 @@ fn montgomery_reduce_simd(t: &mut [u64], modulus: &SimdBigInt, mod_inv: u64) -> 
                     if is_x86_feature_detected!("avx2") {
                         unsafe {
                             let qi_vec = _mm256_set1_epi64x(qi as i64);
-                            let mod_vec = _mm256_loadu_si256(modulus.limbs.as_ptr().add(j) as *const __m256i);
+                            let mod_vec =
+                                _mm256_loadu_si256(modulus.limbs.as_ptr().add(j) as *const __m256i);
                             let t_vec = _mm256_loadu_si256(t.as_ptr().add(i + j) as *const __m256i);
 
-                            let mul_vec = _mm256_mul_epu32(_mm256_cvtepu64_pd(_mm256_castsi256_pd(qi_vec)),
-                                                          _mm256_cvtepu64_pd(_mm256_castsi256_pd(mod_vec)));
+                            let mul_vec = _mm256_mul_epu32(
+                                _mm256_cvtepu64_pd(_mm256_castsi256_pd(qi_vec)),
+                                _mm256_cvtepu64_pd(_mm256_castsi256_pd(mod_vec)),
+                            );
 
                             let sum_vec = _mm256_add_epi64(t_vec, mul_vec);
                             _mm256_storeu_si256(t.as_mut_ptr().add(i + j) as *mut __m256i, sum_vec);
@@ -924,26 +947,35 @@ mod tests {
         // Note: Montgomery multiplication returns result in Montgomery domain
         // Real implementation converts back using Montgomery inverse
         assert!(!result.limbs.is_empty());
-        
+
         // Verify the result is mathematically correct
         let montgomery_result = result.to_bigint();
-        
+
         // Simple Montgomery domain conversion: (montgomery_result * r_inv) % modulus
         // where r_inv is the modular inverse of the Montgomery constant R
-        
+
         let one = BigInt::from_u64(1);
         let r_inv = unsafe { modulus.mod_inverse(&one) }.unwrap_or_else(|| BigInt::from_u64(1));
         let converted_result = (montgomery_result * r_inv) % modulus.clone();
-        
+
         // Verify the conversion is correct
-        assert_eq!(expected, converted_result, "Montgomery multiplication result incorrect");
-        
+        assert_eq!(
+            expected, converted_result,
+            "Montgomery multiplication result incorrect"
+        );
+
         // Validate Montgomery domain properties
-        assert!(converted_result < modulus, "Result should be reduced modulo modulus");
-        
+        assert!(
+            converted_result < modulus,
+            "Result should be reduced modulo modulus"
+        );
+
         // Additional validation: (a * b) % m should equal Montgomery result
         let direct_mod = (a * b) % modulus.clone();
-        assert_eq!(direct_mod, converted_result, "Montgomery result should match direct modular multiplication");
+        assert_eq!(
+            direct_mod, converted_result,
+            "Montgomery result should match direct modular multiplication"
+        );
     }
 
     #[test]

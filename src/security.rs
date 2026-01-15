@@ -1,11 +1,11 @@
-use std::collections::HashMap;
-use url::Url;
-use rustls_pki_types::CertificateDer;
-use ammonia::Builder;
 #[cfg(feature = "custom_regex")]
 use crate::pattern_matcher::Regex;
+use ammonia::Builder;
 #[cfg(not(feature = "custom_regex"))]
 use regex::Regex;
+use rustls_pki_types::CertificateDer;
+use std::collections::HashMap;
+use url::Url;
 
 /// Custom error type for security operations
 #[derive(Debug)]
@@ -21,9 +21,13 @@ impl std::fmt::Display for SecurityError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             SecurityError::InvalidUrl(msg) => write!(f, "Invalid URL: {}", msg),
-            SecurityError::CertificateValidationFailed(msg) => write!(f, "Certificate validation failed: {}", msg),
+            SecurityError::CertificateValidationFailed(msg) => {
+                write!(f, "Certificate validation failed: {}", msg)
+            }
             SecurityError::CspViolation(msg) => write!(f, "CSP violation: {}", msg),
-            SecurityError::HtmlSanitizationError(msg) => write!(f, "HTML sanitization error: {}", msg),
+            SecurityError::HtmlSanitizationError(msg) => {
+                write!(f, "HTML sanitization error: {}", msg)
+            }
             SecurityError::SandboxViolation(msg) => write!(f, "Sandbox violation: {}", msg),
         }
     }
@@ -38,12 +42,16 @@ pub fn validate_url(url_str: &str) -> Result<Url, SecurityError> {
     if url.scheme() == "http" {
         // Redirect to HTTPS
         let mut https_url = url.clone();
-        https_url.set_scheme("https").map_err(|_| SecurityError::InvalidUrl("Failed to set HTTPS scheme".to_string()))?;
+        https_url
+            .set_scheme("https")
+            .map_err(|_| SecurityError::InvalidUrl("Failed to set HTTPS scheme".to_string()))?;
         return Ok(https_url);
     }
 
     if url.scheme() != "https" {
-        return Err(SecurityError::InvalidUrl("Only HTTPS URLs are allowed".to_string()));
+        return Err(SecurityError::InvalidUrl(
+            "Only HTTPS URLs are allowed".to_string(),
+        ));
     }
 
     Ok(url)
@@ -74,7 +82,11 @@ pub fn parse_csp(csp_header: &str) -> HashMap<String, Vec<String>> {
 }
 
 /// Enforce Content Security Policy
-pub fn enforce_csp(csp: &HashMap<String, Vec<String>>, resource_type: &str, resource_url: &str) -> Result<(), SecurityError> {
+pub fn enforce_csp(
+    csp: &HashMap<String, Vec<String>>,
+    resource_type: &str,
+    resource_url: &str,
+) -> Result<(), SecurityError> {
     // Basic enforcement for script-src, style-src, etc.
     let directive = match resource_type {
         "script" => "script-src",
@@ -96,7 +108,10 @@ pub fn enforce_csp(csp: &HashMap<String, Vec<String>>, resource_type: &str, reso
         });
 
         if !allowed {
-            return Err(SecurityError::CspViolation(format!("Resource {} not allowed by {}", resource_url, directive)));
+            return Err(SecurityError::CspViolation(format!(
+                "Resource {} not allowed by {}",
+                resource_url, directive
+            )));
         }
     }
 
@@ -129,24 +144,27 @@ pub fn sandbox_script(script: &str) -> Result<(), SecurityError> {
     for pattern in &dangerous_patterns {
         let re = Regex::new(pattern).map_err(|e| SecurityError::SandboxViolation(e.to_string()))?;
         if re.is_match(script) {
-            return Err(SecurityError::SandboxViolation(format!("Unsafe script pattern detected: {}", pattern)));
+            return Err(SecurityError::SandboxViolation(format!(
+                "Unsafe script pattern detected: {}",
+                pattern
+            )));
         }
     }
 
     Ok(())
 }
-    /// Check microphone permission for media access
-    pub fn check_microphone_permission() -> Result<(), SecurityError> {
-        // In a real implementation, this would check system permissions
-        // and potentially prompt user consent dialog
-        // For now, return success assuming permission granted
-        Ok(())
-    }
+/// Check microphone permission for media access
+pub fn check_microphone_permission() -> Result<(), SecurityError> {
+    // In a real implementation, this would check system permissions
+    // and potentially prompt user consent dialog
+    // For now, return success assuming permission granted
+    Ok(())
+}
 
-    /// Check camera permission for media access
-    pub fn check_camera_permission() -> Result<(), SecurityError> {
-        // In a real implementation, this would check system permissions
-        // and potentially prompt user consent dialog
-        // For now, return success assuming permission granted
-        Ok(())
-    }
+/// Check camera permission for media access
+pub fn check_camera_permission() -> Result<(), SecurityError> {
+    // In a real implementation, this would check system permissions
+    // and potentially prompt user consent dialog
+    // For now, return success assuming permission granted
+    Ok(())
+}

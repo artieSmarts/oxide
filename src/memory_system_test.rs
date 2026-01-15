@@ -1,9 +1,9 @@
 //! Test suite for improved memory system features
-use crate::memory_system::*;
 use crate::interaction_analyzer::*;
+use crate::memory_system::*;
 use crate::trust_circles::*;
-use std::time::Duration;
 use std::collections::HashSet;
+use std::time::Duration;
 
 #[cfg(test)]
 mod memory_system_tests {
@@ -13,12 +13,12 @@ mod memory_system_tests {
     fn test_memory_pool_allocation() {
         let config = MemoryConfig::default();
         let mut memory_system = MemorySystem::new(config);
-        
+
         // Test memory pool allocation
         let interaction = create_test_interaction();
         let result = memory_system.store(interaction);
         assert!(result.is_ok());
-        
+
         // Test retrieval
         let query = MemoryQuery {
             concept_ids: vec!["test_concept".to_string()],
@@ -27,12 +27,12 @@ mod memory_system_tests {
             limit: 10,
             traversal_depth: 1,
         };
-        
+
         let memory_result = memory_system.query(&query);
         assert!(memory_result.is_ok());
         assert!(!memory_result.unwrap().memories.is_empty());
     }
-    
+
     #[test]
     fn test_simd_relevance_sorting() {
         let config = MemoryConfig {
@@ -43,7 +43,7 @@ mod memory_system_tests {
             max_traversal_depth: 3,
         };
         let mut memory_system = MemorySystem::new(config);
-        
+
         // Create multiple memories with different relevance scores
         for i in 0..20 {
             let mut interaction = create_test_interaction();
@@ -51,7 +51,7 @@ mod memory_system_tests {
             let result = memory_system.store(interaction);
             assert!(result.is_ok(), "Failed to store interaction {}", i);
         }
-        
+
         // Test SIMD sorting
         let query = MemoryQuery {
             concept_ids: vec!["test_concept".to_string()],
@@ -60,26 +60,27 @@ mod memory_system_tests {
             limit: 10,
             traversal_depth: 1,
         };
-        
+
         let memory_result = memory_system.retrieve(query).unwrap();
-        
+
         // Verify relevance sorting (higher access count should come first)
         for i in 1..memory_result.memories.len() {
             assert!(
-                memory_result.memories[i-1].access_count >= memory_result.memories[i].access_count,
+                memory_result.memories[i - 1].access_count
+                    >= memory_result.memories[i].access_count,
                 "Memories should be sorted by relevance"
             );
         }
     }
-    
+
     #[test]
     fn test_privacy_boundary_enforcement() {
         let config = MemoryConfig::default();
         let mut memory_system = MemorySystem::new(config);
-        
+
         let interaction = create_test_interaction();
         memory_system.store(interaction).unwrap();
-        
+
         // Test query with different trust circles
         let public_query = MemoryQuery {
             concept_ids: vec!["test_concept".to_string()],
@@ -88,17 +89,21 @@ mod memory_system_tests {
             limit: 10,
             traversal_depth: 1,
         };
-        
+
         let result = memory_system.query(&public_query).unwrap();
         // Should not return memories stored as "Alone" when querying as "Public"
         assert!(result.memories.is_empty());
     }
-    
+
     fn create_test_interaction() -> AnalyzedInteraction {
-        use crate::interaction_analyzer::{Interaction, InteractionData, InteractionContext, InteractionType};
-        use crate::universal_model_concept_template::{ConceptMetadata, TimelineData, ValueLayers, PartOfSpeech};
+        use crate::interaction_analyzer::{
+            Interaction, InteractionContext, InteractionData, InteractionType,
+        };
+        use crate::universal_model_concept_template::{
+            ConceptMetadata, PartOfSpeech, TimelineData, ValueLayers,
+        };
         use std::collections::HashMap;
-        
+
         let interaction = Interaction {
             interaction_type: InteractionType::UserMessage,
             timestamp: 1234567890,
@@ -112,7 +117,7 @@ mod memory_system_tests {
             },
             trust_circles: vec![TrustCircle::Alone],
         };
-        
+
         let concept_metadata = ConceptMetadata {
             concept_id: "test_concept".to_string(),
             domain: 2,
@@ -146,13 +151,13 @@ mod memory_system_tests {
             level_id: 0,
             numeric_value: None,
         };
-        
+
         let mut features = HashMap::new();
         features.insert("confidence".to_string(), 0.95);
         features.insert("data_size".to_string(), 100.0);
         features.insert("duration_ms".to_string(), 50.0);
         features.insert("access_count".to_string(), 1.0);
-        
+
         AnalyzedInteraction {
             concept_id: "test_concept".to_string(),
             interaction,
@@ -168,32 +173,36 @@ mod memory_system_tests {
 mod privacy_enforcement_tests {
     use super::*;
     use crate::privacy_enforcement_unified::*;
-    
+
     #[test]
     fn test_privacy_budget_management() {
         let mut budget_manager = PrivacyBudgetManager::new(1.0, 24); // 1.0 epsilon, 24 hour reset
-        
+
         // Test budget consumption
         assert!(budget_manager.can_proceed("test_operation", 0.5));
         assert!(budget_manager.consume_budget("test_operation", 0.5).is_ok());
-        
+
         // Test budget exhaustion
         assert!(budget_manager.can_proceed("test_operation", 0.6) == false);
-        assert!(budget_manager.consume_budget("test_operation", 0.6).is_err());
-        
+        assert!(
+            budget_manager
+                .consume_budget("test_operation", 0.6)
+                .is_err()
+        );
+
         // Test remaining budget
         assert_eq!(budget_manager.remaining_budget(), 0.5);
         assert_eq!(budget_manager.usage_percentage(), 50.0);
     }
-    
+
     #[test]
     fn test_privacy_controller_integration() {
         let mut controller = PrivacyController::new(PrivacyLevel::Standard);
-        
+
         // Test privacy application
         let result = controller.apply_privacy(42.0);
         assert!(result.is_ok());
-        
+
         // Test budget status
         let budget_report = controller.get_budget_status();
         assert!(budget_report.used_budget > 0.0);
@@ -205,12 +214,12 @@ mod privacy_enforcement_tests {
 mod universal_model_tests {
     use super::*;
     use crate::universal_model_evolution::*;
-    
+
     #[test]
     fn test_neural_feature_extraction() {
         // Test basic neural feature extraction simulation
         let test_data = b"test neural feature extraction data";
-        
+
         // Simulate feature extraction (64-dimensional vector)
         let features: Vec<f64> = (0..64)
             .map(|i| {
@@ -218,48 +227,59 @@ mod universal_model_tests {
                 (byte / 255.0) * 0.8 + 0.1 // Normalize to 0.1-0.9 range
             })
             .collect();
-        
+
         // Verify 64-dimensional feature vector
         assert_eq!(features.len(), 64);
-        
+
         // Verify features are in reasonable range
         for feature in &features {
-            assert!(*feature >= 0.0 && *feature <= 1.0, "Features should be normalized");
+            assert!(
+                *feature >= 0.0 && *feature <= 1.0,
+                "Features should be normalized"
+            );
         }
     }
-    
+
     #[test]
     fn test_cross_user_correlation_detection() {
         // Test correlation between similar data patterns
         let user1_data = b"similar data pattern";
         let user2_data = b"similar data pattern";
         let user3_data = b"different data";
-        
+
         // Extract basic features (simplified)
         let features1: Vec<f64> = user1_data.iter().map(|&b| b as f64 / 255.0).collect();
         let features2: Vec<f64> = user2_data.iter().map(|&b| b as f64 / 255.0).collect();
         let features3: Vec<f64> = user3_data.iter().map(|&b| b as f64 / 255.0).collect();
-        
+
         // Calculate correlation between features
         let correlation12 = calculate_simple_correlation(&features1, &features2);
         let correlation13 = calculate_simple_correlation(&features1, &features3);
-        
+
         // Similar data should have higher correlation
-        assert!(correlation12 > correlation13, "Similar patterns should have higher correlation");
-        assert!(correlation12 > 0.7, "Very similar patterns should correlate well");
+        assert!(
+            correlation12 > correlation13,
+            "Similar patterns should have higher correlation"
+        );
+        assert!(
+            correlation12 > 0.7,
+            "Very similar patterns should correlate well"
+        );
     }
-    
+
     fn calculate_simple_correlation(a: &[f64], b: &[f64]) -> f64 {
         let len = a.len().min(b.len());
-        if len == 0 { return 0.0; }
-        
+        if len == 0 {
+            return 0.0;
+        }
+
         let mean_a: f64 = a.iter().take(len).sum::<f64>() / len as f64;
         let mean_b: f64 = b.iter().take(len).sum::<f64>() / len as f64;
-        
+
         let mut numerator = 0.0;
         let mut denom_a = 0.0;
         let mut denom_b = 0.0;
-        
+
         for i in 0..len {
             let da = a[i] - mean_a;
             let db = b[i] - mean_b;
@@ -267,11 +287,13 @@ mod universal_model_tests {
             denom_a += da * da;
             denom_b += db * db;
         }
-        
-        if denom_a == 0.0 || denom_b == 0.0 { return 0.0; }
+
+        if denom_a == 0.0 || denom_b == 0.0 {
+            return 0.0;
+        }
         numerator / (denom_a.sqrt() * denom_b.sqrt())
     }
-    
+
     // Note: create_test_labeled_data function removed due to structural changes
     // The test now uses simplified data structures for correlation testing
 }

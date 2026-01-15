@@ -30,7 +30,9 @@ mod tests {
         // Test with NIST FIPS 180-4 test vector
         let input = b"abc";
         let mut ctx = unsafe { digest::Context::new(&digest::SHA256) };
-        unsafe { ctx.update(input); };
+        unsafe {
+            ctx.update(input);
+        };
         let hash = unsafe { ctx.finish()? };
 
         // Expected SHA-256("abc") = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
@@ -80,7 +82,9 @@ mod tests {
 
         // Encrypt
         let mut ciphertext = plaintext.to_vec();
-        unsafe { aes_key.seal_in_place_append_tag(nonce.clone(), aad.clone(), &mut ciphertext)?; };
+        unsafe {
+            aes_key.seal_in_place_append_tag(nonce.clone(), aad.clone(), &mut ciphertext)?;
+        };
 
         // Decrypt (copy since seal modifies in place)
         let mut encrypted_data = ciphertext.clone();
@@ -95,36 +99,31 @@ mod tests {
         // Test ECDSA with simplified private key
         let private_key_data = vec![1u8; 32]; // Simple test key
 
-        let keypair = unsafe { signature::EcdsaKeyPair::from_pkcs8(
-            ECDSA_P256_SHA256_FIXED_SIGNING,
-            &private_key_data,
-        )? };
+        let keypair = unsafe {
+            signature::EcdsaKeyPair::from_pkcs8(ECDSA_P256_SHA256_FIXED_SIGNING, &private_key_data)?
+        };
 
         let message = b"Test message for ECDSA";
         let signature = unsafe { keypair.sign(message)? };
 
         // Verify signature
         assert!(
-            unsafe { keypair
-                .verify(
-                    &ECDSA_P256_SHA256_FIXED_SIGNING,
-                    message,
-                    &signature
-                )
-                .is_ok() },
+            unsafe {
+                keypair
+                    .verify(&ECDSA_P256_SHA256_FIXED_SIGNING, message, &signature)
+                    .is_ok()
+            },
             "ECDSA signature verification failed"
         );
 
         // Test with wrong message (should fail)
         let wrong_message = b"Wrong message";
         assert!(
-            unsafe { keypair
-                .verify(
-                    &ECDSA_P256_SHA256_FIXED_SIGNING,
-                    wrong_message,
-                    &signature
-                )
-                .is_err() },
+            unsafe {
+                keypair
+                    .verify(&ECDSA_P256_SHA256_FIXED_SIGNING, wrong_message, &signature)
+                    .is_err()
+            },
             "ECDSA should reject wrong message"
         );
 

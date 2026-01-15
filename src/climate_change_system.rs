@@ -2,13 +2,13 @@
 //! Predictive climate impact modeling with ecosystem adaptation strategies
 
 use crate::custom_serde::{Deserialize, Serialize};
+use crate::custom_tokio::mpsc;
 use crate::ecological_ecosystem_advocacy::{
-    SpeciesProfile, GeographicCoordinate, EcologicalRole, ConservationStatus,
-    SeasonalPattern, MigrationPattern
+    ConservationStatus, EcologicalRole, GeographicCoordinate, MigrationPattern, SeasonalPattern,
+    SpeciesProfile,
 };
 use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
-use crate::custom_tokio::mpsc;
 
 /// Climate change impact modeling and adaptation system
 pub struct ClimateChangeSystem {
@@ -113,7 +113,7 @@ pub enum Methodology {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SpatialScale {
-    Local,      // < 10 km
+    Local,       // < 10 km
     Regional,    // 10-1000 km
     Continental, // 1000-10000 km
     Global,      // > 10000 km
@@ -165,13 +165,13 @@ pub struct AdaptationStrategy {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AdaptationType {
-    Structural,      // Physical infrastructure
-    Institutional,    // Policy and governance
-    Behavioral,       // Human behavior changes
-    Technological,    // Technical solutions
-    EcosystemBased,   // Nature-based solutions
-    Financial,        // Insurance and funding
-    Informational,    // Knowledge and awareness
+    Structural,     // Physical infrastructure
+    Institutional,  // Policy and governance
+    Behavioral,     // Human behavior changes
+    Technological,  // Technical solutions
+    EcosystemBased, // Nature-based solutions
+    Financial,      // Insurance and funding
+    Informational,  // Knowledge and awareness
 }
 
 #[derive(Debug, Clone)]
@@ -415,14 +415,14 @@ pub struct ClimateScenario {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EmissionPathway {
-    RCP26,      // Representative Concentration Pathway 2.6
-    RCP45,      // Representative Concentration Pathway 4.5
-    RCP60,      // Representative Concentration Pathway 6.0
-    RCP85,      // Representative Concentration Pathway 8.5
-    SSP126,      // Shared Socioeconomic Pathway 1-2.6
-    SSP245,      // Shared Socioeconomic Pathway 2-4.5
-    SSP370,      // Shared Socioeconomic Pathway 3-7.0
-    SSP585,      // Shared Socioeconomic Pathway 5-8.5
+    RCP26,  // Representative Concentration Pathway 2.6
+    RCP45,  // Representative Concentration Pathway 4.5
+    RCP60,  // Representative Concentration Pathway 6.0
+    RCP85,  // Representative Concentration Pathway 8.5
+    SSP126, // Shared Socioeconomic Pathway 1-2.6
+    SSP245, // Shared Socioeconomic Pathway 2-4.5
+    SSP370, // Shared Socioeconomic Pathway 3-7.0
+    SSP585, // Shared Socioeconomic Pathway 5-8.5
 }
 
 #[derive(Debug, Clone)]
@@ -628,14 +628,12 @@ impl ClimateChangeSystem {
                 "Disease introduction".to_string(),
                 "Genetic mixing issues".to_string(),
             ],
-            monitoring_requirements: vec![
-                MonitoringRequirement {
-                    parameter: "Survival rates".to_string(),
-                    frequency: "Annual".to_string(),
-                    method: "Field surveys".to_string(),
-                    data_quality_standard: "High confidence".to_string(),
-                },
-            ],
+            monitoring_requirements: vec![MonitoringRequirement {
+                parameter: "Survival rates".to_string(),
+                frequency: "Annual".to_string(),
+                method: "Field surveys".to_string(),
+                data_quality_standard: "High confidence".to_string(),
+            }],
             governance_needs: vec![
                 "Permitting framework".to_string(),
                 "Stakeholder engagement".to_string(),
@@ -660,14 +658,12 @@ impl ClimateChangeSystem {
                 "Invasive species pathways".to_string(),
                 "Habitat fragmentation during construction".to_string(),
             ],
-            monitoring_requirements: vec![
-                MonitoringRequirement {
-                    parameter: "Species movement".to_string(),
-                    frequency: "Continuous".to_string(),
-                    method: "GPS tracking + eDNA".to_string(),
-                    data_quality_standard: "Real-time".to_string(),
-                },
-            ],
+            monitoring_requirements: vec![MonitoringRequirement {
+                parameter: "Species movement".to_string(),
+                frequency: "Continuous".to_string(),
+                method: "GPS tracking + eDNA".to_string(),
+                data_quality_standard: "Real-time".to_string(),
+            }],
             governance_needs: vec![
                 "Land use planning".to_string(),
                 "Cross-jurisdiction coordination".to_string(),
@@ -692,28 +688,22 @@ impl ClimateChangeSystem {
                 "Domestication effects".to_string(),
                 "Habitat dependency loss".to_string(),
             ],
-            monitoring_requirements: vec![
-                MonitoringRequirement {
-                    parameter: "Genetic diversity".to_string(),
-                    frequency: "Quarterly".to_string(),
-                    method: "Genetic analysis".to_string(),
-                    data_quality_standard: "Laboratory grade".to_string(),
-                },
-            ],
+            monitoring_requirements: vec![MonitoringRequirement {
+                parameter: "Genetic diversity".to_string(),
+                frequency: "Quarterly".to_string(),
+                method: "Genetic analysis".to_string(),
+                data_quality_standard: "Laboratory grade".to_string(),
+            }],
             governance_needs: vec![
                 "CITES compliance".to_string(),
                 "Biosecurity protocols".to_string(),
             ],
         };
 
-        self.adaptation_strategies.insert(
-            assisted_migration.strategy_id.clone(),
-            assisted_migration,
-        );
-        self.adaptation_strategies.insert(
-            habitat_corridors.strategy_id.clone(),
-            habitat_corridors,
-        );
+        self.adaptation_strategies
+            .insert(assisted_migration.strategy_id.clone(), assisted_migration);
+        self.adaptation_strategies
+            .insert(habitat_corridors.strategy_id.clone(), habitat_corridors);
         self.adaptation_strategies.insert(
             ex_situ_conservation.strategy_id.clone(),
             ex_situ_conservation,
@@ -741,20 +731,20 @@ impl ClimateChangeSystem {
     ) -> SpeciesVulnerability {
         // Calculate climate sensitivity
         let climate_sensitivity = self.calculate_climate_sensitivity(species);
-        
+
         // Assess adaptive capacity
         let adaptive_capacity = self.calculate_adaptive_capacity(species);
-        
+
         // Evaluate exposure to climate change
         let exposure = self.assess_exposure(location, time_horizon_years);
-        
+
         // Combine into overall vulnerability score
         let overall_vulnerability = self.calculate_overall_vulnerability(
             &climate_sensitivity,
             &adaptive_capacity,
             &exposure,
         );
-        
+
         // Calculate vulnerability factors
         let vulnerability_factors = self.calculate_vulnerability_factors(
             species,
@@ -762,13 +752,11 @@ impl ClimateChangeSystem {
             &adaptive_capacity,
             &exposure,
         );
-        
+
         // Generate adaptation options
-        let adaptation_options = self.generate_species_adaptation_options(
-            species,
-            &vulnerability_factors,
-        );
-        
+        let adaptation_options =
+            self.generate_species_adaptation_options(species, &vulnerability_factors);
+
         let vulnerability = SpeciesVulnerability {
             species_id: species.id.clone(),
             overall_vulnerability_score: overall_vulnerability,
@@ -779,17 +767,15 @@ impl ClimateChangeSystem {
             time_horizon_years,
             adaptation_options,
         };
-        
-        self.species_vulnerability.insert(
-            species.id.clone(),
-            vulnerability.clone(),
-        );
-        
+
+        self.species_vulnerability
+            .insert(species.id.clone(), vulnerability.clone());
+
         self.send_event(ClimateEvent::ImpactAssessmentCompleted(
             species.id.clone(),
             vulnerability.clone(),
         ));
-        
+
         vulnerability
     }
 
@@ -802,7 +788,7 @@ impl ClimateChangeSystem {
             _ if species.name.contains("Desert") => (5.0, 50.0),
             _ => (0.0, 35.0), // Generalist
         };
-        
+
         let precipitation_requirements = match species.ecological_role {
             EcologicalRole::Producer => (400.0, 2000.0),
             EcologicalRole::Decomposer => (600.0, 1500.0),
@@ -810,7 +796,7 @@ impl ClimateChangeSystem {
             EcologicalRole::SecondaryConsumer => (200.0, 1200.0),
             _ => (500.0, 1500.0),
         };
-        
+
         let phenological_triggers = vec![
             PhenologicalTrigger {
                 trigger_name: "spring_budding".to_string(),
@@ -825,7 +811,7 @@ impl ClimateChangeSystem {
                 timing_importance: TimingImportance::Important,
             },
         ];
-        
+
         let physiological_limits = PhysiologicalLimits {
             maximum_temperature: temperature_tolerance.1,
             minimum_temperature: temperature_tolerance.0,
@@ -838,7 +824,7 @@ impl ClimateChangeSystem {
             salinity_tolerance: 35.0,
             oxygen_requirements: 21.0, // Atmospheric oxygen
         };
-        
+
         let habitat_specificity = match species.conservation_status {
             ConservationStatus::CriticallyEndangered => 0.9,
             ConservationStatus::Endangered => 0.8,
@@ -846,7 +832,7 @@ impl ClimateChangeSystem {
             ConservationStatus::NearThreatened => 0.4,
             _ => 0.3,
         };
-        
+
         ClimateSensitivity {
             temperature_tolerance,
             precipitation_requirements,
@@ -865,7 +851,7 @@ impl ClimateChangeSystem {
             _ if species.name.contains("Reptile") => DispersalAbility::Moderate,
             _ => DispersalAbility::Moderate,
         };
-        
+
         AdaptiveCapacity {
             dispersal_ability,
             reproductive_rate: species.reproduction_rate,
@@ -878,7 +864,11 @@ impl ClimateChangeSystem {
     }
 
     /// Assess exposure to climate change
-    fn assess_exposure(&self, location: &GeographicCoordinate, time_horizon_years: u32) -> ExposureAssessment {
+    fn assess_exposure(
+        &self,
+        location: &GeographicCoordinate,
+        time_horizon_years: u32,
+    ) -> ExposureAssessment {
         // Simplified exposure assessment
         let geographic_range_size = 1000.0; // Placeholder
         let range_fragmentation = 0.3; // Placeholder
@@ -886,7 +876,7 @@ impl ClimateChangeSystem {
         let extreme_event_frequency = 0.1; // Events per year
         let habitat_connectivity = 0.7; // Placeholder
         let protected_area_coverage = 0.4; // Placeholder
-        
+
         ExposureAssessment {
             geographic_range_size,
             range_fragmentation,
@@ -904,7 +894,9 @@ impl ClimateChangeSystem {
         adaptive_capacity: &AdaptiveCapacity,
         exposure: &ExposureAssessment,
     ) -> f64 {
-        let sensitivity_score = (climate_sensitivity.temperature_tolerance.1 - climate_sensitivity.temperature_tolerance.0) / 100.0;
+        let sensitivity_score = (climate_sensitivity.temperature_tolerance.1
+            - climate_sensitivity.temperature_tolerance.0)
+            / 100.0;
         let exposure_score = exposure.climate_velocity_exposure / 100.0;
         let adaptive_score = match adaptive_capacity.dispersal_ability {
             DispersalAbility::VeryHigh => 0.9,
@@ -914,7 +906,7 @@ impl ClimateChangeSystem {
             DispersalAbility::None => 0.1,
             DispersalAbility::Global => 1.0,
         };
-        
+
         // Standard vulnerability formula: (Sensitivity × Exposure) - Adaptive Capacity
         (sensitivity_score * exposure_score) - adaptive_score
     }
@@ -928,37 +920,39 @@ impl ClimateChangeSystem {
         exposure: &ExposureAssessment,
     ) -> HashMap<VulnerabilityFactor, f64> {
         let mut factors = HashMap::new();
-        
+
         // Thermal stress
         factors.insert(
             VulnerabilityFactor::ThermalStress,
-            (climate_sensitivity.temperature_tolerance.1 - climate_sensitivity.temperature_tolerance.0) / 50.0,
+            (climate_sensitivity.temperature_tolerance.1
+                - climate_sensitivity.temperature_tolerance.0)
+                / 50.0,
         );
-        
+
         // Water scarcity
         factors.insert(
             VulnerabilityFactor::WaterScarcity,
             exposure.climate_velocity_exposure * 0.01,
         );
-        
+
         // Habitat loss
         factors.insert(
             VulnerabilityFactor::HabitatLoss,
             exposure.range_fragmentation,
         );
-        
+
         // Food web disruption
         factors.insert(
             VulnerabilityFactor::FoodWebDisruption,
             species.interdependence_score * 0.5,
         );
-        
+
         // Phenological mismatch
         factors.insert(
             VulnerabilityFactor::PhenologicalMismatch,
             climate_sensitivity.phenological_triggers.len() as f64 * 0.1,
         );
-        
+
         factors
     }
 
@@ -969,9 +963,11 @@ impl ClimateChangeSystem {
         vulnerability_factors: &HashMap<VulnerabilityFactor, f64>,
     ) -> Vec<SpeciesAdaptationOption> {
         let mut options = Vec::new();
-        
+
         // Assisted migration option
-        if let Some(&thermal_stress) = vulnerability_factors.get(&VulnerabilityFactor::ThermalStress) {
+        if let Some(&thermal_stress) =
+            vulnerability_factors.get(&VulnerabilityFactor::ThermalStress)
+        {
             if thermal_stress > 0.5 {
                 options.push(SpeciesAdaptationOption {
                     option_name: "Assisted range shift".to_string(),
@@ -985,7 +981,7 @@ impl ClimateChangeSystem {
                 });
             }
         }
-        
+
         // Habitat protection option
         options.push(SpeciesAdaptationOption {
             option_name: "Enhanced habitat protection".to_string(),
@@ -997,7 +993,7 @@ impl ClimateChangeSystem {
             co_benefits: vec!["Biodiversity conservation".to_string()],
             potential_implementation_barriers: vec!["Funding constraints".to_string()],
         });
-        
+
         options
     }
 }
@@ -1006,7 +1002,11 @@ impl ClimateChangeSystem {
 impl Default for ClimateState {
     fn default() -> Self {
         ClimateState {
-            location: GeographicCoordinate { latitude: 0.0, longitude: 0.0, altitude: None },
+            location: GeographicCoordinate {
+                latitude: 0.0,
+                longitude: 0.0,
+                altitude: None,
+            },
             timestamp: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap()

@@ -7,18 +7,21 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use crate::gui_launcher::{GuiLauncher, GuiLauncherConfig, GuiEvent, ApplicationState, GuiPerformanceStats, GuiSystemStatus};
-use crate::first_time_setup::{FirstTimeSetup, SetupData, SetupStep};
-use crate::gui_integration::{GuiIntegrationManager, GuiIntegrationState, GuiIntegrationEvent};
-use crate::ui_framework::{Ui, Widget, BuildCtx, Data, Color, Flex, Button, Label};
-use crate::conversational_ai::{ConversationalAI, NarrativeStyle};
-use crate::custom_video_player::{CustomVideoPlayer, VideoPlayerConfig, PlaybackState};
-use crate::intelligent_connections::{IntelligentConnectionEngine, IntelligentConnectionConfig};
 use crate::connection_discovery::ConnectionSuggestion;
-use crate::sensors::ContextData;
+use crate::conversational_ai::{ConversationalAI, NarrativeStyle};
+use crate::custom_tokio::sync::{Mutex, RwLock};
+use crate::custom_video_player::{CustomVideoPlayer, PlaybackState, VideoPlayerConfig};
+use crate::first_time_setup::{FirstTimeSetup, SetupData, SetupStep};
+use crate::gui_integration::{GuiIntegrationEvent, GuiIntegrationManager, GuiIntegrationState};
+use crate::gui_launcher::{
+    ApplicationState, GuiEvent, GuiLauncher, GuiLauncherConfig, GuiPerformanceStats,
+    GuiSystemStatus,
+};
+use crate::intelligent_connections::{IntelligentConnectionConfig, IntelligentConnectionEngine};
 use crate::privacy_enforcement::PrivacyLevel;
+use crate::sensors::ContextData;
 use crate::social_engine::{SocialEngine, SocialEngineConfig};
-use crate::custom_tokio::sync::{RwLock, Mutex};
+use crate::ui_framework::{BuildCtx, Button, Color, Data, Flex, Label, Ui, Widget};
 
 /// Test suite configuration
 #[derive(Debug, Clone)]
@@ -151,14 +154,16 @@ pub mod launch_tests {
         let config = GuiLauncherConfig::default();
         let mut launcher = match GuiLauncher::new(config).await {
             Ok(launcher) => launcher,
-            Err(e) => return TestResult {
-                test_name,
-                status: TestStatus::Failed,
-                duration: start_time.elapsed(),
-                error_message: Some(format!("Failed to create launcher: {}", e)),
-                metrics: HashMap::new(),
-                timestamp: start_time,
-            },
+            Err(e) => {
+                return TestResult {
+                    test_name,
+                    status: TestStatus::Failed,
+                    duration: start_time.elapsed(),
+                    error_message: Some(format!("Failed to create launcher: {}", e)),
+                    metrics: HashMap::new(),
+                    timestamp: start_time,
+                };
+            }
         };
 
         match launcher.launch().await {
@@ -179,12 +184,15 @@ pub mod launch_tests {
                         test_name,
                         status: TestStatus::Failed,
                         duration: start_time.elapsed(),
-                        error_message: Some(format!("Launcher did not reach main interface: {:?}", final_state)),
+                        error_message: Some(format!(
+                            "Launcher did not reach main interface: {:?}",
+                            final_state
+                        )),
                         metrics: HashMap::new(),
                         timestamp: start_time,
                     }
                 }
-            },
+            }
             Err(e) => TestResult {
                 test_name,
                 status: TestStatus::Failed,
@@ -232,7 +240,7 @@ pub mod launch_tests {
                                 timestamp: start_time,
                             }
                         }
-                    },
+                    }
                     Err(e) => TestResult {
                         test_name,
                         status: TestStatus::Failed,
@@ -242,7 +250,7 @@ pub mod launch_tests {
                         timestamp: start_time,
                     },
                 }
-            },
+            }
             Err(e) => TestResult {
                 test_name,
                 status: TestStatus::Failed,
@@ -266,7 +274,8 @@ pub mod integration_tests {
         let gui_launcher = Arc::new(Mutex::new(GuiLauncher::default()));
         let conversational_ai = Arc::new(RwLock::new(ConversationalAI::new()));
         let video_player = Arc::new(RwLock::new(unsafe {
-            CustomVideoPlayer::new(Default::default()).await
+            CustomVideoPlayer::new(Default::default())
+                .await
                 .expect("Failed to create video player")
         }));
         let connection_engine = Arc::new(RwLock::new({
@@ -282,7 +291,9 @@ pub mod integration_tests {
             video_player,
             connection_engine,
             social_engine,
-        ).await {
+        )
+        .await
+        {
             Ok(_) => TestResult {
                 test_name,
                 status: TestStatus::Passed,
@@ -308,22 +319,27 @@ pub mod integration_tests {
 
         let integration_manager = Arc::new(match create_test_integration_manager().await {
             Ok(manager) => manager,
-            Err(e) => return TestResult {
-                test_name,
-                status: TestStatus::Failed,
-                duration: start_time.elapsed(),
-                error_message: Some(format!("Failed to create integration manager: {}", e)),
-                metrics: HashMap::new(),
-                timestamp: start_time,
-            },
+            Err(e) => {
+                return TestResult {
+                    test_name,
+                    status: TestStatus::Failed,
+                    duration: start_time.elapsed(),
+                    error_message: Some(format!("Failed to create integration manager: {}", e)),
+                    metrics: HashMap::new(),
+                    timestamp: start_time,
+                };
+            }
         });
 
-        match integration_manager.start_conversation(
-            "test_topic".to_string(),
-            NarrativeStyle::Casual,
-        ).await {
+        match integration_manager
+            .start_conversation("test_topic".to_string(), NarrativeStyle::Casual)
+            .await
+        {
             Ok(session_id) => {
-                match integration_manager.process_user_input(&session_id, "Hello",).await {
+                match integration_manager
+                    .process_user_input(&session_id, "Hello")
+                    .await
+                {
                     Ok(response) => {
                         if !response.is_empty() {
                             TestResult {
@@ -344,7 +360,7 @@ pub mod integration_tests {
                                 timestamp: start_time,
                             }
                         }
-                    },
+                    }
                     Err(e) => TestResult {
                         test_name,
                         status: TestStatus::Failed,
@@ -354,7 +370,7 @@ pub mod integration_tests {
                         timestamp: start_time,
                     },
                 }
-            },
+            }
             Err(e) => TestResult {
                 test_name,
                 status: TestStatus::Failed,
@@ -372,21 +388,26 @@ pub mod integration_tests {
 
         let integration_manager = Arc::new(match create_test_integration_manager().await {
             Ok(manager) => manager,
-            Err(e) => return TestResult {
-                test_name,
-                status: TestStatus::Failed,
-                duration: start_time.elapsed(),
-                error_message: Some(format!("Failed to create integration manager: {}", e)),
-                metrics: HashMap::new(),
-                timestamp: start_time,
-            },
+            Err(e) => {
+                return TestResult {
+                    test_name,
+                    status: TestStatus::Failed,
+                    duration: start_time.elapsed(),
+                    error_message: Some(format!("Failed to create integration manager: {}", e)),
+                    metrics: HashMap::new(),
+                    timestamp: start_time,
+                };
+            }
         });
 
         // Test video loading (using a mock URL)
         match integration_manager.load_video("test_video.mp4").await {
             Ok(_) => {
                 // Test video control
-                match integration_manager.control_video(VideoControlAction::Play).await {
+                match integration_manager
+                    .control_video(VideoControlAction::Play)
+                    .await
+                {
                     Ok(_) => TestResult {
                         test_name,
                         status: TestStatus::Passed,
@@ -404,7 +425,7 @@ pub mod integration_tests {
                         timestamp: start_time,
                     },
                 }
-            },
+            }
             Err(e) => TestResult {
                 test_name,
                 status: TestStatus::Failed,
@@ -420,7 +441,8 @@ pub mod integration_tests {
         let gui_launcher = Arc::new(Mutex::new(GuiLauncher::default()));
         let conversational_ai = Arc::new(RwLock::new(ConversationalAI::new()));
         let video_player = Arc::new(RwLock::new(unsafe {
-            CustomVideoPlayer::new(Default::default()).await
+            CustomVideoPlayer::new(Default::default())
+                .await
                 .map_err(|e| format!("Failed to create video player: {}", e))?
         }));
         let connection_engine = Arc::new(RwLock::new({
@@ -436,7 +458,8 @@ pub mod integration_tests {
             video_player,
             connection_engine,
             social_engine,
-        ).await
+        )
+        .await
     }
 }
 
@@ -455,14 +478,16 @@ pub mod performance_tests {
 
         let mut launcher = match GuiLauncher::new(config).await {
             Ok(launcher) => launcher,
-            Err(e) => return TestResult {
-                test_name,
-                status: TestStatus::Failed,
-                duration: start_time.elapsed(),
-                error_message: Some(format!("Launcher creation failed: {}", e)),
-                metrics: HashMap::new(),
-                timestamp: start_time,
-            },
+            Err(e) => {
+                return TestResult {
+                    test_name,
+                    status: TestStatus::Failed,
+                    duration: start_time.elapsed(),
+                    error_message: Some(format!("Launcher creation failed: {}", e)),
+                    metrics: HashMap::new(),
+                    timestamp: start_time,
+                };
+            }
         };
 
         // Run for a few seconds to measure performance
@@ -477,10 +502,16 @@ pub mod performance_tests {
                     test_name,
                     status: TestStatus::Failed,
                     duration: start_time.elapsed(),
-                    error_message: Some(format!("Performance below threshold: {:.2} FPS", performance_stats.current_fps)),
+                    error_message: Some(format!(
+                        "Performance below threshold: {:.2} FPS",
+                        performance_stats.current_fps
+                    )),
                     metrics: HashMap::from([
                         ("fps".to_string(), performance_stats.current_fps),
-                        ("frame_time_ms".to_string(), performance_stats.average_frame_time.as_secs_f64() * 1000.0),
+                        (
+                            "frame_time_ms".to_string(),
+                            performance_stats.average_frame_time.as_secs_f64() * 1000.0,
+                        ),
                     ]),
                     timestamp: start_time,
                 };
@@ -497,7 +528,10 @@ pub mod performance_tests {
             error_message: None,
             metrics: HashMap::from([
                 ("avg_fps".to_string(), final_stats.current_fps),
-                ("avg_frame_time_ms".to_string(), final_stats.average_frame_time.as_secs_f64() * 1000.0),
+                (
+                    "avg_frame_time_ms".to_string(),
+                    final_stats.average_frame_time.as_secs_f64() * 1000.0,
+                ),
                 ("total_frames".to_string(), final_stats.frame_count as f64),
             ]),
             timestamp: start_time,
@@ -511,14 +545,16 @@ pub mod performance_tests {
         let config = GuiLauncherConfig::default();
         let mut launcher = match GuiLauncher::new(config).await {
             Ok(launcher) => launcher,
-            Err(e) => return TestResult {
-                test_name,
-                status: TestStatus::Failed,
-                duration: start_time.elapsed(),
-                error_message: Some(format!("Launcher creation failed: {}", e)),
-                metrics: HashMap::new(),
-                timestamp: start_time,
-            },
+            Err(e) => {
+                return TestResult {
+                    test_name,
+                    status: TestStatus::Failed,
+                    duration: start_time.elapsed(),
+                    error_message: Some(format!("Launcher creation failed: {}", e)),
+                    metrics: HashMap::new(),
+                    timestamp: start_time,
+                };
+            }
         };
 
         // Let the system run for a while
@@ -528,7 +564,8 @@ pub mod performance_tests {
         let memory_usage = estimate_memory_usage();
 
         // Check if memory usage is within acceptable limits
-        if memory_usage > 500_000_000 { // 500MB
+        if memory_usage > 500_000_000 {
+            // 500MB
             return TestResult {
                 test_name,
                 status: TestStatus::Failed,
@@ -536,7 +573,10 @@ pub mod performance_tests {
                 error_message: Some(format!("Memory usage too high: {} bytes", memory_usage)),
                 metrics: HashMap::from([
                     ("memory_usage_bytes".to_string(), memory_usage as f64),
-                    ("memory_usage_mb".to_string(), memory_usage as f64 / 1_000_000.0),
+                    (
+                        "memory_usage_mb".to_string(),
+                        memory_usage as f64 / 1_000_000.0,
+                    ),
                 ]),
                 timestamp: start_time,
             };
@@ -549,8 +589,14 @@ pub mod performance_tests {
             error_message: None,
             metrics: HashMap::from([
                 ("memory_usage_bytes".to_string(), memory_usage as f64),
-                ("memory_usage_mb".to_string(), memory_usage as f64 / 1_000_000.0),
-                ("system_health".to_string(), system_status.privacy_level as u8 as f64),
+                (
+                    "memory_usage_mb".to_string(),
+                    memory_usage as f64 / 1_000_000.0,
+                ),
+                (
+                    "system_health".to_string(),
+                    system_status.privacy_level as u8 as f64,
+                ),
             ]),
             timestamp: start_time,
         }
@@ -559,17 +605,20 @@ pub mod performance_tests {
     /// Estimate memory usage with Oxide native memory monitoring
     fn estimate_memory_usage() -> u64 {
         println!("🧠 Running Oxide native memory tracking...");
-        
+
         // Oxide native memory tracking implementation with hyper integration
         let memory_usage = get_current_memory_usage_with_monitoring();
-        
+
         // Hyper integration: Log memory patterns for system learning
-        println!("🧠 Memory Usage: {} bytes ({:.2} MB) | System Learning: Tracking memory patterns", 
-                memory_usage, memory_usage as f64 / 1_000_000.0);
-        
+        println!(
+            "🧠 Memory Usage: {} bytes ({:.2} MB) | System Learning: Tracking memory patterns",
+            memory_usage,
+            memory_usage as f64 / 1_000_000.0
+        );
+
         memory_usage
     }
-    
+
     /// Get current memory usage with comprehensive monitoring
     fn get_current_memory_usage_with_monitoring() -> u64 {
         // Platform-specific memory tracking implementation
@@ -594,12 +643,12 @@ pub mod performance_tests {
             get_fallback_memory_usage()
         }
     }
-    
+
     /// macOS memory tracking implementation
     #[cfg(target_os = "macos")]
     fn get_macos_memory_usage() -> u64 {
         use std::process;
-        
+
         // Use ps command to get memory usage
         let output = std::process::Command::new("ps")
             .args(&["-o", "rss=", "-p", &process::id().to_string()])
@@ -611,7 +660,7 @@ pub mod performance_tests {
                     .output()
                     .unwrap();
             });
-        
+
         if let Ok(output) = String::from_utf8(output.stdout) {
             if let Some(rss_str) = output.lines().last() {
                 if let Ok(rss_kb) = rss_str.trim().parse::<u64>() {
@@ -619,16 +668,16 @@ pub mod performance_tests {
                 }
             }
         }
-        
+
         // Fallback value
         128_000_000 // 128MB fallback
     }
-    
+
     /// Linux memory tracking implementation
     #[cfg(target_os = "linux")]
     fn get_linux_memory_usage() -> u64 {
         use std::fs;
-        
+
         if let Ok(status_content) = fs::read_to_string("/proc/self/status") {
             for line in status_content.lines() {
                 if line.starts_with("VmRSS:") {
@@ -642,11 +691,11 @@ pub mod performance_tests {
                 }
             }
         }
-        
+
         // Fallback value
         128_000_000 // 128MB fallback
     }
-    
+
     /// Windows memory tracking implementation
     #[cfg(target_os = "windows")]
     fn get_windows_memory_usage() -> u64 {
@@ -654,73 +703,83 @@ pub mod performance_tests {
         // For now, use a simulated value
         128_000_000 // 128MB simulated
     }
-    
+
     /// Fallback memory tracking for unsupported platforms
     fn get_fallback_memory_usage() -> u64 {
         // Use Rust's global allocator statistics if available
         // For now, return a reasonable estimate
         128_000_000 // 128MB fallback
     }
-    
+
     /// Monitor memory usage over time with Oxide native tracking
     pub async fn monitor_memory_usage_over_time(duration_secs: u64) -> MemoryMonitoringResult {
-        println!("⏱️ Starting memory monitoring for {} seconds...", duration_secs);
-        
+        println!(
+            "⏱️ Starting memory monitoring for {} seconds...",
+            duration_secs
+        );
+
         let start_time = Instant::now();
         let start_memory = estimate_memory_usage();
         let mut peak_memory = start_memory;
         let mut measurements = Vec::new();
-        
+
         let monitoring_interval = Duration::from_millis(100); // Monitor every 100ms
         let end_time = start_time + Duration::from_secs(duration_secs);
-        
+
         while Instant::now() < end_time {
             let current_memory = estimate_memory_usage();
             let current_time = Instant::now();
-            
+
             measurements.push(MemoryMeasurement {
                 timestamp: current_time,
                 memory_bytes: current_memory,
                 memory_mb: current_memory as f64 / 1_000_000.0,
             });
-            
+
             if current_memory > peak_memory {
                 peak_memory = current_memory;
             }
-            
+
             std::thread::sleep(monitoring_interval);
         }
-        
+
         let end_memory = estimate_memory_usage();
         let total_duration = start_time.elapsed();
-        
+
         let result = MemoryMonitoringResult {
             start_memory,
             end_memory,
             peak_memory,
-            average_memory: measurements.iter().map(|m| m.memory_bytes).sum::<u64>() / measurements.len() as u64,
+            average_memory: measurements.iter().map(|m| m.memory_bytes).sum::<u64>()
+                / measurements.len() as u64,
             memory_growth: end_memory.saturating_sub(start_memory),
             measurements,
             total_duration,
         };
-        
+
         println!("📊 Memory monitoring completed:");
         println!("   📈 Start: {:.2} MB", start_memory as f64 / 1_000_000.0);
         println!("   📉 End: {:.2} MB", end_memory as f64 / 1_000_000.0);
         println!("   🔝 Peak: {:.2} MB", peak_memory as f64 / 1_000_000.0);
-        println!("   📊 Average: {:.2} MB", result.average_memory as f64 / 1_000_000.0);
-        println!("   📏 Growth: {:.2} MB", result.memory_growth as f64 / 1_000_000.0);
-        
+        println!(
+            "   📊 Average: {:.2} MB",
+            result.average_memory as f64 / 1_000_000.0
+        );
+        println!(
+            "   📏 Growth: {:.2} MB",
+            result.memory_growth as f64 / 1_000_000.0
+        );
+
         result
     }
-    
+
     /// Advanced memory analysis with Oxide native profiling
     pub async fn analyze_memory_patterns() -> MemoryAnalysisResult {
         println!("🔍 Analyzing memory patterns with Oxide native profiling...");
-        
+
         // Monitor memory for a short period to gather data
         let monitoring_result = monitor_memory_usage_over_time(5).await;
-        
+
         // Analyze patterns
         let mut analysis = MemoryAnalysisResult {
             stability_score: 0.0,
@@ -729,64 +788,82 @@ pub mod performance_tests {
             recommendations: Vec::new(),
             monitoring_result,
         };
-        
+
         // Calculate stability score
         let memory_variance = calculate_memory_variance(&analysis.monitoring_result.measurements);
-        analysis.stability_score = (1.0 - (memory_variance as f64 / analysis.monitoring_result.average_memory as f64)).max(0.0);
-        
+        analysis.stability_score = (1.0
+            - (memory_variance as f64 / analysis.monitoring_result.average_memory as f64))
+            .max(0.0);
+
         // Calculate growth rate
-        let growth_per_second = analysis.monitoring_result.memory_growth as f64 / analysis.monitoring_result.total_duration.as_secs_f64();
+        let growth_per_second = analysis.monitoring_result.memory_growth as f64
+            / analysis.monitoring_result.total_duration.as_secs_f64();
         analysis.growth_rate = growth_per_second;
-        
+
         // Calculate memory efficiency
         analysis.memory_efficiency = if analysis.monitoring_result.peak_memory > 0 {
-            analysis.monitoring_result.average_memory as f64 / analysis.monitoring_result.peak_memory as f64
+            analysis.monitoring_result.average_memory as f64
+                / analysis.monitoring_result.peak_memory as f64
         } else {
             1.0
         };
-        
+
         // Generate recommendations
         if analysis.stability_score < 0.7 {
-            analysis.recommendations.push("Memory usage is unstable. Consider implementing memory pooling.".to_string());
+            analysis.recommendations.push(
+                "Memory usage is unstable. Consider implementing memory pooling.".to_string(),
+            );
         }
-        
-        if analysis.growth_rate > 1_000_000.0 { // 1MB per second
-            analysis.recommendations.push("High memory growth rate detected. Check for memory leaks.".to_string());
+
+        if analysis.growth_rate > 1_000_000.0 {
+            // 1MB per second
+            analysis
+                .recommendations
+                .push("High memory growth rate detected. Check for memory leaks.".to_string());
         }
-        
+
         if analysis.memory_efficiency < 0.8 {
-            analysis.recommendations.push("Low memory efficiency. Consider optimizing memory allocation patterns.".to_string());
+            analysis.recommendations.push(
+                "Low memory efficiency. Consider optimizing memory allocation patterns."
+                    .to_string(),
+            );
         }
-        
+
         println!("✅ Memory analysis completed:");
         println!("   📊 Stability Score: {:.2}", analysis.stability_score);
         println!("   📈 Growth Rate: {:.2} bytes/sec", analysis.growth_rate);
         println!("   ⚡ Memory Efficiency: {:.2}", analysis.memory_efficiency);
-        
+
         if !analysis.recommendations.is_empty() {
             println!("   💡 Recommendations:");
             for rec in &analysis.recommendations {
                 println!("      - {}", rec);
             }
         }
-        
+
         analysis
     }
-    
+
     /// Calculate memory variance from measurements
     fn calculate_memory_variance(measurements: &[MemoryMeasurement]) -> f64 {
         if measurements.len() < 2 {
             return 0.0;
         }
-        
-        let mean: f64 = measurements.iter().map(|m| m.memory_bytes as f64).sum::<f64>() / measurements.len() as f64;
-        let variance: f64 = measurements.iter()
+
+        let mean: f64 = measurements
+            .iter()
+            .map(|m| m.memory_bytes as f64)
+            .sum::<f64>()
+            / measurements.len() as f64;
+        let variance: f64 = measurements
+            .iter()
             .map(|m| {
                 let diff = m.memory_bytes as f64 - mean;
                 diff * diff
             })
-            .sum::<f64>() / measurements.len() as f64;
-        
+            .sum::<f64>()
+            / measurements.len() as f64;
+
         variance
     }
 }
@@ -802,14 +879,16 @@ pub mod stability_tests {
         let config = GuiLauncherConfig::default();
         let mut launcher = match GuiLauncher::new(config).await {
             Ok(launcher) => launcher,
-            Err(e) => return TestResult {
-                test_name,
-                status: TestStatus::Failed,
-                duration: start_time.elapsed(),
-                error_message: Some(format!("Launcher creation failed: {}", e)),
-                metrics: HashMap::new(),
-                timestamp: start_time,
-            },
+            Err(e) => {
+                return TestResult {
+                    test_name,
+                    status: TestStatus::Failed,
+                    duration: start_time.elapsed(),
+                    error_message: Some(format!("Launcher creation failed: {}", e)),
+                    metrics: HashMap::new(),
+                    timestamp: start_time,
+                };
+            }
         };
 
         // Run for an extended period to test stability
@@ -840,9 +919,12 @@ pub mod stability_tests {
                 error_message: Some(format!("Too many errors occurred: {}", error_count)),
                 metrics: HashMap::from([
                     ("error_count".to_string(), error_count as f64),
-                    ("last_error_seconds_ago".to_string(), last_error_time
-                        .map(|t| start_time.elapsed().as_secs_f64() - t.elapsed().as_secs_f64())
-                        .unwrap_or(0.0)),
+                    (
+                        "last_error_seconds_ago".to_string(),
+                        last_error_time
+                            .map(|t| start_time.elapsed().as_secs_f64() - t.elapsed().as_secs_f64())
+                            .unwrap_or(0.0),
+                    ),
                 ]),
                 timestamp: start_time,
             };
@@ -856,7 +938,10 @@ pub mod stability_tests {
             metrics: HashMap::from([
                 ("error_count".to_string(), error_count as f64),
                 ("uptime_seconds".to_string(), test_duration.as_secs_f64()),
-                ("stability_score".to_string(), 1.0 - (error_count as f64 / 10.0)),
+                (
+                    "stability_score".to_string(),
+                    1.0 - (error_count as f64 / 10.0),
+                ),
             ]),
             timestamp: start_time,
         }
@@ -869,14 +954,16 @@ pub mod stability_tests {
         let config = GuiLauncherConfig::default();
         let mut launcher = match GuiLauncher::new(config).await {
             Ok(launcher) => launcher,
-            Err(e) => return TestResult {
-                test_name,
-                status: TestStatus::Failed,
-                duration: start_time.elapsed(),
-                error_message: Some(format!("Launcher creation failed: {}", e)),
-                metrics: HashMap::new(),
-                timestamp: start_time,
-            },
+            Err(e) => {
+                return TestResult {
+                    test_name,
+                    status: TestStatus::Failed,
+                    duration: start_time.elapsed(),
+                    error_message: Some(format!("Launcher creation failed: {}", e)),
+                    metrics: HashMap::new(),
+                    timestamp: start_time,
+                };
+            }
         };
 
         // Simulate some operations that might cause issues
@@ -911,10 +998,13 @@ pub mod stability_tests {
                 error_message: None,
                 metrics: HashMap::from([
                     ("recovery_time_ms".to_string(), 100.0),
-                    ("system_state".to_string(), match system_status.application_state {
-                        ApplicationState::MainInterface => 1.0,
-                        _ => 0.0,
-                    }),
+                    (
+                        "system_state".to_string(),
+                        match system_status.application_state {
+                            ApplicationState::MainInterface => 1.0,
+                            _ => 0.0,
+                        },
+                    ),
                 ]),
                 timestamp: start_time,
             }
@@ -937,14 +1027,16 @@ pub mod privacy_tests {
 
         let mut launcher = match GuiLauncher::new(config).await {
             Ok(launcher) => launcher,
-            Err(e) => return TestResult {
-                test_name,
-                status: TestStatus::Failed,
-                duration: start_time.elapsed(),
-                error_message: Some(format!("Launcher creation failed: {}", e)),
-                metrics: HashMap::new(),
-                timestamp: start_time,
-            },
+            Err(e) => {
+                return TestResult {
+                    test_name,
+                    status: TestStatus::Failed,
+                    duration: start_time.elapsed(),
+                    error_message: Some(format!("Launcher creation failed: {}", e)),
+                    metrics: HashMap::new(),
+                    timestamp: start_time,
+                };
+            }
         };
 
         let system_status = launcher.get_system_status().await;
@@ -957,7 +1049,14 @@ pub mod privacy_tests {
                 error_message: None,
                 metrics: HashMap::from([
                     ("privacy_level".to_string(), 1.0),
-                    ("analytics_enabled".to_string(), if system_status.conversational_ai.personalization_enabled { 1.0 } else { 0.0 }),
+                    (
+                        "analytics_enabled".to_string(),
+                        if system_status.conversational_ai.personalization_enabled {
+                            1.0
+                        } else {
+                            0.0
+                        },
+                    ),
                 ]),
                 timestamp: start_time,
             }
@@ -966,7 +1065,10 @@ pub mod privacy_tests {
                 test_name,
                 status: TestStatus::Failed,
                 duration: start_time.elapsed(),
-                error_message: Some(format!("Privacy level not set correctly: {:?}", system_status.privacy_level)),
+                error_message: Some(format!(
+                    "Privacy level not set correctly: {:?}",
+                    system_status.privacy_level
+                )),
                 metrics: HashMap::new(),
                 timestamp: start_time,
             }
@@ -1055,7 +1157,9 @@ impl GuiTestSuite {
         ];
 
         for test_result in launch_tests {
-            results.test_results.insert(test_result.test_name.clone(), test_result);
+            results
+                .test_results
+                .insert(test_result.test_name.clone(), test_result);
         }
 
         // Run integration tests
@@ -1066,7 +1170,9 @@ impl GuiTestSuite {
         ];
 
         for test_result in integration_tests_results {
-            results.test_results.insert(test_result.test_name.clone(), test_result);
+            results
+                .test_results
+                .insert(test_result.test_name.clone(), test_result);
         }
 
         // Run performance tests if enabled
@@ -1077,7 +1183,9 @@ impl GuiTestSuite {
             ];
 
             for test_result in performance_tests_results {
-                results.test_results.insert(test_result.test_name.clone(), test_result);
+                results
+                    .test_results
+                    .insert(test_result.test_name.clone(), test_result);
             }
         }
 
@@ -1089,7 +1197,9 @@ impl GuiTestSuite {
             ];
 
             for test_result in stability_tests_results {
-                results.test_results.insert(test_result.test_name.clone(), test_result);
+                results
+                    .test_results
+                    .insert(test_result.test_name.clone(), test_result);
             }
         }
 
@@ -1100,14 +1210,28 @@ impl GuiTestSuite {
         ];
 
         for test_result in privacy_tests_results {
-            results.test_results.insert(test_result.test_name.clone(), test_result);
+            results
+                .test_results
+                .insert(test_result.test_name.clone(), test_result);
         }
 
         // Calculate summary
         let total_tests = results.test_results.len();
-        let passed = results.test_results.values().filter(|r| r.status == TestStatus::Passed).count();
-        let failed = results.test_results.values().filter(|r| r.status == TestStatus::Failed).count();
-        let skipped = results.test_results.values().filter(|r| r.status == TestStatus::Skipped).count();
+        let passed = results
+            .test_results
+            .values()
+            .filter(|r| r.status == TestStatus::Passed)
+            .count();
+        let failed = results
+            .test_results
+            .values()
+            .filter(|r| r.status == TestStatus::Failed)
+            .count();
+        let skipped = results
+            .test_results
+            .values()
+            .filter(|r| r.status == TestStatus::Skipped)
+            .count();
         let total_duration = results.test_results.values().map(|r| r.duration).sum();
 
         results.summary = TestSuiteSummary {
@@ -1116,7 +1240,11 @@ impl GuiTestSuite {
             failed,
             skipped,
             duration: total_duration,
-            success_rate: if total_tests > 0 { passed as f64 / total_tests as f64 } else { 0.0 },
+            success_rate: if total_tests > 0 {
+                passed as f64 / total_tests as f64
+            } else {
+                0.0
+            },
             performance_score: self.calculate_overall_performance_score(&results.test_results),
         };
 
@@ -1273,23 +1401,29 @@ mod tests {
         // Add some mock test results
         let mut test_results = HashMap::new();
 
-        test_results.insert("test1".to_string(), TestResult {
-            test_name: "test1".to_string(),
-            status: TestStatus::Passed,
-            duration: Duration::from_millis(50),
-            error_message: None,
-            metrics: HashMap::from([("performance_score".to_string(), 0.9)]),
-            timestamp: Instant::now(),
-        });
+        test_results.insert(
+            "test1".to_string(),
+            TestResult {
+                test_name: "test1".to_string(),
+                status: TestStatus::Passed,
+                duration: Duration::from_millis(50),
+                error_message: None,
+                metrics: HashMap::from([("performance_score".to_string(), 0.9)]),
+                timestamp: Instant::now(),
+            },
+        );
 
-        test_results.insert("test2".to_string(), TestResult {
-            test_name: "test2".to_string(),
-            status: TestStatus::Passed,
-            duration: Duration::from_millis(75),
-            error_message: None,
-            metrics: HashMap::from([("performance_score".to_string(), 0.8)]),
-            timestamp: Instant::now(),
-        });
+        test_results.insert(
+            "test2".to_string(),
+            TestResult {
+                test_name: "test2".to_string(),
+                status: TestStatus::Passed,
+                duration: Duration::from_millis(75),
+                error_message: None,
+                metrics: HashMap::from([("performance_score".to_string(), 0.8)]),
+                timestamp: Instant::now(),
+            },
+        );
 
         let score = suite.calculate_overall_performance_score(&test_results);
         assert_eq!(score, 0.85); // Average of 0.9 and 0.8

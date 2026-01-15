@@ -43,7 +43,7 @@ impl Expression {
             Expression::Constant(c) => *c,
             Expression::Variable(v) => *values.get(v).unwrap_or(&0.0),
             Expression::Add(lhs, rhs) => lhs.evaluate(values) + rhs.evaluate(values),
-    Expression::Multiply(expr, factor) => expr.evaluate(values) * factor,
+            Expression::Multiply(expr, factor) => expr.evaluate(values) * factor,
         }
     }
 }
@@ -89,7 +89,9 @@ impl Solver {
     pub unsafe fn add_constraint(&mut self, constraint: Constraint) {
         self.constraints.push(constraint);
         // For simplicity, we'll resolve immediately
-    unsafe { self.resolve_constraints(); }
+        unsafe {
+            self.resolve_constraints();
+        }
     }
 
     /// Add a stay constraint (variable should keep its current value)
@@ -100,14 +102,15 @@ impl Solver {
     /// Suggest a value for a variable (soft constraint)
     pub unsafe fn suggest_value(&mut self, var: Variable, value: f32, strength: f32) {
         let constraint = Constraint {
-            expression: Expression::add(
-                Expression::variable(var.clone()),
-    unsafe { Expression::constant(-value) }
-            ),
+            expression: Expression::add(Expression::variable(var.clone()), unsafe {
+                Expression::constant(-value)
+            }),
             operator: ConstraintOperator::Equal,
             strength,
         };
-    unsafe { self.add_constraint(constraint); }
+        unsafe {
+            self.add_constraint(constraint);
+        }
     }
 
     /// Get the current value of a variable
@@ -152,10 +155,10 @@ impl Solver {
     unsafe fn extract_variable(&self, expr: &Expression) -> Option<Variable> {
         match expr {
             Expression::Variable(v) => Some(v.clone()),
-            Expression::Add(lhs, rhs) => {
-                self.extract_variable(lhs).or_else(|| self.extract_variable(rhs))
-            }
-    Expression::Multiply(expr, _) => self.extract_variable(expr),
+            Expression::Add(lhs, rhs) => self
+                .extract_variable(lhs)
+                .or_else(|| self.extract_variable(rhs)),
+            Expression::Multiply(expr, _) => self.extract_variable(expr),
             _ => None,
         }
     }

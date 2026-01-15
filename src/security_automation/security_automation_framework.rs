@@ -1023,7 +1023,10 @@ impl SecurityAutomationFramework {
     pub async fn run_compliance_check(&self, config: ComplianceConfig) -> Result<String, String> {
         let mut compliance_engine = self.compliance_engine.lock().map_err(|e| e.to_string())?;
 
-        let check_id = format!("compliance_{}", std::time::SystemTime::now().timestamp_nanos());
+        let check_id = format!(
+            "compliance_{}",
+            std::time::SystemTime::now().timestamp_nanos()
+        );
 
         // Create compliance task
         let task = AutomationTask {
@@ -1054,7 +1057,10 @@ impl SecurityAutomationFramework {
     ) -> Result<String, String> {
         let mut incident_response = self.incident_response.lock().map_err(|e| e.to_string())?;
 
-        let response_id = format!("response_{}", std::time::SystemTime::now().timestamp_nanos());
+        let response_id = format!(
+            "response_{}",
+            std::time::SystemTime::now().timestamp_nanos()
+        );
 
         // Create incident response task
         let task = AutomationTask {

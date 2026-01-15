@@ -51,7 +51,9 @@ pub struct JsError {
 #[cfg(feature = "custom_js")]
 impl JsError {
     pub fn new(message: &str) -> Self {
-        JsError { message: message.to_string() }
+        JsError {
+            message: message.to_string(),
+        }
     }
 }
 
@@ -204,8 +206,14 @@ impl JsEngine {
         let script = script.to_string(); // zero-copy by using &str, but for async need owned
         let mut context = self.context.clone();
         task::spawn_blocking(move || {
-            context.eval(&script).0.map_err(|e| JsError::new(&e.message))
-        }).await.unwrap().into()
+            context
+                .eval(&script)
+                .0
+                .map_err(|e| JsError::new(&e.message))
+        })
+        .await
+        .unwrap()
+        .into()
     }
 
     /// Sets a global object in the JavaScript context asynchronously.
@@ -216,7 +224,9 @@ impl JsEngine {
         task::spawn_blocking(move || {
             context.register_global_property(&name, value, ());
             Ok(())
-        }).await.unwrap()
+        })
+        .await
+        .unwrap()
     }
 
     /// Placeholder for basic DOM access asynchronously.
@@ -226,9 +236,13 @@ impl JsEngine {
             if let Some(dom) = &context.dom_binding {
                 dom.get_element("body")
             } else {
-                Ok(JsValue::Object([("body".to_string(), JsValue::String("placeholder".into()))].into()))
+                Ok(JsValue::Object(
+                    [("body".to_string(), JsValue::String("placeholder".into()))].into(),
+                ))
             }
-        }).await.unwrap()
+        })
+        .await
+        .unwrap()
     }
 }
 
@@ -258,7 +272,8 @@ impl JsEngine {
     }
 
     pub async fn set_global(&mut self, name: &str, value: JsValue) -> JsResult<()> {
-        self.context.register_global_property(name, value, boa_engine::property::Attribute::all());
+        self.context
+            .register_global_property(name, value, boa_engine::property::Attribute::all());
         Ok(())
     }
 

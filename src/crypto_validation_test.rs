@@ -39,7 +39,9 @@ mod crypto_validation_tests {
         // Test with NIST FIPS 180-4 test vector
         let input = b"abc";
         let mut ctx = unsafe { digest::Context::new(&digest::SHA256) };
-        unsafe { ctx.update(input); }
+        unsafe {
+            ctx.update(input);
+        }
         let hash = unsafe { ctx.finish()? };
 
         // Expected SHA-256("abc") = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
@@ -85,8 +87,10 @@ mod crypto_validation_tests {
 
         let unbound_key = unsafe { aead::UnboundKey::new(&aead::AES_256_GCM, &key_data)? };
         let aes_key = unsafe { aead::LessSafeKey::new(unbound_key) };
-        let encryption_nonce = unsafe { aead::Nonce::try_assume_unique_for_key(&encryption_nonce_data)? };
-        let decryption_nonce = unsafe { aead::Nonce::try_assume_unique_for_key(&decryption_nonce_data)? };
+        let encryption_nonce =
+            unsafe { aead::Nonce::try_assume_unique_for_key(&encryption_nonce_data)? };
+        let decryption_nonce =
+            unsafe { aead::Nonce::try_assume_unique_for_key(&decryption_nonce_data)? };
         let aad = unsafe { aead::Aad::empty() };
 
         // Encrypt
@@ -96,7 +100,8 @@ mod crypto_validation_tests {
         // Decrypt (copy since seal modifies in place)
         let mut encrypted_data = ciphertext.clone();
         let aad2 = unsafe { aead::Aad::empty() };
-        let decrypted = unsafe { aes_key.open_in_place(decryption_nonce, aad2, &mut encrypted_data)? };
+        let decrypted =
+            unsafe { aes_key.open_in_place(decryption_nonce, aad2, &mut encrypted_data)? };
 
         assert_eq!(decrypted, plaintext, "AES-GCM decryption failed");
         Ok(())
@@ -107,34 +112,31 @@ mod crypto_validation_tests {
         // Test ECDSA with simplified private key
         let private_key_data = vec![1u8; 32]; // Simple test key
 
-        let keypair = unsafe { signature::EcdsaKeyPair::from_pkcs8(
-            ECDSA_P256_SHA256_FIXED_SIGNING,
-            &private_key_data,
-        )? };
+        let keypair = unsafe {
+            signature::EcdsaKeyPair::from_pkcs8(ECDSA_P256_SHA256_FIXED_SIGNING, &private_key_data)?
+        };
 
         let message = b"Test message for ECDSA";
         let signature = unsafe { keypair.sign(message)? };
 
         // Verify signature
         assert!(
-            unsafe { keypair
-                .verify(
-                    &ECDSA_P256_SHA256_FIXED_SIGNING,
-                    message,
-                    &signature
-                ).unwrap_or(false) },
+            unsafe {
+                keypair
+                    .verify(&ECDSA_P256_SHA256_FIXED_SIGNING, message, &signature)
+                    .unwrap_or(false)
+            },
             "ECDSA signature verification failed"
         );
 
         // Test with wrong message (should fail)
         let wrong_message = b"Wrong message";
         assert!(
-            !unsafe { keypair
-                .verify(
-                    &ECDSA_P256_SHA256_FIXED_SIGNING,
-                    wrong_message,
-                    &signature
-                ).unwrap_or(true) },
+            !unsafe {
+                keypair
+                    .verify(&ECDSA_P256_SHA256_FIXED_SIGNING, wrong_message, &signature)
+                    .unwrap_or(true)
+            },
             "ECDSA should reject wrong message"
         );
 
@@ -148,8 +150,12 @@ mod crypto_validation_tests {
         let mut buffer2 = [0u8; 32];
 
         unsafe {
-            SECURE_RANDOM.fill(&mut buffer1).map_err(|_| CryptoError::KeyGenerationFailed)?;
-            SECURE_RANDOM.fill(&mut buffer2).map_err(|_| CryptoError::KeyGenerationFailed)?;
+            SECURE_RANDOM
+                .fill(&mut buffer1)
+                .map_err(|_| CryptoError::KeyGenerationFailed)?;
+            SECURE_RANDOM
+                .fill(&mut buffer2)
+                .map_err(|_| CryptoError::KeyGenerationFailed)?;
         }
 
         // Buffers should be different (with extremely high probability)
@@ -161,7 +167,9 @@ mod crypto_validation_tests {
         // Test with a small buffer
         let mut small_buffer = [0u8; 1];
         unsafe {
-            SECURE_RANDOM.fill(&mut small_buffer).map_err(|_| CryptoError::KeyGenerationFailed)?;
+            SECURE_RANDOM
+                .fill(&mut small_buffer)
+                .map_err(|_| CryptoError::KeyGenerationFailed)?;
         }
 
         Ok(())

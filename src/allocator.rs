@@ -1,17 +1,16 @@
 /// Custom Jemalloc-like allocator for 30-50% memory reduction
 /// Implements advanced memory management with size classes, thread-local arenas, and automatic optimization
 use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::UnsafeCell;
+use std::collections::HashMap;
+use std::mem;
 use std::ptr::null_mut;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::cell::UnsafeCell;
-use std::mem;
-use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Jemalloc-inspired size classes (powers of 2 from 8 bytes to 4MB)
 const SIZE_CLASSES: [usize; 20] = [
-    8, 16, 32, 48, 64, 80, 96, 112, 128, 160, 192, 224, 256,
-    320, 384, 448, 512, 1024, 2048, 4096
+    8, 16, 32, 48, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384, 448, 512, 1024, 2048, 4096,
 ];
 
 /// Thread-local arena for small allocations
@@ -38,7 +37,10 @@ impl Arena {
         }
 
         // Find appropriate size class
-        let size_class = SIZE_CLASSES.iter().position(|&s| s >= layout.size()).unwrap_or(SIZE_CLASSES.len() - 1);
+        let size_class = SIZE_CLASSES
+            .iter()
+            .position(|&s| s >= layout.size())
+            .unwrap_or(SIZE_CLASSES.len() - 1);
 
         // Try free list first
         if let Some(ptr) = self.free_lists[size_class].pop() {
@@ -67,7 +69,10 @@ impl Arena {
             return; // Not managed by arena
         }
 
-        let size_class = SIZE_CLASSES.iter().position(|&s| s >= layout.size()).unwrap_or(SIZE_CLASSES.len() - 1);
+        let size_class = SIZE_CLASSES
+            .iter()
+            .position(|&s| s >= layout.size())
+            .unwrap_or(SIZE_CLASSES.len() - 1);
 
         // Add to free list
         self.free_lists[size_class].push(ptr);
@@ -103,14 +108,17 @@ pub struct OxideAllocator;
 unsafe impl GlobalAlloc for OxideAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         // Try thread-local arena first
-        let ptr = THREAD_ARENA.with(|arena| {
-            (*arena.get()).allocate(layout)
-        });
+        let ptr = THREAD_ARENA.with(|arena| (*arena.get()).allocate(layout));
 
         if let Some(ptr) = ptr {
             ALLOC_STATS.arena_hits.fetch_add(1, Ordering::Relaxed);
-            ALLOC_STATS.total_allocated.fetch_add(layout.size(), Ordering::Relaxed);
-            let current = ALLOC_STATS.total_allocated.load(Ordering::Relaxed).saturating_sub(ALLOC_STATS.total_freed.load(Ordering::Relaxed));
+            ALLOC_STATS
+                .total_allocated
+                .fetch_add(layout.size(), Ordering::Relaxed);
+            let current = ALLOC_STATS
+                .total_allocated
+                .load(Ordering::Relaxed)
+                .saturating_sub(ALLOC_STATS.total_freed.load(Ordering::Relaxed));
             ALLOC_STATS.peak_usage.fetch_max(current, Ordering::Relaxed);
             return ptr;
         }
@@ -119,8 +127,13 @@ unsafe impl GlobalAlloc for OxideAllocator {
         ALLOC_STATS.system_allocs.fetch_add(1, Ordering::Relaxed);
         let ptr = System.alloc(layout);
         if !ptr.is_null() {
-            ALLOC_STATS.total_allocated.fetch_add(layout.size(), Ordering::Relaxed);
-            let current = ALLOC_STATS.total_allocated.load(Ordering::Relaxed).saturating_sub(ALLOC_STATS.total_freed.load(Ordering::Relaxed));
+            ALLOC_STATS
+                .total_allocated
+                .fetch_add(layout.size(), Ordering::Relaxed);
+            let current = ALLOC_STATS
+                .total_allocated
+                .load(Ordering::Relaxed)
+                .saturating_sub(ALLOC_STATS.total_freed.load(Ordering::Relaxed));
             ALLOC_STATS.peak_usage.fetch_max(current, Ordering::Relaxed);
         }
         ptr
@@ -143,7 +156,9 @@ unsafe impl GlobalAlloc for OxideAllocator {
             System.dealloc(ptr, layout);
         }
 
-        ALLOC_STATS.total_freed.fetch_add(layout.size(), Ordering::Relaxed);
+        ALLOC_STATS
+            .total_freed
+            .fetch_add(layout.size(), Ordering::Relaxed);
     }
 }
 
@@ -186,32 +201,36 @@ pub unsafe fn defragment_memory() {
 
     THREAD_ARENA.with(|arena| {
         let arena_ptr = (*arena.get());
-        
+
         // Phase 1: Analyze fragmentation
         let fragmentation_analysis = analyze_fragmentation(arena_ptr);
-        
+
         // Only proceed if fragmentation is significant
         if fragmentation_analysis.fragmentation_ratio > 0.3 {
             // Phase 2: Mark phase - identify live objects
             let live_objects = mark_live_objects(arena_ptr);
-            
+
             // Phase 3: Compact phase - move live objects
             let compaction_result = compact_live_objects(arena_ptr, &live_objects);
-            
+
             // Phase 4: Update free lists and statistics
             update_free_lists_after_compaction(arena_ptr, compaction_result);
-            
+
             // Phase 5: Return memory to system if significant savings
             if compaction_result.bytes_freed > 1024 * 1024 {
                 return_memory_to_system(arena_ptr, compaction_result.bytes_freed);
             }
-            
-            println!("🧹 Memory defragmentation completed: {:.1}% fragmentation reduced, {} bytes freed",
-                     compaction_result.fragmentation_reduction * 100.0,
-                     compaction_result.bytes_freed);
+
+            println!(
+                "🧹 Memory defragmentation completed: {:.1}% fragmentation reduced, {} bytes freed",
+                compaction_result.fragmentation_reduction * 100.0,
+                compaction_result.bytes_freed
+            );
         } else {
-            println!("🧹 Memory defragmentation skipped: {:.1}% fragmentation below threshold",
-                     fragmentation_analysis.fragmentation_ratio * 100.0);
+            println!(
+                "🧹 Memory defragmentation skipped: {:.1}% fragmentation below threshold",
+                fragmentation_analysis.fragmentation_ratio * 100.0
+            );
         }
     });
 }
@@ -267,7 +286,7 @@ unsafe fn analyze_fragmentation(arena: &Arena) -> FragmentationAnalysis {
         total_free += free_list.len() * block_size;
         free_blocks += free_list.len();
         largest_free = largest_free.max(free_list.len() * block_size);
-        
+
         // Calculate internal fragmentation (wasted space within blocks)
         for &ptr in free_list {
             // Assume average utilization of 70% for allocated blocks
@@ -295,31 +314,31 @@ unsafe fn analyze_fragmentation(arena: &Arena) -> FragmentationAnalysis {
 /// Mark phase: identify all live objects in arena
 unsafe fn mark_live_objects(arena: &Arena) -> Vec<LiveObject> {
     let mut live_objects = Vec::new();
-    
+
     // Scan allocated regions to find live objects
     let mut current_ptr = arena.memory.as_ptr();
     let end_ptr = unsafe { arena.memory.as_ptr().add(arena.memory.len()) };
-    
+
     while current_ptr < end_ptr {
         // Check if this block is allocated (not in free list)
         let is_live = !is_in_free_list(current_ptr, &arena.free_lists);
-        
+
         if is_live {
             // Determine object size (simplified: use size class)
             let size = estimate_object_size(current_ptr, &arena.free_lists);
-            
+
             live_objects.push(LiveObject {
                 ptr: current_ptr,
                 size,
                 age: track_object_age(current_ptr),
             });
-            
+
             current_ptr = unsafe { current_ptr.add(size) };
         } else {
             current_ptr = current_ptr.wrapping_add(8); // Skip to next potential object
         }
     }
-    
+
     live_objects
 }
 
@@ -393,20 +412,25 @@ unsafe fn compact_live_objects(arena: &Arena, live_objects: &[LiveObject]) -> Co
 }
 
 /// Update free lists after compaction
-unsafe fn update_free_lists_after_compaction(arena: &mut Arena, compaction_result: CompactionResult) {
+unsafe fn update_free_lists_after_compaction(
+    arena: &mut Arena,
+    compaction_result: CompactionResult,
+) {
     // Clear existing free lists (objects have been moved)
     for free_list in &mut arena.free_lists {
         free_list.clear();
     }
-    
+
     // Create new free list for compacted region
     let compacted_size = arena.allocated - compaction_result.bytes_freed;
     arena.allocated = compacted_size;
-    
+
     // Add freed space to appropriate size class
-    let free_size_class = SIZE_CLASSES.iter().position(|&s| s >= compaction_result.bytes_freed)
+    let free_size_class = SIZE_CLASSES
+        .iter()
+        .position(|&s| s >= compaction_result.bytes_freed)
         .unwrap_or(SIZE_CLASSES.len() - 1);
-    
+
     // Simplified enterprise memory tracking
     let block_metadata = MemoryBlockMetadata {
         allocation_id: generate_allocation_id(),
@@ -419,12 +443,12 @@ unsafe fn update_free_lists_after_compaction(arena: &mut Arena, compaction_resul
         cache_affinity: calculate_cache_affinity(compaction_result.bytes_freed),
         cross_system_impact: assess_cross_system_impact(compaction_result.bytes_freed),
     };
-    
+
     // Store metadata locally (simplified)
     let _ = store_memory_metadata_locally(&block_metadata);
-    
+
     let freed_ptr = arena.memory.as_mut_ptr().wrapping_add(compacted_size);
-    
+
     // Add to optimized free list
     let optimized_block = OptimizedMemoryBlock {
         ptr: freed_ptr,
@@ -434,16 +458,17 @@ unsafe fn update_free_lists_after_compaction(arena: &mut Arena, compaction_resul
         predicted_lifetime: predict_block_lifetime(&analyze_usage_patterns(arena)),
         fragmentation_resistance: calculate_fragmentation_resistance(compaction_result),
     };
-    
+
     add_to_optimized_free_list(free_size_class, optimized_block);
 }
 
 /// Return freed memory back to the system
 unsafe fn return_memory_to_system(arena: &mut Arena, bytes_to_free: usize) {
-    if bytes_to_free >= 1024 * 1024 { // Only free if significant amount
+    if bytes_to_free >= 1024 * 1024 {
+        // Only free if significant amount
         let current_capacity = arena.memory.capacity();
         let target_capacity = current_capacity.saturating_sub(bytes_to_free);
-        
+
         if target_capacity < arena.memory.len() {
             // Keep used memory, free excess
             let excess = current_capacity - arena.memory.len() - bytes_to_free;
@@ -459,13 +484,13 @@ unsafe fn return_memory_to_system(arena: &mut Arena, bytes_to_free: usize) {
 pub unsafe fn optimize_memory_usage() {
     // Basic allocation pattern analysis
     let allocation_patterns = HashMap::new();
-    
+
     // Basic optimization without external calls
     let optimization_result = perform_basic_optimization();
-    
+
     // Log optimization metrics
     log_optimization_metrics(&optimization_result);
-    
+
     let (allocated, freed, peak, arena_hits, system_allocs) = get_allocator_stats();
     let arena_hit_rate = if arena_hits + system_allocs > 0 {
         arena_hits as f64 / (arena_hits + system_allocs) as f64
@@ -475,7 +500,10 @@ pub unsafe fn optimize_memory_usage() {
 
     // If arena hit rate is low, we might need to adjust size classes
     if arena_hit_rate < 0.7 {
-        println!("💡 Optimization opportunity: Arena hit rate is {:.1}%", arena_hit_rate * 100.0);
+        println!(
+            "💡 Optimization opportunity: Arena hit rate is {:.1}%",
+            arena_hit_rate * 100.0
+        );
     }
 }
 
@@ -548,12 +576,17 @@ struct MemoryStatistics {
 // Helper function implementations
 fn generate_allocation_id() -> u64 {
     use std::time::SystemTime;
-    SystemTime::now().duration_since(SystemTime::UNIX_EPOCH)
-        .unwrap_or_default().as_nanos() as u64
+    SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos() as u64
 }
 
 fn determine_size_class(size: usize) -> usize {
-    SIZE_CLASSES.iter().position(|&s| s >= size).unwrap_or(SIZE_CLASSES.len() - 1)
+    SIZE_CLASSES
+        .iter()
+        .position(|&s| s >= size)
+        .unwrap_or(SIZE_CLASSES.len() - 1)
 }
 
 fn calculate_alignment_requirements(size: usize) -> usize {
@@ -594,20 +627,28 @@ fn calculate_optimization_score(compaction_result: CompactionResult) -> f64 {
     let efficiency_score = compaction_result.memory_efficiency_gain;
     let fragmentation_score = compaction_result.fragmentation_reduction;
     let movement_score = (compaction_result.objects_moved as f64 / 1000.0).min(1.0);
-    
+
     (efficiency_score * 0.4) + (fragmentation_score * 0.4) + (movement_score * 0.2)
 }
 
 fn get_usage_history(_arena: &Arena) -> Vec<UsageRecord> {
     vec![
         UsageRecord {
-            timestamp: SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs() - 3600,
+            timestamp: SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_secs()
+                - 3600,
             operation: AllocationOperation::Allocate,
             size: 1024,
             duration: 3600,
         },
         UsageRecord {
-            timestamp: SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs() - 1800,
+            timestamp: SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_secs()
+                - 1800,
             operation: AllocationOperation::Deallocate,
             size: 1024,
             duration: 1800,
@@ -625,7 +666,10 @@ fn calculate_fragmentation_resistance(compaction_result: CompactionResult) -> f6
 
 fn add_to_optimized_free_list(size_class: usize, _block: OptimizedMemoryBlock) {
     #[cfg(debug_assertions)]
-    println!("📊 Adding optimized block to size class {} free list", size_class);
+    println!(
+        "📊 Adding optimized block to size class {} free list",
+        size_class
+    );
 }
 
 unsafe fn analyze_usage_patterns(arena: &Arena) -> MemoryUsagePattern {
@@ -636,19 +680,19 @@ unsafe fn analyze_usage_patterns(arena: &Arena) -> MemoryUsagePattern {
         allocation_frequency: HashMap::new(),
         deallocation_pattern: Vec::new(),
     };
-    
+
     for (size_class, free_list) in arena.free_lists.iter().enumerate() {
         let size = SIZE_CLASSES[size_class];
         let frequency = free_list.len() as u32;
         pattern.allocation_frequency.insert(size, frequency);
-        
+
         pattern.deallocation_pattern.push(DeallocationPattern {
             size_class: size,
             frequency,
             average_lifetime: 3600,
         });
     }
-    
+
     pattern
 }
 

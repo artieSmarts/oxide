@@ -957,7 +957,10 @@ impl ZeroTrustArchitecture {
             .map_err(|e| e.to_string())?;
         if !sessions.contains_key(&identity.identity_id) {
             return Ok(ZeroTrustVerificationResult {
-                verification_id: format!("verify_{}", std::time::SystemTime::now().timestamp_nanos()),
+                verification_id: format!(
+                    "verify_{}",
+                    std::time::SystemTime::now().timestamp_nanos()
+                ),
                 subject_id: identity.identity_id.clone(),
                 resource_id: "identity_verification".to_string(),
                 action: "verify".to_string(),
@@ -1184,7 +1187,10 @@ impl ZeroTrustArchitecture {
         risk_score: f64,
     ) -> Result<(), String> {
         let security_event = SecurityEvent {
-            event_id: format!("zt_access_{}", std::time::SystemTime::now().timestamp_nanos()),
+            event_id: format!(
+                "zt_access_{}",
+                std::time::SystemTime::now().timestamp_nanos()
+            ),
             timestamp: Instant::now(),
             category: if result.allowed {
                 SecurityEventCategory::Authorization

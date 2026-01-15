@@ -114,44 +114,29 @@ impl SetupInterface {
             .with_spacer(15.0)
             .with_child(
                 Flex::column()
-                    .with_child(
-                        Button::new(
-                            "🔒 Maximum Privacy",
-                        )
-                        .on_click(
-                            |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.privacy_level = PrivacyLevel::Maximum;
-                                data.config_options.analytics_enabled = false;
-                                ctx.data_changed = true;
-                            },
-                        ),
-                    )
+                    .with_child(Button::new("🔒 Maximum Privacy").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.privacy_level = PrivacyLevel::Maximum;
+                            data.config_options.analytics_enabled = false;
+                            ctx.data_changed = true;
+                        },
+                    ))
                     .with_spacer(10.0)
-                    .with_child(
-                        Button::new(
-                            "🔐 High Privacy (Recommended)",
-                        )
-                        .on_click(
-                            |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.privacy_level = PrivacyLevel::High;
-                                data.config_options.analytics_enabled = false;
-                                ctx.data_changed = true;
-                            },
-                        ),
-                    )
+                    .with_child(Button::new("🔐 High Privacy (Recommended)").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.privacy_level = PrivacyLevel::High;
+                            data.config_options.analytics_enabled = false;
+                            ctx.data_changed = true;
+                        },
+                    ))
                     .with_spacer(10.0)
-                    .with_child(
-                        Button::new(
-                            "🛡️ Standard Privacy",
-                        )
-                        .on_click(
-                            |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.privacy_level = PrivacyLevel::Standard;
-                                data.config_options.analytics_enabled = true;
-                                ctx.data_changed = true;
-                            },
-                        ),
-                    ),
+                    .with_child(Button::new("🛡️ Standard Privacy").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.privacy_level = PrivacyLevel::Standard;
+                            data.config_options.analytics_enabled = true;
+                            ctx.data_changed = true;
+                        },
+                    )),
             )
             .with_spacer(20.0)
             .with_child(Label::new(|data: &SetupData| match data.privacy_level {
@@ -201,64 +186,50 @@ impl SetupInterface {
             .with_spacer(15.0)
             .with_child(
                 Flex::row()
-                    .with_child(
-                        Button::new("💬 Casual")
-                            .on_click(|ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.narrative_style = NarrativeStyle::Casual;
-                                ctx.data_changed = true;
-                            }),
-                    )
+                    .with_child(Button::new("💬 Casual").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.narrative_style = NarrativeStyle::Casual;
+                            ctx.data_changed = true;
+                        },
+                    ))
                     .with_spacer(10.0)
-                    .with_child(
-                        Button::new("📚 Academic")
-                            .on_click(|ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.narrative_style = NarrativeStyle::Academic;
-                                ctx.data_changed = true;
-                            }),
-                    )
+                    .with_child(Button::new("📚 Academic").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.narrative_style = NarrativeStyle::Academic;
+                            ctx.data_changed = true;
+                        },
+                    ))
                     .with_spacer(10.0)
-                    .with_child(
-                        Button::new(
-                            "📖 Storyteller",
-                        )
-                        .on_click(
-                            |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.narrative_style = NarrativeStyle::Storyteller;
-                                ctx.data_changed = true;
-                            },
-                        ),
-                    ),
+                    .with_child(Button::new("📖 Storyteller").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.narrative_style = NarrativeStyle::Storyteller;
+                            ctx.data_changed = true;
+                        },
+                    )),
             )
             .with_spacer(10.0)
             .with_child(
                 Flex::row()
-                    .with_child(
-                        Button::new("⚙️ Technical")
-                            .on_click(|ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.narrative_style = NarrativeStyle::Technical;
-                                ctx.data_changed = true;
-                            }),
-                    )
+                    .with_child(Button::new("⚙️ Technical").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.narrative_style = NarrativeStyle::Technical;
+                            ctx.data_changed = true;
+                        },
+                    ))
                     .with_spacer(10.0)
-                    .with_child(
-                        Button::new(
-                            "🎭 Philosophical",
-                        )
-                        .on_click(
-                            |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.narrative_style = NarrativeStyle::Philosophical;
-                                ctx.data_changed = true;
-                            },
-                        ),
-                    )
+                    .with_child(Button::new("🎭 Philosophical").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.narrative_style = NarrativeStyle::Philosophical;
+                            ctx.data_changed = true;
+                        },
+                    ))
                     .with_spacer(10.0)
-                    .with_child(
-                        Button::new("😊 Humorous")
-                            .on_click(|ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.narrative_style = NarrativeStyle::Humorous;
-                                ctx.data_changed = true;
-                            }),
-                    ),
+                    .with_child(Button::new("😊 Humorous").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.narrative_style = NarrativeStyle::Humorous;
+                            ctx.data_changed = true;
+                        },
+                    )),
             )
     }
 
@@ -295,43 +266,28 @@ impl SetupInterface {
             .with_spacer(15.0)
             .with_child(
                 Flex::column()
-                    .with_child(
-                        Button::new(
-                            "Hardware Acceleration",
-                        )
-                        .on_click(
-                            |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.config_options.hardware_acceleration =
-                                    !data.config_options.hardware_acceleration;
-                                ctx.data_changed = true;
-                            },
-                        ),
-                    )
+                    .with_child(Button::new("Hardware Acceleration").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.config_options.hardware_acceleration =
+                                !data.config_options.hardware_acceleration;
+                            ctx.data_changed = true;
+                        },
+                    ))
                     .with_spacer(10.0)
-                    .with_child(
-                        Button::new(
-                            "Auto-launch on startup",
-                        )
-                        .on_click(
-                            |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.config_options.auto_launch = !data.config_options.auto_launch;
-                                ctx.data_changed = true;
-                            },
-                        ),
-                    )
+                    .with_child(Button::new("Auto-launch on startup").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.config_options.auto_launch = !data.config_options.auto_launch;
+                            ctx.data_changed = true;
+                        },
+                    ))
                     .with_spacer(10.0)
-                    .with_child(
-                        Button::new(
-                            "Cross-domain connections",
-                        )
-                        .on_click(
-                            |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
-                                data.config_options.search_preferences.cross_domain_enabled =
-                                    !data.config_options.search_preferences.cross_domain_enabled;
-                                ctx.data_changed = true;
-                            },
-                        ),
-                    ),
+                    .with_child(Button::new("Cross-domain connections").on_click(
+                        |ctx: &mut BuildCtx<SetupData>, data: &mut SetupData| {
+                            data.config_options.search_preferences.cross_domain_enabled =
+                                !data.config_options.search_preferences.cross_domain_enabled;
+                            ctx.data_changed = true;
+                        },
+                    )),
             )
     }
 

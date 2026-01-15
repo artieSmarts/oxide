@@ -1,12 +1,23 @@
+use rayon::prelude::*;
 use std::collections::HashSet;
 use wgpu::{Device, Queue, Surface, SurfaceConfiguration};
-use rayon::prelude::*;
 
 /// Represents a render command.
 #[derive(Debug, Clone)]
 pub enum RenderCommand {
-    DrawRect { x: f32, y: f32, width: f32, height: f32, color: [f32; 4] },
-    DrawText { x: f32, y: f32, text: String, font_size: f32 },
+    DrawRect {
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+        color: [f32; 4],
+    },
+    DrawText {
+        x: f32,
+        y: f32,
+        text: String,
+        font_size: f32,
+    },
 }
 
 /// Represents a dirty region for incremental rendering.
@@ -50,9 +61,7 @@ impl<'a> Renderer<'a> {
             .await
             .unwrap();
 
-        let config = surface
-            .get_default_config(&adapter, 800, 600)
-            .unwrap();
+        let config = surface.get_default_config(&adapter, 800, 600).unwrap();
         surface.configure(&device, &config);
 
         Renderer {

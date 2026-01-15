@@ -1,14 +1,14 @@
-use std::sync::Arc;
-use tokio::sync::{mpsc, Mutex};
-use tokio::task;
-use tokio::select;
-use crate::js_engine::JsEngine;
-use crate::dom::{Document, Element, Node};
-use crate::layout::{LayoutBox, compute_layout};
-use crate::rendering::{Renderer, RenderCommand, DirtyRegion};
-use wgpu::Surface;
 use crate::ai_assistant::AiAssistant;
+use crate::dom::{Document, Element, Node};
+use crate::js_engine::JsEngine;
+use crate::layout::{LayoutBox, compute_layout};
 use crate::media::{MediaEvent, MediaManager};
+use crate::rendering::{DirtyRegion, RenderCommand, Renderer};
+use std::sync::Arc;
+use tokio::select;
+use tokio::sync::{Mutex, mpsc};
+use tokio::task;
+use wgpu::Surface;
 
 /// Types of events in the event loop
 #[derive(Debug)]
@@ -37,10 +37,22 @@ pub enum JsEvent {
 /// DOM mutation events
 #[derive(Debug)]
 pub enum DomMutation {
-    CreateElement { tag: String, parent_id: usize },
-    RemoveElement { element_id: usize },
-    SetAttribute { element_id: usize, name: String, value: String },
-    AppendChild { parent_id: usize, child: Element },
+    CreateElement {
+        tag: String,
+        parent_id: usize,
+    },
+    RemoveElement {
+        element_id: usize,
+    },
+    SetAttribute {
+        element_id: usize,
+        name: String,
+        value: String,
+    },
+    AppendChild {
+        parent_id: usize,
+        child: Element,
+    },
 }
 
 /// Central event loop using Tokio for async coordination
@@ -171,7 +183,11 @@ impl EventLoop {
             DomMutation::RemoveElement { element_id } => {
                 // Remove element by id
             }
-            DomMutation::SetAttribute { element_id, name, value } => {
+            DomMutation::SetAttribute {
+                element_id,
+                name,
+                value,
+            } => {
                 // Set attribute
             }
             DomMutation::AppendChild { parent_id, child } => {
@@ -181,7 +197,10 @@ impl EventLoop {
         // After mutation, trigger layout and render
         // For now, send dummy layout boxes
         let boxes = vec![LayoutBox {
-            dimensions: crate::layout::Dimensions { width: 800.0, height: 600.0 },
+            dimensions: crate::layout::Dimensions {
+                width: 800.0,
+                height: 600.0,
+            },
             position: crate::layout::Position { x: 0.0, y: 0.0 },
             style: crate::layout::Style {
                 display: crate::layout::DisplayType::Block,

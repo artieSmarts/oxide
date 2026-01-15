@@ -585,7 +585,11 @@ impl ConsentManagementSystem {
                 for (user_id, consent_type) in expired_consents {
                     let mut log = audit_log.lock().map_err(|e| e.to_string()).unwrap();
                     log.push(ConsentAuditEvent {
-                        event_id: format!("expired_{}_{}", user_id, std::time::SystemTime::now().timestamp()),
+                        event_id: format!(
+                            "expired_{}_{}",
+                            user_id,
+                            std::time::SystemTime::now().timestamp()
+                        ),
                         user_id,
                         consent_type,
                         action: ConsentAction::Expired,

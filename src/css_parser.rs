@@ -25,7 +25,15 @@ impl Specificity {
             if chars[i] == '#' {
                 spec.0 += 1;
                 i += 1;
-                while i < chars.len() && !chars[i].is_whitespace() && chars[i] != '.' && chars[i] != '[' && chars[i] != ':' && chars[i] != '>' && chars[i] != '+' && chars[i] != '~' {
+                while i < chars.len()
+                    && !chars[i].is_whitespace()
+                    && chars[i] != '.'
+                    && chars[i] != '['
+                    && chars[i] != ':'
+                    && chars[i] != '>'
+                    && chars[i] != '+'
+                    && chars[i] != '~'
+                {
                     i += 1;
                 }
             } else if chars[i] == '.' {
@@ -135,36 +143,55 @@ pub fn selector_matches(selector: &str, element: &crate::dom::Element) -> bool {
     }
     if selector.starts_with('.') {
         let class = &selector[1..];
-        return element.attributes.iter().any(|attr| attr.name == "class" && attr.value.contains(class));
+        return element
+            .attributes
+            .iter()
+            .any(|attr| attr.name == "class" && attr.value.contains(class));
     }
     if selector.starts_with('#') {
         let id = &selector[1..];
-        return element.attributes.iter().any(|attr| attr.name == "id" && attr.value == id);
+        return element
+            .attributes
+            .iter()
+            .any(|attr| attr.name == "id" && attr.value == id);
     }
     false
 }
 
 /// Computes the cascade: sorts declarations by specificity and origin.
-pub fn cascade_declarations(matched_declarations: Vec<(Declaration, Specificity, Origin)>) -> Vec<Declaration> {
-    let mut sorted: Vec<_> = matched_declarations.into_iter().map(|(decl, spec, origin)| (decl, spec, origin)).collect();
+pub fn cascade_declarations(
+    matched_declarations: Vec<(Declaration, Specificity, Origin)>,
+) -> Vec<Declaration> {
+    let mut sorted: Vec<_> = matched_declarations
+        .into_iter()
+        .map(|(decl, spec, origin)| (decl, spec, origin))
+        .collect();
     sorted.sort_by(|a, b| {
         // First by origin (higher precedence first)
         b.2.cmp(&a.2).then(
             // Then by specificity
-            b.1.cmp(&a.1)
+            b.1.cmp(&a.1),
         )
     });
     sorted.into_iter().map(|(decl, _, _)| decl).collect()
 }
 
 /// Resolves inheritance for a property.
-pub fn inherit_property(property: &str, parent_computed: &ComputedStyle, specified: Option<&str>) -> String {
+pub fn inherit_property(
+    property: &str,
+    parent_computed: &ComputedStyle,
+    specified: Option<&str>,
+) -> String {
     if let Some(value) = specified {
         value.to_string()
     } else {
         // Inherit if property inherits
         match property {
-            "color" | "font-size" | "font-family" => parent_computed.properties.get(property).cloned().unwrap_or("inherit".to_string()),
+            "color" | "font-size" | "font-family" => parent_computed
+                .properties
+                .get(property)
+                .cloned()
+                .unwrap_or("inherit".to_string()),
             _ => "initial".to_string(),
         }
     }
@@ -177,7 +204,11 @@ pub fn compute_value(property: &str, value: &str) -> String {
 }
 
 /// Builds computed style for an element.
-pub fn compute_style(element: &crate::dom::Element, parent_style: Option<&ComputedStyle>, stylesheet: &Stylesheet) -> ComputedStyle {
+pub fn compute_style(
+    element: &crate::dom::Element,
+    parent_style: Option<&ComputedStyle>,
+    stylesheet: &Stylesheet,
+) -> ComputedStyle {
     let mut matched = Vec::new();
 
     // Collect matching declarations
@@ -261,7 +292,8 @@ pub fn parse_css(css: &str) -> Result<Stylesheet, ParseError> {
 /// Parses rules from CSS string.
 fn parse_rules(css: &str) -> Result<Vec<Rule>, ParseError> {
     let rule_blocks: Vec<&str> = css.split('}').collect();
-    let rules: Result<Vec<_>, _> = rule_blocks.par_iter()
+    let rules: Result<Vec<_>, _> = rule_blocks
+        .par_iter()
         .filter_map(|block| {
             if block.trim().is_empty() {
                 return None;
@@ -269,14 +301,19 @@ fn parse_rules(css: &str) -> Result<Vec<Rule>, ParseError> {
 
             let parts: Vec<&str> = block.split('{').collect();
             if parts.len() != 2 {
-                return Some(Err(ParseError::InvalidCss("Invalid rule format".to_string())));
+                return Some(Err(ParseError::InvalidCss(
+                    "Invalid rule format".to_string(),
+                )));
             }
 
             let selectors_str = parts[0].trim();
             let declarations_str = parts[1].trim();
 
-            let selectors: Vec<Selector> = selectors_str.split(',')
-                .map(|s| Selector { value: s.trim().to_string() })
+            let selectors: Vec<Selector> = selectors_str
+                .split(',')
+                .map(|s| Selector {
+                    value: s.trim().to_string(),
+                })
                 .collect();
 
             let mut declarations = Vec::new();
@@ -288,18 +325,32 @@ fn parse_rules(css: &str) -> Result<Vec<Rule>, ParseError> {
 
                 let parts: Vec<&str> = decl.splitn(2, ':').collect();
                 if parts.len() != 2 {
-                    return Some(Err(ParseError::InvalidCss("Invalid declaration format".to_string())));
+                    return Some(Err(ParseError::InvalidCss(
+                        "Invalid declaration format".to_string(),
+                    )));
                 }
 
                 let property = parts[0].trim().to_string();
                 let value_str = parts[1].trim();
                 let important = value_str.ends_with("!important");
-                let value = if important { value_str.trim_end_matches("!important").trim().to_string() } else { value_str.to_string() };
+                let value = if important {
+                    value_str.trim_end_matches("!important").trim().to_string()
+                } else {
+                    value_str.to_string()
+                };
 
-                declarations.push(Declaration { property, value, important });
+                declarations.push(Declaration {
+                    property,
+                    value,
+                    important,
+                });
             }
 
-            Some(Ok(Rule { selectors, declarations, origin: Origin::Author }))
+            Some(Ok(Rule {
+                selectors,
+                declarations,
+                origin: Origin::Author,
+            }))
         })
         .collect();
 
@@ -309,7 +360,9 @@ fn parse_rules(css: &str) -> Result<Vec<Rule>, ParseError> {
 /// Parses a media rule.
 fn parse_media_rule(media_block: &str) -> Result<MediaRule, ParseError> {
     // Simple: extract condition and rules
-    let start = media_block.find('{').ok_or(ParseError::InvalidCss("No { in media".to_string()))?;
+    let start = media_block
+        .find('{')
+        .ok_or(ParseError::InvalidCss("No { in media".to_string()))?;
     let condition = media_block["@media".len()..start].trim().to_string();
     let rules_css = &media_block[start + 1..media_block.len() - 1];
     let rules = parse_rules(rules_css)?;
