@@ -8,6 +8,10 @@ use crate::custom_graphics::{
 
 pub mod additional_types;
 
+pub use additional_types::{
+    BlendMode, ColorValue, Rectangle, RenderInfo, TextRenderInfo, Transform,
+};
+
 /// OXIDE layout and rendering types
 /// Zero-dependency rendering infrastructure
 
