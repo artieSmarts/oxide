@@ -5,7 +5,7 @@ pub trait AsyncTrait {
     fn async_trait<F: Future>(f: F) -> F::Output;
 }
 
-#[derive(macro_export(local_inner_macros))]
+#[macro_export(local_inner_macros)]
 macro_rules! __async_trait {
     ($async_fn:item) => {
         #[allow(non_camel_case_types)]

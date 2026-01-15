@@ -32,7 +32,8 @@ unsafe fn _mm512_srai_epi16(_a: __m512i, _imm8: i32) -> __m512i {
 unsafe fn _mm512_storeu_si512(_ptr: *mut __m512i, _a: __m512i) {}
 
 /// Video codec context for VP8/VP9 operations
-#[derive(repr(C), Clone, Debug)]
+#[repr(C)]
+#[derive(Clone, Debug)]
 pub struct vpx_codec_ctx_t {
     pub name: *const u8,
     pub iface: *const u8,
