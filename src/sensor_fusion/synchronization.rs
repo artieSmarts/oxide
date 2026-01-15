@@ -1092,14 +1092,6 @@ impl TemporalSynchronizer {
         hash
     }
     
-    /// Context pattern structure for knowledge graph integration
-    struct ContextPattern {
-        pub source_identifier: String,
-        pub temporal_signature: String,
-        pub confidence_weights: Vec<f32>,
-        pub learning_enhancements: bool,
-    }
-    
     /// Fallback method for basic temporal weighting when no historical data available
     fn apply_basic_temporal_weighting(&self, current: &ContextData, weight: f32) -> Result<ContextData> {
         let mut interpolated = current.clone();
