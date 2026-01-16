@@ -8,4 +8,12 @@ members = ["."]
 exclude = ["oxide-component-system"]
 
 [dependencies]
-# Zero external dependencies - all custom implementations
+# TLS security - CRITICAL for browser security
+# Using rustls for modern TLS 1.3 with proper certificate validation
+rustls = { version = "0.23", default-features = false, features = ["std", "tls12", "tls13"] }
+webpki-roots = "0.26"  # Mozilla's root certificates for certificate validation
+rustls-pemfile = "2"   # For parsing PEM-encoded certificates
+
+# Zero external dependencies for custom implementations
+# Note: All cryptography is implemented natively in the codebase
+# for maximum security and auditability

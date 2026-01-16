@@ -254,6 +254,51 @@ impl SimdBigInt {
             negative: bigint.negative,
         }
     }
+
+    /// Division that returns Result to handle division by zero
+    pub fn checked_div(self, other: SimdBigInt) -> Result<SimdBigInt, MathError> {
+        // Check for division by zero
+        if other.is_zero() {
+            return Err(MathError::DivisionByZero);
+        }
+
+        // Handle zero dividend
+        if self.is_zero() {
+            return Ok(SimdBigInt::from_u64(0));
+        }
+
+        // Work with absolute values and handle signs separately
+        let (quotient_limbs, _) = div_rem_limbs_simd_checked(&self.limbs, &other.limbs)?
+            .ok_or(MathError::DivisionByZero)?;
+
+        Ok(SimdBigInt {
+            limbs: quotient_limbs,
+            negative: self.negative != other.negative,
+        })
+    }
+
+    /// Remainder that returns Result to handle division by zero
+    pub fn checked_rem(self, other: SimdBigInt) -> Result<SimdBigInt, MathError> {
+        // Check for division by zero
+        if other.is_zero() {
+            return Err(MathError::DivisionByZero);
+        }
+
+        // Handle zero dividend
+        if self.is_zero() {
+            return Ok(SimdBigInt::from_u64(0));
+        }
+
+        // Work with absolute values and handle signs separately
+        let (_, remainder_limbs) = div_rem_limbs_simd_checked(&self.limbs, &other.limbs)?
+            .ok_or(MathError::DivisionByZero)?;
+
+        // Remainder has same sign as dividend
+        Ok(SimdBigInt {
+            limbs: remainder_limbs,
+            negative: self.negative,
+        })
+    }
 }
 
 impl Clone for SimdBigInt {
@@ -517,6 +562,147 @@ fn div_rem_limbs_simd(dividend: &[u64], divisor: &[u64]) -> (Vec<u64>, Vec<u64>)
     }
 
     (quotient, remainder)
+}
+
+/// Checked version of SIMD-optimized division and remainder
+/// Returns Result<Option<(quotient, remainder)>, MathError>
+fn div_rem_limbs_simd_checked(
+    dividend: &[u64],
+    divisor: &[u64],
+) -> Result<Option<(Vec<u64>, Vec<u64>)>, MathError> {
+    // Handle division by zero
+    if divisor.is_empty() || (divisor.len() == 1 && divisor[0] == 0) {
+        return Err(MathError::DivisionByZero);
+    }
+
+    // Handle zero dividend
+    if dividend.is_empty() || (dividend.len() == 1 && dividend[0] == 0) {
+        return Ok(Some((vec![0], vec![0])));
+    }
+
+    // If dividend < divisor, quotient is 0, remainder is dividend
+    if compare_magnitudes_simd(dividend, divisor).is_lt() {
+        return Ok(Some((vec![0], dividend.to_vec())));
+    }
+
+    // Single limb division - optimized path
+    if dividend.len() == 1 && divisor.len() == 1 {
+        let quotient = dividend[0] / divisor[0];
+        let remainder = dividend[0] % divisor[0];
+        return Ok(Some((vec![quotient], vec![remainder])));
+    }
+
+    // Long division algorithm with SIMD optimization where possible
+    let mut quotient = vec![0u64; dividend.len() - divisor.len() + 1];
+    let mut remainder = dividend.to_vec();
+
+    // Work from most significant limb to least
+    for i in (0..quotient.len()).rev() {
+        // Estimate quotient digit by looking at the current remainder
+        // Start from the appropriate position in remainder
+        let rem_start = if remainder.len() > divisor.len() {
+            remainder.len() - divisor.len() - 1
+        } else {
+            0
+        };
+
+        // Get current dividend portion (up to divisor length limbs)
+        let current_dividend = if rem_start + divisor.len() <= remainder.len() {
+            &remainder[rem_start..rem_start + divisor.len()]
+        } else {
+            &remainder[rem_start..]
+        };
+
+        // Estimate quotient digit using the highest limbs
+        let mut q_digit = if current_dividend.len() >= divisor.len() {
+            // Use division of u64 for estimation
+            let d1 = *current_dividend.last().unwrap();
+            let d2 = if current_dividend.len() > 1 {
+                current_dividend[current_dividend.len() - 2]
+            } else {
+                0
+            };
+            let dividend_u128 = ((d1 as u128) << 64) | (d2 as u128);
+            let divisor_u128 = *divisor.last().unwrap() as u128;
+            (dividend_u128 / divisor_u128) as u64
+        } else {
+            0
+        };
+
+        // Adjust quotient digit if necessary (Newton-Raphson refinement could be added here)
+        while q_digit > 0 {
+            // Calculate divisor * q_digit
+            let mut product = vec![0u64; divisor.len()];
+            let mut carry = 0u64;
+            for (j, &d_limb) in divisor.iter().enumerate() {
+                let result = (d_limb as u128) * (q_digit as u128) + (carry as u128);
+                product[j] = result as u64;
+                carry = (result >> 64) as u64;
+            }
+            if carry > 0 {
+                product.push(carry);
+            }
+
+            // Compare product with current dividend portion
+            let product_cmp = if rem_start + product.len() <= remainder.len() {
+                compare_magnitudes_simd(&remainder[rem_start..rem_start + product.len()], &product)
+            } else {
+                std::cmp::Ordering::Greater
+            };
+
+            if product_cmp.is_ge() {
+                break;
+            }
+            q_digit -= 1;
+        }
+
+        quotient[i] = q_digit;
+
+        // Subtract divisor * q_digit from remainder
+        if q_digit > 0 {
+            let mut borrow = 0u64;
+            for (j, &d_limb) in divisor.iter().enumerate() {
+                if rem_start + j < remainder.len() {
+                    let product = (d_limb as u128) * (q_digit as u128) + (borrow as u128);
+                    let subtrahend = product as u64;
+                    borrow = (product >> 64) as u64;
+
+                    if remainder[rem_start + j] >= subtrahend {
+                        remainder[rem_start + j] -= subtrahend;
+                    } else {
+                        remainder[rem_start + j] =
+                            remainder[rem_start + j].wrapping_sub(subtrahend);
+                        borrow += 1;
+                    }
+                }
+            }
+
+            // Handle remaining borrow
+            let mut j = rem_start + divisor.len();
+            while borrow > 0 && j < remainder.len() {
+                if remainder[j] >= borrow {
+                    remainder[j] -= borrow;
+                    borrow = 0;
+                } else {
+                    remainder[j] = remainder[j].wrapping_sub(borrow);
+                    borrow = 1;
+                }
+                j += 1;
+            }
+        }
+    }
+
+    // Remove leading zeros from remainder
+    while remainder.len() > 1 && remainder.last() == Some(&0) {
+        remainder.pop();
+    }
+
+    // Remove leading zeros from quotient
+    while quotient.len() > 1 && quotient.last() == Some(&0) {
+        quotient.pop();
+    }
+
+    Ok(Some((quotient, remainder)))
 }
 
 /// Extended GCD result for SIMD operations
@@ -990,5 +1176,37 @@ mod tests {
         let simd_gcd = simd_a.gcd_simd(&simd_b);
 
         assert_eq!(scalar_gcd, simd_gcd.to_bigint());
+    }
+
+    #[test]
+    fn test_simd_checked_division() {
+        let a = SimdBigInt::from_u64(10);
+        let b = SimdBigInt::from_u64(3);
+        let result = a.checked_div(b);
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), SimdBigInt::from_u64(3));
+
+        // Test division by zero
+        let a = SimdBigInt::from_u64(10);
+        let b = SimdBigInt::from_u64(0);
+        let result = a.checked_div(b);
+        assert!(result.is_err());
+        assert_eq!(result.err(), Some(MathError::DivisionByZero));
+    }
+
+    #[test]
+    fn test_simd_checked_remainder() {
+        let a = SimdBigInt::from_u64(10);
+        let b = SimdBigInt::from_u64(3);
+        let result = a.checked_rem(b);
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), SimdBigInt::from_u64(1));
+
+        // Test remainder by zero
+        let a = SimdBigInt::from_u64(10);
+        let b = SimdBigInt::from_u64(0);
+        let result = a.checked_rem(b);
+        assert!(result.is_err());
+        assert_eq!(result.err(), Some(MathError::DivisionByZero));
     }
 }

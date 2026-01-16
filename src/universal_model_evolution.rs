@@ -2,7 +2,7 @@ use crate::custom_sha2::Sha256;
 use crate::data_pattern_analysis::DataIdPattern;
 use crate::error_unified::OxideError;
 use crate::privacy_enforcement_unified::{PrivacyContext, PrivacyEnforcementLayer, PrivacyLevel};
-use crate::secure_compute_sharing::secure_compute_types::SecurityClassification;
+use crate::security::architectural_improvements::self_healing_complete::SecurityClassification;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};

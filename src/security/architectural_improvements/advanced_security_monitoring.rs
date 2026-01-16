@@ -16,7 +16,6 @@ use crate::custom_log;
 use crate::info;
 
 use super::resilience_engine::*;
-use super::resilience_types::AnomalyScoringSystem;
 use crate::error_unified::{OxideError, OxideResult};
 
 /// Advanced Security Monitoring Engine

@@ -14,7 +14,7 @@ use std::time::{Duration, Instant, SystemTime};
 use super::advanced_security_monitoring::*;
 use super::scalable_security_architecture::*;
 use super::security_orchestration_platform::*;
-use super::resilience_types::{SizeThreshold, EnforcementLevel, ViolationAction, ComparisonOperator};
+use super::self_healing_complete::SizeThreshold;
 use crate::custom_rand::random;
 use crate::error_unified::{OxideError, OxideResult};
 
@@ -1399,6 +1399,7 @@ impl SecurityAnalyticsEngine {
 
         let mut forest = Vec::with_capacity(n_estimators);
         let data_len = data.len();
+
         let sample_size = std::cmp::min(max_samples, data_len);
 
         for tree_idx in 0..n_estimators {

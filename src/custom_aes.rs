@@ -528,6 +528,25 @@ unsafe fn rot_word(word: u32) -> u32 {
 pub mod cipher {
     use super::*;
 
+    /// Crypto error types for block cipher operations
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub enum CryptoError {
+        InvalidBlockSize { expected: usize, actual: usize },
+    }
+
+    impl std::fmt::Display for CryptoError {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                CryptoError::InvalidBlockSize { expected, actual } => {
+                    write!(f, "Invalid block size: expected {} bytes, got {}", expected, actual)
+                }
+            }
+        }
+    }
+
+    impl std::error::Error for CryptoError {}
+
+
     /// Generic array type for cipher operations
     pub mod generic_array {
         use std::ops::{Index, IndexMut};
@@ -575,12 +594,12 @@ pub mod cipher {
 
     /// Block encryption trait
     pub trait BlockEncrypt {
-        unsafe fn encrypt_block(&self, block: &mut [u8]);
+        unsafe fn encrypt_block(&self, block: &mut [u8]) -> Result<(), CryptoError>;
     }
 
     /// Block decryption trait
     pub trait BlockDecrypt {
-        unsafe fn decrypt_block(&self, block: &mut [u8]);
+        unsafe fn decrypt_block(&self, block: &mut [u8]) -> Result<(), CryptoError>;
     }
 
     /// Key initialization trait
@@ -605,9 +624,9 @@ pub mod cipher {
     }
 
     impl BlockEncrypt for super::Aes128 {
-        unsafe fn encrypt_block(&self, block: &mut [u8]) {
+        unsafe fn encrypt_block(&self, block: &mut [u8]) -> Result<(), CryptoError> {
             if block.len() != 16 {
-                panic!("Block must be 16 bytes");
+                return Err(CryptoError::InvalidBlockSize { expected: 16, actual: block.len() });
             }
             let mut block_array = [0u8; 16];
             block_array.copy_from_slice(block);
@@ -615,6 +634,7 @@ pub mod cipher {
                 self.encrypt_block(&mut block_array);
             }
             block.copy_from_slice(&block_array);
+            Ok(())
         }
     }
 
@@ -641,14 +661,15 @@ pub mod cipher {
         }
     }
     impl BlockDecrypt for super::Aes128 {
-        unsafe fn decrypt_block(&self, block: &mut [u8]) {
+        unsafe fn decrypt_block(&self, block: &mut [u8]) -> Result<(), CryptoError> {
             if block.len() != 16 {
-                panic!("Block must be 16 bytes");
+                return Err(CryptoError::InvalidBlockSize { expected: 16, actual: block.len() });
             }
             let mut block_array = [0u8; 16];
             block_array.copy_from_slice(block);
             self.decrypt_block(&mut block_array);
             block.copy_from_slice(&block_array);
+            Ok(())
         }
     }
 
@@ -676,26 +697,28 @@ pub mod cipher {
     }
 
     impl BlockEncrypt for super::Aes256 {
-        unsafe fn encrypt_block(&self, block: &mut [u8]) {
+        unsafe fn encrypt_block(&self, block: &mut [u8]) -> Result<(), CryptoError> {
             if block.len() != 16 {
-                panic!("Block must be 16 bytes");
+                return Err(CryptoError::InvalidBlockSize { expected: 16, actual: block.len() });
             }
             let mut block_array = [0u8; 16];
             block_array.copy_from_slice(block);
             self.encrypt_block(&mut block_array);
             block.copy_from_slice(&block_array);
+            Ok(())
         }
     }
 
     impl BlockDecrypt for super::Aes256 {
-        unsafe fn decrypt_block(&self, block: &mut [u8]) {
+        unsafe fn decrypt_block(&self, block: &mut [u8]) -> Result<(), CryptoError> {
             if block.len() != 16 {
-                panic!("Block must be 16 bytes");
+                return Err(CryptoError::InvalidBlockSize { expected: 16, actual: block.len() });
             }
             let mut block_array = [0u8; 16];
             block_array.copy_from_slice(block);
             self.decrypt_block(&mut block_array);
             block.copy_from_slice(&block_array);
+            Ok(())
         }
     }
 }

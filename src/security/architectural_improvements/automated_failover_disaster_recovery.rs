@@ -17,7 +17,6 @@ use crate::{info, warn};
 
 use super::resilience_engine::*;
 use crate::error_unified::{OxideError, OxideResult};
-use super::disaster_recovery::{RecoveryProcedure, StakeholderContact, CommunicationPlan};
 
 #[derive(Debug, Clone)]
 pub struct HealthCheckResult {

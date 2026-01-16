@@ -15,7 +15,6 @@ use std::time::{Duration, Instant, SystemTime};
 use crate::custom_log;
 
 use super::resilience_engine::*;
-use super::chaos_engineering::RiskFactor;
 use crate::error_unified::{OxideError, OxideResult};
 
 /// Security Orchestration Platform
@@ -54,10 +53,10 @@ pub struct SecurityOrchestrationPlatform {
 /// and execution across multiple security systems and tools.
 pub struct AutomatedResponseOrchestrator {
     /// Response coordination engines
-    coordination_engines: HashMap<String, Box<dyn ResponseCoordinationEngine>>,
+    coordination_engines: HashMap<String, ResponseCoordinationEngine>,
 
     /// Action execution engines
-    execution_engines: HashMap<String, Box<dyn ActionExecutionEngine>>,
+    execution_engines: HashMap<String, ActionExecutionEngine>,
 
     /// Response state management
     state_manager: Arc<ResponseStateManager>,

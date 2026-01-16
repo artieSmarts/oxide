@@ -10,17 +10,16 @@ use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
-// Use explicit imports to avoid ambiguity
-use super::chaos_engineering::{ChaosEngineeringOrchestrator, ResilienceConfig, ResourceRequirements, ChaosExperiment, ExperimentResults};
-use super::disaster_recovery::{DisasterRecoveryCoordinator, RecoveryCoordinationManager, RecoveryResult};
-use super::resilience_types::{RecoveryOrchestrator, RecoveryPlan};
+use super::automated_failover::*;
+use super::chaos_engineering::*;
+use super::disaster_recovery::*;
 use super::resilience_types::*;
-use super::automated_failover::{AutomatedFailoverManager, FailoverResult};
-use super::resilience_types::{FailoverStrategy, FailoverType};
-use super::self_healing_complete::{SelfHealingInfrastructureManager, SystemHealthReport, HealthAlertManager, RecoveryExecutionEngine, RecoveryExecutionQueue, RecoveryResourceCoordinator, RecoveryPriorityHandler, RecoveryResourceAllocationManager, RecoveryScheduler, RecoveryConflictResolver};
-use super::self_healing::HealingPolicy;
+use super::self_healing_complete::*;
 use crate::custom_serde::{Deserialize, Serialize};
-use crate::error_unified::{OxideError, OxideResult}; // Using the complete self-healing implementation
+use crate::error_unified::{OxideError, OxideResult};
+
+// Explicit import to disambiguate ResilienceConfig
+use super::resilience_types::ResilienceConfig;
 
 /// Refactored System Resilience Engine
 ///
@@ -46,7 +45,7 @@ pub struct ResilienceEngine {
     recovery_orchestrator: Arc<RecoveryOrchestrator>,
 
     /// Configuration and state
-    config: ResilienceConfig,
+    config: super::resilience_types::ResilienceConfig,
 
     /// Metrics and monitoring
     metrics: Arc<Mutex<ResilienceMetrics>>,
@@ -54,7 +53,7 @@ pub struct ResilienceEngine {
 
 impl ResilienceEngine {
     /// Create a new resilience engine with all components
-    pub async fn new(config: ResilienceConfig) -> OxideResult<Self> {
+    pub async fn new(config: super::resilience_types::ResilienceConfig) -> OxideResult<Self> {
         info!("Initializing Enhanced System Resilience Engine with modular architecture...");
 
         let chaos_orchestrator = Arc::new(ChaosEngineeringOrchestrator::new(&config).await?);

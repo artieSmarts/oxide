@@ -531,14 +531,6 @@ pub struct RoleDefinition {
     pub role_hierarchy: u8,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EnforcementLevel {
-    Permissive,
-    Balanced,
-    Strict,
-    Paranoid,
-}
-
 #[derive(Debug, Clone)]
 pub struct PolicyEnforcement {
     pub policies: Vec<SecurityPolicy>,
@@ -552,6 +544,14 @@ pub struct SecurityPolicy {
     pub policy_type: PolicyType,
     pub conditions: Vec<PolicyCondition>,
     pub actions: Vec<PolicyAction>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EnforcementLevel {
+    Permissive,
+    Balanced,
+    Strict,
+    Paranoid,
 }
 
 #[derive(Debug, Clone)]

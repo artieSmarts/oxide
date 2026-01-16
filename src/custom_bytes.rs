@@ -17,6 +17,18 @@ use std::ops::{Deref, DerefMut, RangeBounds};
 use std::ptr;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+/// Error type for memory allocation failures.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AllocationError;
+
+impl std::fmt::Display for AllocationError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Failed to allocate memory")
+    }
+}
+
+impl std::error::Error for AllocationError {}
+
 /// A thread-safe, reference-counted, immutable buffer with zero-copy operations.
 #[derive(Clone)]
 pub struct Bytes {
@@ -40,28 +52,28 @@ impl Bytes {
     }
 
     /// Creates a buffer from a slice, copying the data.
-    pub unsafe fn from_slice(data: &[u8]) -> Self {
+    pub unsafe fn from_slice(data: &[u8]) -> Result<Self, AllocationError> {
         if data.is_empty() {
-            return Self::new();
+            return Ok(unsafe { Self::new() });
         }
 
         let layout = Layout::from_size_align(data.len(), 1).unwrap();
         let ptr = unsafe { alloc(layout) };
         if ptr.is_null() {
-            panic!("Failed to allocate memory");
+            return Err(AllocationError);
         }
 
         unsafe {
             ptr::copy_nonoverlapping(data.as_ptr(), ptr, data.len());
         }
 
-        Self {
+        Ok(Self {
             ptr,
             len: data.len(),
             data: ptr,
             capacity: data.len(),
             ref_count: unsafe { Box::into_raw(Box::new(AtomicUsize::new(1))) },
-        }
+        })
     }
 
     /// Creates a buffer from a vector, taking ownership without copying.
@@ -258,7 +270,7 @@ impl From<Vec<u8>> for Bytes {
 
 impl From<&[u8]> for Bytes {
     fn from(slice: &[u8]) -> Self {
-        unsafe { Self::from_slice(slice) }
+        unsafe { Self::from_slice(slice).expect("Failed to allocate Bytes") }
     }
 }
 
@@ -270,7 +282,7 @@ impl From<String> for Bytes {
 
 impl From<&str> for Bytes {
     fn from(string: &str) -> Self {
-        unsafe { Self::from_slice(string.as_bytes()) }
+        unsafe { Self::from_slice(string.as_bytes()).expect("Failed to allocate Bytes") }
     }
 }
 
@@ -296,23 +308,23 @@ impl BytesMut {
     }
 
     /// Creates a new buffer with the specified capacity.
-    pub unsafe fn with_capacity(capacity: usize) -> Self {
+    pub unsafe fn with_capacity(capacity: usize) -> Result<Self, AllocationError> {
         if capacity == 0 {
-            return Self::new();
+            return Ok(unsafe { Self::new() });
         }
 
         let layout = Layout::from_size_align(capacity, 1).unwrap();
         let ptr = unsafe { alloc(layout) };
 
         if ptr.is_null() {
-            panic!("Failed to allocate memory");
+            return Err(AllocationError);
         }
 
-        Self {
+        Ok(Self {
             ptr,
             len: 0,
             capacity,
-        }
+        })
     }
 
     /// Returns the length of the buffer.
@@ -331,13 +343,14 @@ impl BytesMut {
     }
 
     /// Reserves capacity for at least `additional` more bytes.
-    pub fn reserve(&mut self, additional: usize) {
+    pub fn reserve(&mut self, additional: usize) -> Result<(), AllocationError> {
         if self.capacity >= self.len + additional {
-            return;
+            return Ok(());
         }
 
         let new_capacity = (self.capacity * 2).max(self.len + additional);
-        unsafe { self.resize_capacity(new_capacity) };
+        unsafe { self.resize_capacity(new_capacity) }?;
+        Ok(())
     }
 
     /// Extends the buffer with data from a slice.
@@ -380,11 +393,11 @@ impl BytesMut {
     }
 
     /// Splits the buffer at the given index, returning the remaining part as BytesMut.
-    pub fn split_off(&mut self, at: usize) -> Self {
+    pub fn split_off(&mut self, at: usize) -> Result<Self, AllocationError> {
         assert!(at <= self.len);
 
         let remaining_len = self.len - at;
-        let mut new_bytes = unsafe { Self::with_capacity(remaining_len) };
+        let mut new_bytes = unsafe { Self::with_capacity(remaining_len) }?;
 
         if remaining_len > 0 {
             unsafe {
@@ -394,7 +407,7 @@ impl BytesMut {
 
         new_bytes.len = remaining_len;
         self.len = at;
-        new_bytes
+        Ok(new_bytes)
     }
 
     /// Freezes the buffer, converting it to an immutable Bytes.
@@ -418,16 +431,16 @@ impl BytesMut {
     }
 
     /// Resizes the capacity of the buffer.
-    unsafe fn resize_capacity(&mut self, new_capacity: usize) {
+    unsafe fn resize_capacity(&mut self, new_capacity: usize) -> Result<(), AllocationError> {
         if new_capacity == self.capacity {
-            return;
+            return Ok(());
         }
 
         if new_capacity == 0 {
             unsafe {
                 self.deallocate();
             }
-            return;
+            return Ok(());
         }
 
         let new_layout = Layout::from_size_align(new_capacity, 1).unwrap();
@@ -439,7 +452,7 @@ impl BytesMut {
         };
 
         if new_ptr.is_null() {
-            panic!("Failed to resize memory");
+            return Err(AllocationError);
         }
 
         self.ptr = new_ptr;
@@ -449,6 +462,7 @@ impl BytesMut {
         if self.len > self.capacity {
             self.len = self.capacity;
         }
+        Ok(())
     }
 
     /// Deallocates the buffer's memory.
@@ -510,7 +524,8 @@ impl Write for BytesMut {
 
 impl From<Vec<u8>> for BytesMut {
     fn from(vec: Vec<u8>) -> Self {
-        let mut bytes = unsafe { Self::with_capacity(vec.capacity()) };
+        let mut bytes =
+            unsafe { Self::with_capacity(vec.capacity()).expect("Failed to allocate BytesMut") };
         unsafe {
             ptr::copy_nonoverlapping(vec.as_ptr(), bytes.ptr, vec.len());
         }
@@ -523,7 +538,8 @@ impl From<Vec<u8>> for BytesMut {
 
 impl From<&[u8]> for BytesMut {
     fn from(slice: &[u8]) -> Self {
-        let mut bytes = unsafe { Self::with_capacity(slice.len()) };
+        let mut bytes =
+            unsafe { Self::with_capacity(slice.len()).expect("Failed to allocate BytesMut") };
         bytes.extend_from_slice(slice);
         bytes
     }
@@ -880,11 +896,11 @@ impl BufferPool {
     }
 
     /// Gets a buffer from the pool, or creates a new one if none available.
-    pub fn get_buffer(&mut self, min_capacity: usize) -> BytesMut {
+    pub fn get_buffer(&mut self, min_capacity: usize) -> Result<BytesMut, AllocationError> {
         for (i, buffer) in self.buffers.iter().enumerate() {
             if buffer.capacity >= min_capacity {
                 let buffer = self.buffers.swap_remove(i);
-                return buffer;
+                return Ok(buffer);
             }
         }
         unsafe { BytesMut::with_capacity(min_capacity) }
@@ -916,7 +932,7 @@ pub mod pool {
     }
 
     /// Gets a buffer from the thread-local pool.
-    pub fn get_buffer(min_capacity: usize) -> super::BytesMut {
+    pub fn get_buffer(min_capacity: usize) -> Result<super::BytesMut, super::AllocationError> {
         BUFFER_POOL.with(|pool| pool.borrow_mut().get_buffer(min_capacity))
     }
 
@@ -940,21 +956,21 @@ mod tests {
     #[test]
     fn test_bytes_from_slice() {
         let data = [1, 2, 3, 4, 5];
-        let bytes = unsafe { Bytes::from_slice(&data) };
+        let bytes = unsafe { Bytes::from_slice(&data).unwrap() };
         assert_eq!(bytes.len(), 5);
         assert_eq!(bytes.as_slice(), &data);
     }
 
     #[test]
     fn test_bytes_slice() {
-        let bytes = unsafe { Bytes::from_slice(&[1, 2, 3, 4, 5]) };
+        let bytes = unsafe { Bytes::from_slice(&[1, 2, 3, 4, 5]).unwrap() };
         let slice = unsafe { bytes.slice(1..4) };
         assert_eq!(slice.as_slice(), &[2, 3, 4]);
     }
 
     #[test]
     fn test_bytes_clone() {
-        let bytes1 = unsafe { Bytes::from_slice(&[1, 2, 3]) };
+        let bytes1 = unsafe { Bytes::from_slice(&[1, 2, 3]).unwrap() };
         let bytes2 = bytes1.clone();
         assert_eq!(bytes1.as_slice(), bytes2.as_slice());
     }
@@ -969,7 +985,7 @@ mod tests {
 
     #[test]
     fn test_bytesmut_with_capacity() {
-        let bytes = unsafe { BytesMut::with_capacity(100) };
+        let bytes = unsafe { BytesMut::with_capacity(100).unwrap() };
         assert_eq!(bytes.len(), 0);
         assert_eq!(bytes.capacity(), 100);
     }
@@ -985,7 +1001,7 @@ mod tests {
 
     #[test]
     fn test_bytesmut_freeze() {
-        let mut bytes_mut = unsafe { BytesMut::with_capacity(10) };
+        let mut bytes_mut = unsafe { BytesMut::with_capacity(10).unwrap() };
         bytes_mut.extend_from_slice(&[1, 2, 3]);
         let bytes = bytes_mut.freeze();
         assert_eq!(bytes.as_slice(), &[1, 2, 3]);
@@ -994,7 +1010,7 @@ mod tests {
     #[test]
     fn test_buf_bytes() {
         let data = [1, 2, 3, 4, 5];
-        let mut bytes = unsafe { Bytes::from_slice(&data) };
+        let mut bytes = unsafe { Bytes::from_slice(&data).unwrap() };
         assert_eq!(unsafe { bytes.remaining() }, 5);
         assert_eq!(unsafe { bytes.chunk() }, &[1, 2, 3, 4, 5]);
         unsafe { bytes.advance(2) };
@@ -1005,7 +1021,7 @@ mod tests {
     #[test]
     fn test_buf_get_u8() {
         let data = [1, 2, 3];
-        let mut bytes = unsafe { Bytes::from_slice(&data) };
+        let mut bytes = unsafe { Bytes::from_slice(&data).unwrap() };
         assert_eq!(unsafe { bytes.get_u8() }, 1);
         assert_eq!(unsafe { bytes.get_u8() }, 2);
         assert_eq!(unsafe { bytes.get_u8() }, 3);
@@ -1013,7 +1029,7 @@ mod tests {
 
     #[test]
     fn test_bufmut_bytesmut() {
-        let mut bytes = unsafe { BytesMut::with_capacity(10) };
+        let mut bytes = unsafe { BytesMut::with_capacity(10).unwrap() };
         assert_eq!(unsafe { bytes.remaining_mut() }, 10);
         unsafe { bytes.put_u8(1) };
         unsafe { bytes.put_u8(2) };
@@ -1023,7 +1039,7 @@ mod tests {
 
     #[test]
     fn test_bufmut_put_slice() {
-        let mut bytes = unsafe { BytesMut::with_capacity(10) };
+        let mut bytes = unsafe { BytesMut::with_capacity(10).unwrap() };
         unsafe { bytes.put_slice(&[1, 2, 3]) };
         assert_eq!(bytes.as_slice(), &[1, 2, 3]);
     }
@@ -1031,11 +1047,11 @@ mod tests {
     #[test]
     fn test_buffer_pool() {
         let mut pool = BufferPool::new();
-        let buffer = pool.get_buffer(1000);
+        let buffer = pool.get_buffer(1000).unwrap();
         assert!(buffer.capacity() >= 1000);
         pool.return_buffer(buffer);
         // Buffer should be reusable
-        let buffer2 = pool.get_buffer(500);
+        let buffer2 = pool.get_buffer(500).unwrap();
         assert!(buffer2.capacity() >= 500);
     }
 }

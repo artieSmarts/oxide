@@ -4,6 +4,7 @@
 //! with all missing implementations added.
 
 use ::std::sync::{Arc, RwLock};
+
 use std::collections::{BTreeMap, HashMap};
 use std::time::{Duration, SystemTime};
 #[macro_use]
@@ -11,19 +12,9 @@ use crate::custom_log;
 use crate::{info, warn};
 
 use super::resilience_types::*;
-use super::self_healing::{
-    SelfHealingAlgorithm,
-    InfrastructureMonitor,
-    HealingPolicy,
-    HealingExecutionQueue,
-    HealingPriorityHandler,
-    HealingConflictResolver,
-    HealingProgressTracker,
-};
 use crate::custom_rand::random;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
-use super::security_orchestration_platform::ActionExecutionResult;
 
 #[derive(Debug, Clone)]
 pub struct LearningPatternAnalysis {
@@ -414,9 +405,14 @@ pub enum SyncState {
 }
 
 pub struct SelfHealingInfrastructureManager {
-    pub healing_policies: HashMap<String, HealingPolicy>,
-    pub algorithms: Vec<Box<dyn SelfHealingAlgorithm>>,
-    pub monitors: HashMap<String, Arc<dyn InfrastructureMonitor>>,
+    pub healing_policies: HashMap<String, HealingPriority>,
+    pub algorithms: Vec<
+        Box<dyn crate::security::architectural_improvements::self_healing::SelfHealingAlgorithm>,
+    >,
+    pub monitors: HashMap<
+        String,
+        Arc<dyn crate::security::architectural_improvements::self_healing::InfrastructureMonitor>,
+    >,
     pub execution_engine: Arc<HealingExecutionEngine>,
     pub adaptation_engine: Arc<HealingAdaptationEngine>,
 }
@@ -917,7 +913,7 @@ impl SelfHealingInfrastructureManager {
     async fn execute_healing_action(
         &self,
         action: &HealingAction,
-    ) -> OxideResult<ActionExecutionResult> {
+    ) -> OxideResult<crate::security::architectural_improvements::security_orchestration_platform::ActionExecutionResult>{
         info!("Executing healing action: {:?}", action.action_type);
 
         match action.action_type {
@@ -985,7 +981,7 @@ impl SelfHealingInfrastructureManager {
             }
         }
 
-        Ok(ActionExecutionResult {
+        Ok(crate::security::architectural_improvements::security_orchestration_platform::ActionExecutionResult {
             success: true,
             execution_time: Duration::from_secs(2),
             error_message: "".to_string(),
@@ -1051,23 +1047,23 @@ impl SelfHealingInfrastructureManager {
 impl HealingExecutionEngine {
     pub fn new() -> Self {
         Self {
-            execution_queue: Arc::new(HealingExecutionQueue::new()),
+            execution_queue: Arc::new(HealingExecution::new()),
             resource_manager: Arc::new(HealingResourceManager::new()),
-            progress_tracker: Arc::new(HealingProgressTracker::new()),
+            progress_tracker: Arc::new(HealingProgress::new()),
         }
     }
 }
 
-impl HealingExecutionQueue {
+impl HealingExecution {
     pub fn new() -> Self {
         Self {
             pending_executions: Vec::new(),
-            priority_handler: Arc::new(HealingPriorityHandler::new()),
+            priority_handler: Arc::new(HealingPriority::new()),
         }
     }
 }
 
-impl HealingPriorityHandler {
+impl HealingPriority {
     pub fn new() -> Self {
         Self {
             priority_queues: BTreeMap::new(),
@@ -1080,12 +1076,12 @@ impl HealingScheduler {
     pub fn new() -> Self {
         Self {
             strategies: HashMap::new(),
-            conflict_resolver: Arc::new(HealingConflictResolver::new()),
+            conflict_resolver: Arc::new(ConflictResolver::new()),
         }
     }
 }
 
-impl HealingConflictResolver {
+impl ConflictResolver {
     pub fn new() -> Self {
         Self {
             algorithms: Vec::new(),
@@ -1099,16 +1095,6 @@ impl HealingResourceManager {
         Self {
             resource_pools: HashMap::new(),
             allocation_policies: HashMap::new(),
-        }
-    }
-}
-
-impl HealingProgressTracker {
-    pub fn new() -> Self {
-        Self {
-            active_sessions: HashMap::new(),
-            progress_metrics: HashMap::new(),
-            success_tracking: Vec::new(),
         }
     }
 }

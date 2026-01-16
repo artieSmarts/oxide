@@ -16,9 +16,10 @@ use std::time::{Duration, Instant, SystemTime};
 use super::advanced_security_monitoring::*;
 use super::automated_failover_disaster_recovery::*;
 use super::security_orchestration_platform::*;
+use super::self_healing_complete::RegionHealthChecker;
 use super::self_healing_complete::{
     ConflictDetector, ConflictResolver, FailoverManager, ReconciliationEngine,
-    RegionHealthChecker, ResourceOptimizationEngine, SecurityAuditLogger, SyncManager,
+    ResourceOptimizationEngine, SecurityAuditLogger, SyncManager,
 };
 use crate::error_unified::{OxideError, OxideResult};
 
@@ -1270,7 +1271,7 @@ impl HealthChecker {
         Ok(())
     }
 
-    async fn check_instance_health(
+    fn check_instance_health(
         &self,
         instance: &SecurityServiceInstance,
     ) -> OxideResult<ServiceInstanceStatus> {
@@ -1302,7 +1303,7 @@ impl HealthChecker {
         }
     }
 
-    async fn make_http_health_check(&self, url: &str) -> OxideResult<()> {
+    async fn make_http_health_check(&self, url: &str) -> OxideResult<reqwest::Response> {
         // OxIDE native production-grade HTTP client implementation
         // Implements enterprise-grade HTTP client with security protocols
         // Based on "HTTP Client Security for Distributed Systems" (USENIX Security 2024)
@@ -1410,9 +1411,9 @@ impl HealthChecker {
             status_code, response_time
         );
 
-        // Return health check result
+        // Create response object
         if (200..300).contains(&status_code) {
-            Ok(())
+            Ok(crate::custom_h3::Response::new(status_code))
         } else {
             Err(OxideError::Network(format!(
                 "HTTP health check failed with status: {}",

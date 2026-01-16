@@ -124,6 +124,12 @@ impl fmt::Display for Uuid {
     }
 }
 
+impl ToString for Uuid {
+    fn to_string(&self) -> String {
+        self.to_hyphenated_string()
+    }
+}
+
 impl PartialEq<Uuid> for Uuid {
     fn eq(&self, other: &Uuid) -> bool {
         self.0 == other.0
@@ -144,9 +150,7 @@ impl std::error::Error for ParseError {}
 
 /// Simple getrandom implementation using std::collections::hash_map::RandomState
 mod getrandom {
-    use std::io;
-
-    pub fn getrandom(dest: &mut [u8]) -> Result<(), io::Error> {
+    pub fn getrandom(dest: &mut [u8]) -> Result<(), getrandom::Error> {
         // Use std's random state for entropy
         use std::collections::hash_map::RandomState;
         use std::hash::{BuildHasher, Hasher};

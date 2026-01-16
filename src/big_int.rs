@@ -6,6 +6,22 @@ use std::cmp::Ordering;
 use std::fmt;
 use std::ops::{Add, Div, Mul, Neg, Rem, Sub};
 
+/// Error type for math operations
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MathError {
+    DivisionByZero,
+}
+
+impl std::fmt::Display for MathError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            MathError::DivisionByZero => write!(f, "Division by zero"),
+        }
+    }
+}
+
+impl std::error::Error for MathError {}
+
 /// Big integer represented as a vector of u64 limbs (little-endian)
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BigInt {
@@ -402,6 +418,59 @@ impl BigInt {
     pub unsafe fn from_u32(value: u32) -> Self {
         unsafe { BigInt::from_u64(value as u64) }
     }
+
+    /// Division that returns Result to handle division by zero
+    pub fn checked_div(self, other: BigInt) -> Result<BigInt, MathError> {
+        // Check for division by zero
+        unsafe {
+            if other.is_zero() {
+                return Err(MathError::DivisionByZero);
+            }
+        }
+
+        // Handle zero dividend
+        unsafe {
+            if self.is_zero() {
+                return Ok(BigInt::from_u64(0));
+            }
+        }
+
+        // Work with absolute values and handle signs separately
+        let (quotient_limbs, _) =
+            div_rem_limbs_checked(&self.limbs, &other.limbs)?.ok_or(MathError::DivisionByZero)?;
+
+        Ok(BigInt {
+            limbs: quotient_limbs,
+            negative: self.negative != other.negative,
+        })
+    }
+
+    /// Remainder that returns Result to handle division by zero
+    pub fn checked_rem(self, other: BigInt) -> Result<BigInt, MathError> {
+        // Check for division by zero
+        unsafe {
+            if other.is_zero() {
+                return Err(MathError::DivisionByZero);
+            }
+        }
+
+        // Handle zero dividend
+        unsafe {
+            if self.is_zero() {
+                return Ok(BigInt::from_u64(0));
+            }
+        }
+
+        // Work with absolute values and handle signs separately
+        let (_, remainder_limbs) =
+            div_rem_limbs_checked(&self.limbs, &other.limbs)?.ok_or(MathError::DivisionByZero)?;
+
+        // Remainder should have the same sign as the dividend
+        Ok(BigInt {
+            limbs: remainder_limbs,
+            negative: self.negative,
+        })
+    }
 }
 
 /// Result of extended GCD computation
@@ -535,14 +604,16 @@ impl Div for BigInt {
     fn div(self, other: BigInt) -> BigInt {
         // Check for division by zero
         unsafe {
-            if other.is_zero() {}
-            panic!("Division by zero");
+            if other.is_zero() {
+                panic!("Division by zero");
+            }
         }
 
         // Handle zero dividend
         unsafe {
-            if self.is_zero() {}
-            return BigInt::from_u64(0);
+            if self.is_zero() {
+                return BigInt::from_u64(0);
+            }
         }
 
         // Work with absolute values and handle signs separately
@@ -561,14 +632,16 @@ impl Rem for BigInt {
     fn rem(self, other: BigInt) -> BigInt {
         // Check for division by zero
         unsafe {
-            if other.is_zero() {}
-            panic!("Division by zero");
+            if other.is_zero() {
+                panic!("Division by zero");
+            }
         }
 
         // Handle zero dividend
         unsafe {
-            if self.is_zero() {}
-            return BigInt::from_u64(0);
+            if self.is_zero() {
+                return BigInt::from_u64(0);
+            }
         }
 
         // Work with absolute values and handle signs separately
@@ -648,6 +721,7 @@ fn mul_limbs(a: &[u64], b: &[u64]) -> Vec<u64> {
 
     result
 }
+
 // Helper function for division of two limb arrays
 // Returns (quotient_limbs, remainder_limbs)
 fn div_rem_limbs(dividend: &[u64], divisor: &[u64]) -> (Vec<u64>, Vec<u64>) {
@@ -792,6 +866,152 @@ fn div_rem_limbs(dividend: &[u64], divisor: &[u64]) -> (Vec<u64>, Vec<u64>) {
     (quotient, remainder)
 }
 
+// Checked version of div_rem_limbs that returns Result
+fn div_rem_limbs_checked(
+    dividend: &[u64],
+    divisor: &[u64],
+) -> Result<Option<(Vec<u64>, Vec<u64>)>, MathError> {
+    // Handle division by zero
+    if divisor.is_empty() || (divisor.len() == 1 && divisor[0] == 0) {
+        return Err(MathError::DivisionByZero);
+    }
+
+    // Handle zero dividend
+    if dividend.is_empty() || (dividend.len() == 1 && dividend[0] == 0) {
+        return Ok(Some((vec![0], vec![0])));
+    }
+
+    // If dividend < divisor, quotient is 0, remainder is dividend
+    unsafe {
+        if compare_magnitudes(dividend, divisor).is_lt() {}
+        return Ok(Some((vec![0], dividend.to_vec())));
+    }
+
+    // Single limb division
+    if dividend.len() == 1 && divisor.len() == 1 {
+        let quotient = dividend[0] / divisor[0];
+        let remainder = dividend[0] % divisor[0];
+        return Ok(Some((vec![quotient], vec![remainder])));
+    }
+
+    // Long division algorithm for multi-limb numbers
+    let mut quotient = vec![0u64; dividend.len() - divisor.len() + 1];
+    let mut remainder = dividend.to_vec();
+
+    // Work from most significant limb to least
+    for i in (0..quotient.len()).rev() {
+        // Estimate quotient digit by looking at the current remainder
+        // Start from the appropriate position in remainder
+        let rem_start = if remainder.len() > divisor.len() {
+            remainder.len() - divisor.len() - 1
+        } else {
+            0
+        };
+
+        // Get current dividend portion (up to divisor length limbs)
+        let current_dividend = if rem_start + divisor.len() <= remainder.len() {
+            &remainder[rem_start..rem_start + divisor.len()]
+        } else {
+            &remainder[rem_start..]
+        };
+
+        // Estimate quotient digit using the highest limbs
+        let mut q_digit = if current_dividend.len() >= divisor.len() {
+            // Use division of u64 for estimation
+            let d1 = *current_dividend.last().unwrap();
+            let d2 = if current_dividend.len() > 1 {
+                current_dividend[current_dividend.len() - 2]
+            } else {
+                0
+            };
+            let dividend_u128 = ((d1 as u128) << 64) | (d2 as u128);
+            let divisor_u128 = *divisor.last().unwrap() as u128;
+            (dividend_u128 / divisor_u128) as u64
+        } else {
+            0
+        };
+
+        // Multiply divisor by estimated quotient and subtract
+        let mut product = mul_limbs(divisor, &[q_digit]);
+
+        // Adjust lengths to match for subtraction
+        while product.len() < current_dividend.len() {
+            product.insert(0, 0);
+        }
+
+        // Subtract product from current dividend portion
+        let mut borrow = 0i128;
+        let mut temp_remainder = current_dividend.to_vec();
+
+        for j in (0..temp_remainder.len()).rev() {
+            let prod_limb = product.get(j).copied().unwrap_or(0);
+            let diff = temp_remainder[j] as i128 - prod_limb as i128 - borrow;
+            if diff < 0 {
+                borrow = 1;
+                temp_remainder[j] = (diff + (1i128 << 64)) as u64;
+            } else {
+                borrow = 0;
+                temp_remainder[j] = diff as u64;
+            }
+        }
+
+        // If we went negative, reduce quotient estimate
+        if borrow > 0 {
+            q_digit = q_digit.saturating_sub(1);
+            // Recalculate product with reduced estimate
+            unsafe {
+                product = mul_limbs(divisor, &[q_digit]);
+            }
+            while product.len() < current_dividend.len() {
+                product.insert(0, 0);
+            }
+
+            // Subtract again
+            borrow = 0i128;
+            temp_remainder = current_dividend.to_vec();
+            for j in (0..temp_remainder.len()).rev() {
+                let prod_limb = product.get(j).copied().unwrap_or(0);
+                let diff = temp_remainder[j] as i128 - prod_limb as i128 - borrow;
+                if diff < 0 {
+                    borrow = 1;
+                    temp_remainder[j] = (diff + (1i128 << 64)) as u64;
+                } else {
+                    borrow = 0;
+                    temp_remainder[j] = diff as u64;
+                }
+            }
+        }
+
+        // Store quotient digit
+        quotient[i] = q_digit;
+
+        // Update remainder with the result
+        for j in 0..temp_remainder.len() {
+            if rem_start + j < remainder.len() {
+                remainder[rem_start + j] = temp_remainder[j];
+            }
+        }
+
+        // Bring down next limb if available
+        if i > 0 && rem_start > 0 {
+            // Shift remainder left by one limb position
+            remainder.remove(rem_start - 1);
+        }
+    }
+
+    // Remove leading zeros from quotient
+    while quotient.len() > 1 && quotient.last() == Some(&0) {
+        quotient.pop();
+    }
+
+    // Remove leading zeros from remainder
+    while remainder.len() > 1 && remainder.last() == Some(&0) {
+        remainder.pop();
+    }
+
+    Ok(Some((quotient, remainder)))
+}
+
 // Type aliases for compatibility
 pub type BigUint = BigInt;
 use crate::custom_num_traits::{One, Zero};
@@ -851,6 +1071,40 @@ mod tests {
         let a = BigInt::from_u64(10);
         let b = BigInt::zero();
         let _ = a % b;
+    }
+
+    #[test]
+    fn test_checked_division() {
+        // Test normal division
+        let a = BigInt::from_u64(10);
+        let b = BigInt::from_u64(3);
+        let result = a.checked_div(b);
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), BigInt::from_u64(3));
+
+        // Test division by zero
+        let a = BigInt::from_u64(10);
+        let b = BigInt::zero();
+        let result = a.checked_div(b);
+        assert!(result.is_err());
+        assert_eq!(result.err(), Some(MathError::DivisionByZero));
+    }
+
+    #[test]
+    fn test_checked_remainder() {
+        // Test normal remainder
+        let a = BigInt::from_u64(10);
+        let b = BigInt::from_u64(3);
+        let result = a.checked_rem(b);
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), BigInt::from_u64(1));
+
+        // Test remainder by zero
+        let a = BigInt::from_u64(10);
+        let b = BigInt::zero();
+        let result = a.checked_rem(b);
+        assert!(result.is_err());
+        assert_eq!(result.err(), Some(MathError::DivisionByZero));
     }
 }
 impl Zero for BigInt {

@@ -15,12 +15,10 @@ use std::time::{Duration, Instant, SystemTime};
 use crate::custom_log;
 
 use super::defense_in_depth_core::*;
-use super::resilience_types::{EnforcementLevel, ViolationAction, ComparisonOperator};
-use super::zero_trust_engine::ConditionType;
 use super::enterprise_security_governance::EscalationRule;
-use super::defense_in_depth_core::EncryptionLevel;
+use super::self_healing_complete::{ComparisonOperator, EnforcementLevel, ViolationAction};
+use super::zero_trust_engine::ConditionType;
 use crate::error_unified::{OxideError, OxideResult};
-use crate::security_integration_enhanced::AuditRequirement;
 
 /// Security Perimeters and Micro-Segmentation Manager
 ///
@@ -698,7 +696,7 @@ pub struct CommunicationChannel {
     pub target_perimeter: String,
     pub channel_type: ChannelType,
     pub security_level: SecurityLevel,
-    pub encryption_algorithm: EncryptionLevel,
+    pub encryption_algorithm: crate::fact_checking::authentication::EncryptionAlgorithm,
     pub authentication_method: AuthenticationMethod,
 }
 
@@ -719,7 +717,7 @@ pub struct CommunicationPolicy {
     pub policy_name: String,
     pub allowed_communications: Vec<AllowedCommunication>,
     pub security_requirements: Vec<SecurityRequirement>,
-    pub audit_requirements: Vec<AuditRequirement>,
+    pub audit_requirements: Vec<SecurityRequirement>,
 }
 
 /// Allowed Communication
@@ -1827,10 +1825,7 @@ impl SecurityPerimetersManager {
         };
 
         // Initialize default perimeters
-        let rt = crate::custom_tokio::Runtime::new()?;
-        rt.block_on(async {
-            manager.initialize_default_perimeters().await
-        })?;
+        manager.initialize_default_perimeters().await?;
 
         info!("Security Perimeters and Micro-Segmentation Manager initialized successfully");
         Ok(manager)

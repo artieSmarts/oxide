@@ -71,7 +71,7 @@ pub struct EnterpriseSecurityGovernanceEngine {
 /// governance structures, and oversight mechanisms.
 pub struct SecurityGovernanceFramework {
     /// Governance structures
-    governance_structures: HashMap<String, Box<dyn GovernanceStructure>>,
+    governance_structures: HashMap<String, GovernanceStructure>,
 
     /// Security committees
     security_committees: HashMap<String, SecurityCommittee>,
@@ -158,7 +158,7 @@ pub struct SecurityAuditForensics {
     audit_trail_manager: Arc<AuditTrailManager>,
 
     /// Forensic analysis engines
-    forensic_engines: HashMap<String, ForensicAnalysisEngine>,
+    forensic_engines: HashMap<String, ForensicAnalysisEngineImpl>,
 
     /// Evidence collection systems
     evidence_collection: Arc<EvidenceCollectionSystem>,
@@ -188,7 +188,7 @@ pub struct SecurityTrainingAwareness {
     culture_metrics: Arc<SecurityCultureMetrics>,
 
     /// Training analytics and optimization
-    training_analytics: Arc<TrainingAnalyticsEngine>,
+    training_analytics: Arc<TrainingAnalyticsEngineImpl>,
 }
 
 // Core data structures
@@ -846,8 +846,6 @@ pub struct ForensicAnalysisEngineImpl {
     pub workflow_managers: Vec<WorkflowManager>,
 }
 
-pub type ForensicAnalysisEngine = ForensicAnalysisEngineImpl;
-
 #[derive(Debug, Clone)]
 pub struct EvidenceCollectionSystem {
     pub collection_methods: Vec<CollectionMethod>,
@@ -911,8 +909,6 @@ pub struct TrainingAnalyticsEngineImpl {
     pub predictive_analytics: Arc<TrainingPredictiveAnalytics>,
     pub roi_calculators: Vec<ROICalculator>,
 }
-
-pub type TrainingAnalyticsEngine = TrainingAnalyticsEngineImpl;
 
 // Placeholder implementations for compilation
 #[derive(Debug, Clone)]
@@ -1022,7 +1018,7 @@ pub struct PolicySearchEngine {
     pub index_config: HashMap<String, String>,
     pub search_capabilities: Vec<String>,
 }
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Debug, Clone)]
 pub struct LifecycleState {
     pub state_id: String,
     pub status: String,
@@ -2456,7 +2452,7 @@ impl SecurityTrainingAwareness {
                 }),
                 culture_trends: vec![],
             }),
-            training_analytics: Arc::new(TrainingAnalyticsEngine {
+            training_analytics: Arc::new(TrainingAnalyticsEngineImpl {
                 effectiveness_models: HashMap::new(),
                 optimization_algorithms: vec![],
                 predictive_analytics: Arc::new(TrainingPredictiveAnalytics {

@@ -5,12 +5,12 @@
 
 use ::std::sync::{Arc, RwLock};
 use std::collections::{BTreeMap, HashMap};
+
 use std::time::{Duration, SystemTime};
 #[macro_use]
 use crate::custom_log;
 
 use super::resilience_types::*;
-use super::chaos_engineering::RollbackPlan;
 use crate::custom_serde::{Deserialize, Serialize};
 use crate::error_unified::{OxideError, OxideResult};
 
@@ -116,7 +116,7 @@ pub struct HealingProcedure {
     pub procedure_name: String,
     pub healing_steps: Vec<HealingStep>,
     pub validation_criteria: Vec<ValidationCriteria>,
-    pub rollback_plan: Option<RollbackPlan>,
+    pub rollback_plan: Option<RollbackStep>,
 }
 
 /// Healing Step
@@ -405,6 +405,33 @@ pub struct HealingOutcome {
     pub recovery_time_ms: u64,
 }
 
+/// Healing Adaptation Algorithm
+pub trait HealingAdaptationAlgorithm: Send + Sync {
+    fn analyze_adaptation(
+        &self,
+        context: &HealingContext,
+        outcome: &HealingOutcome,
+    ) -> OxideResult<HealingRecommendation>;
+    fn get_algorithm_name(&self) -> &str;
+}
+
+/// Adaptation Policy
+#[derive(Debug, Clone)]
+pub struct AdaptationPolicy {
+    pub policy_id: String,
+    pub policy_name: String,
+    pub adaptation_rules: Vec<AdaptationRule>,
+    pub target_components: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct AdaptationRule {
+    pub rule_id: String,
+    pub condition: String,
+    pub adaptation_strategy: String,
+    pub priority: HealingPriority,
+}
+
 /// Healing Adaptation Engine
 pub struct HealingAdaptationEngine {
     /// Adaptation algorithms
@@ -416,5 +443,3 @@ pub struct HealingAdaptationEngine {
     /// Adaptation policies
     policies: HashMap<String, AdaptationPolicy>,
 }
-
-// Healing Adaptation Algorithm
