@@ -54,10 +54,10 @@ pub struct SecurityOrchestrationPlatform {
 /// and execution across multiple security systems and tools.
 pub struct AutomatedResponseOrchestrator {
     /// Response coordination engines
-    coordination_engines: HashMap<String, ResponseCoordinationEngine>,
+    coordination_engines: HashMap<String, Box<dyn ResponseCoordinationEngine>>,
 
     /// Action execution engines
-    execution_engines: HashMap<String, ActionExecutionEngine>,
+    execution_engines: HashMap<String, Box<dyn ActionExecutionEngine>>,
 
     /// Response state management
     state_manager: Arc<ResponseStateManager>,
